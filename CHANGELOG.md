@@ -8,20 +8,3 @@ Past releases: see docs/changelogs/.
 # Changelog
 
 ## [Unreleased]
-
-### Frontend
-
-#### Changed
-
-- Conserve SSH bandwidth with verified helper reuse, compressed helper and installer uploads and local tunnel health checks; allow faster JSON reads after measured high throughput.
-
-#### Fixed
-
-- Group identical WebSocket errors into a single notification.
-- Fit terminal grids when a workspace divider drag ends so Codex and other terminal apps keep their screen stable while the divider moves.
-
-### Daemon
-
-#### Fixed
-
-- Keep terminal input, resizing and attachment available during scheduled release cleanup.
