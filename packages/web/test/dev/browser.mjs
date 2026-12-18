@@ -47,7 +47,10 @@ try {
   for (const colorScheme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme });
     const backdrop = page.locator('[data-workspace-chrome]');
-    assert.equal(await backdrop.evaluate((el) => getComputedStyle(el).backgroundImage), 'none');
+    assert.match(
+      await backdrop.evaluate((el) => getComputedStyle(el).backgroundImage),
+      /^radial-gradient\(/,
+    );
     const surface = await sessions.locator('.canvas-tool-body').evaluate((el) => {
       const frame = el.closest('.canvas-tool');
       return {

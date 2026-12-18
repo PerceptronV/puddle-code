@@ -243,7 +243,7 @@ try {
         `${theme}/${colour} reading surface keeps the default theme`,
       );
       assert.deepEqual(rgb(styles.terminal), rgb(held['--bg-base']));
-      assert.equal(styles.strip, styles.surface);
+      assert.equal(styles.strip, 'rgba(0, 0, 0, 0)');
       assert.equal(styles.activeTab, styles.editor);
       assert.deepEqual(rgb(styles.pane), rgb(styles.sidebar));
       const baseLight = luminance(rgb(styles.palette['--bg-base']));

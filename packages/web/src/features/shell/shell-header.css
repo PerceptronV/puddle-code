@@ -22,6 +22,11 @@
 
 [data-workspace-chrome] {
   background-color: var(--bg-workspace);
+  background-image: radial-gradient(
+    ellipse 52rem 10rem at 11rem 0,
+    color-mix(in srgb, var(--accent) 11%, transparent),
+    transparent
+  );
 }
 
 .workspace-header {
