@@ -13,5 +13,9 @@ Past releases: see docs/changelogs/.
 
 #### Changed
 
-- Show projects as folders with session activity and a bottom dock for opening a project.
+- Show projects as folders with session activity. Open the home terminal in a centred modal that reattaches to the shell when reopened.
 - Give the desktop editor a left tool rail for Focus, Files, Search, Changes, Worktrees and Sessions. Dock the selected panel beside or below the editor.
+
+#### Fixed
+
+- Keep the live development workspace able to load terminals when the sample preview starts or restarts.

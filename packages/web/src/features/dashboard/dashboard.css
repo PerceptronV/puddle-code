@@ -24,8 +24,7 @@
   letter-spacing: -0.055em;
   font-weight: 600;
 }
-.desk-toolbar > div,
-.desk-dock {
+.desk-toolbar > div {
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -44,8 +43,7 @@
   padding: 0.55rem 0.75rem;
   font-size: 0.82rem;
 }
-.desk-toolbar button:hover,
-.desk-dock-item:hover {
+.desk-toolbar button:hover {
   background: var(--bg-elevated);
 }
 .desk-toolbar button svg {
@@ -130,57 +128,6 @@
   font-weight: 700;
   font-size: 0.86rem;
   letter-spacing: 0.09em;
-}
-.desk-dock {
-  align-self: center;
-  flex-shrink: 0;
-  max-width: calc(100% - 1.5rem);
-  overflow-x: auto;
-  scrollbar-width: thin;
-  margin: 0.45rem auto 0.75rem;
-  background: color-mix(in srgb, var(--bg-elevated) 70%, var(--bg-surface));
-  gap: 0.2rem;
-  padding: 0.4rem;
-}
-.desk-dock-item {
-  flex-shrink: 0;
-  position: relative;
-  padding: 0.35rem 0.42rem 0.52rem;
-  display: grid;
-  place-items: center;
-  width: 3.25rem;
-  height: 3.15rem;
-  border-radius: 0.7rem;
-}
-.desk-dock-item:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
-}
-.desk-dock-item[aria-current]::after {
-  content: '';
-  position: absolute;
-  bottom: 0.12rem;
-  left: 38%;
-  width: 24%;
-  height: 0.15rem;
-  border-radius: 1rem;
-  background: var(--nav-selection);
-}
-.desk-dock-item .desk-folder {
-  width: 2.35rem;
-  height: 1.92rem;
-  margin: 0;
-}
-.desk-dock-item .desk-folder > span {
-  font-size: 0.46rem;
-  border-radius: 0.2rem;
-  letter-spacing: 0;
-}
-.desk-home-mark {
-  width: 1.9rem;
-  height: 1.9rem;
-  color: var(--nav-selection);
-  stroke-width: 1.5;
 }
 .desk-folders a:focus-visible {
   outline: 2px solid var(--focus-ring);

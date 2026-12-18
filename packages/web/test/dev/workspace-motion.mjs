@@ -214,21 +214,13 @@ try {
   await page.evaluate(() => {
     window.motionRecords = [];
   });
-  await page.getByRole('button', { name: /^Open terminal/ }).click();
-  await page.getByRole('button', { name: /^Close terminal/ }).waitFor();
-  assert.ok(
-    await page.evaluate(() => window.motionRecords.some((record) => record.expansion)),
-    'dashboard terminal enters',
-  );
-  await page.waitForTimeout(220);
-  await page.evaluate(() => {
-    window.motionRecords = [];
-  });
-  await page.getByRole('button', { name: /^Close terminal/ }).click();
-  assert.ok(
-    await page.evaluate(() => window.motionRecords.some((record) => record.snapshot)),
-    'dashboard terminal fades out',
-  );
+  const openTerminal = page.getByRole('button', { name: 'Open terminal', exact: true });
+  await openTerminal.click();
+  const terminal = page.getByRole('dialog', { name: 'Terminal', exact: true });
+  await terminal.waitFor();
+  await terminal.getByRole('button', { name: 'Close', exact: true }).click();
+  await terminal.waitFor({ state: 'detached' });
+  assert.equal(await openTerminal.evaluate((button) => document.activeElement === button), true);
   await page.waitForTimeout(220);
   await page.evaluate(async () => {
     window.motionRecords = [];

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { supportsApplicationFeature } from '@puddle/shared';
 import { useDaemonVersion } from '../../lib/queries/queries';
 import { useProjectCatalogue } from '../../lib/queries/project-catalogue-queries';
-import { Archive, ChevronRight, FolderOpen, SquareTerminal } from 'lucide-react';
+import { Archive, ChevronRight, FolderOpen } from 'lucide-react';
 import {
   useProfileSettings,
   usePatchProfileSettings,
@@ -13,9 +13,8 @@ import { useHotkeyLabel } from '../../lib/navigation/hotkeys';
 import { cn } from '../../lib/utils';
 import { orderByDrag, reorderIds } from '../workspace/sessions/session-order';
 import { useCurrentProfileId } from '../profile/profile-store';
-import { HomeTerminalPane, useHomeTerminal } from './HomeTerminal';
-import { ExpandingContent } from '../../components/ui/expanding-content';
-import { ProjectDock } from '../shell/ProjectDock';
+import { HomeTerminal } from './HomeTerminal';
+import './dashboard.css';
 import { NewProjectDialog } from './NewProjectDialog';
 import { ProjectCard } from './ProjectCard';
 import { useArrangementReady } from '../windows/arrangements/use-arrangement-ready';
@@ -34,7 +33,6 @@ export function Dashboard() {
   const [creating, setCreating] = useState(false);
   const [dragging, setDragging] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-  const home = useHomeTerminal();
   const paletteKey = useHotkeyLabel('palette.toggle');
 
   const repoPath = (repoId: number) =>
@@ -71,9 +69,7 @@ export function Dashboard() {
               <button type="button" onClick={() => setCreating(true)}>
                 <FolderOpen /> Open project
               </button>
-              <button type="button" onClick={home.toggle}>
-                <SquareTerminal /> {home.open ? 'Close terminal' : 'Open terminal'}
-              </button>
+              <HomeTerminal />
             </div>
           </header>
           {all.length === 0 && (
@@ -136,11 +132,6 @@ export function Dashboard() {
         </div>
       </div>
 
-      <ExpandingContent expanded={home.open}>
-        {home.open && <HomeTerminalPane term={home.term} onExit={home.onExit} />}
-      </ExpandingContent>
-
-      <ProjectDock projects={active} />
       {profileId !== null && (
         <NewProjectDialog profileId={profileId} open={creating} onOpenChange={setCreating} />
       )}

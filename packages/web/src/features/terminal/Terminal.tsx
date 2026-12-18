@@ -141,6 +141,7 @@ export interface TerminalProps {
   stream: string;
   term?: string;
   className?: string;
+  autoFocus?: boolean;
   onExit?: (code: number) => void;
   /** Cmd/Ctrl+click on a validated path opens it — a file in the editor, a directory in the file tree (SPEC §7). */
   onOpenFile?: (target: FileLinkTarget) => void;
@@ -198,6 +199,7 @@ function TerminalView({
   stream,
   term = 'agent',
   className,
+  autoFocus = false,
   onExit,
   onOpenFile,
   paused = false,
@@ -448,6 +450,7 @@ function TerminalView({
     xterm.loadAddon(search);
     const urlLinks = registerUrlLinks(xterm, openUri);
     xterm.open(container);
+    if (autoFocus && document.activeElement === container.closest('[role="dialog"]')) xterm.focus();
     setRichTerminal(xterm);
     if (!savedView.current) fit.fit();
     fitRef.current = fit;
@@ -692,7 +695,7 @@ function TerminalView({
     // on the same two, so listing it adds no churn.) `daemonAnswersColours`
     // settles before terminals normally mount and at worst recreates once,
     // early, against a pre-14.1 daemon.
-  }, [stream, term, refit, fontReady, daemonAnswersColours, openUri]);
+  }, [stream, term, refit, fontReady, daemonAnswersColours, openUri, autoFocus]);
 
   // The PTY attachment, gated on `attached`: paused/hidden terminals detach
   // (the daemon stops sending, nothing is parsed) and re-attach on return,
