@@ -27,6 +27,10 @@ try {
     'none',
   );
   const tools = page.getByRole('navigation', { name: 'Canvas tools' });
+  assert.equal((await tools.innerText()).trim(), '');
+  const focusTool = tools.getByRole('button', { name: 'Focus editor' });
+  await focusTool.hover();
+  await page.getByRole('tooltip', { name: 'Focus editor' }).waitFor();
   const sessions = page.getByRole('region', { name: 'Sessions tool' });
   if (!(await sessions.isVisible()))
     await tools.getByRole('button', { name: 'Show sessions' }).click();
@@ -42,6 +46,8 @@ try {
   );
   for (const colorScheme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme });
+    const backdrop = page.locator('[data-workspace-chrome]');
+    assert.equal(await backdrop.evaluate((el) => getComputedStyle(el).backgroundImage), 'none');
     const surface = await sessions.locator('.canvas-tool-body').evaluate((el) => {
       const frame = el.closest('.canvas-tool');
       return {
@@ -113,11 +119,11 @@ try {
       return {
         inset: body.getBoundingClientRect().left - pane.getBoundingClientRect().left,
         tabGap: body.getBoundingClientRect().top - tab.getBoundingClientRect().bottom,
-        radius: parseFloat(getComputedStyle(body).borderTopLeftRadius),
+        radius: parseFloat(getComputedStyle(pane).borderTopLeftRadius),
       };
     });
-  assert.equal(geometry.inset, 4);
-  assert.equal(geometry.tabGap, geometry.inset);
+  assert.equal(geometry.inset, 0);
+  assert.equal(geometry.tabGap, 4);
   assert.ok(geometry.radius > 0);
   await page.getByRole('group', { name: 'Add notebook cells' }).waitFor();
   await page.getByRole('button', { name: 'Add Markdown cell', exact: true }).click();

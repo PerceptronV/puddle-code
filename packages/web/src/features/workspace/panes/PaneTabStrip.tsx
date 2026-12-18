@@ -554,7 +554,7 @@ function PaneTab({
     single
       ? 'pane-single-tab group relative flex h-2 w-full cursor-grab items-center text-xs'
       : TAB_CLASS,
-    !single && (active ? 'bg-ground text-fg' : 'text-fg-secondary hover:bg-elevated'),
+    !single && (active ? 'bg-elevated text-fg' : 'text-fg-secondary hover:bg-surface'),
     // A preview (ephemeral) tab reads as italic, like VSCode — it will be
     // replaced by the next single-click open until a double-click pins it.
     preview && 'italic',

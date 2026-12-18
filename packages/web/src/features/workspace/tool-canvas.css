@@ -1,5 +1,4 @@
 .tool-canvas {
-  --canvas-content-inset: calc(max(0.5rem, var(--ui-surface-gap)) / 2);
   display: flex;
   flex: 1;
   min-width: 0;
@@ -27,16 +26,10 @@
 }
 .canvas-source [data-pane-drag-handle]:not([data-pane-single-edge]) {
   gap: 0.3rem;
-  padding: var(--canvas-content-inset) var(--canvas-content-inset) 0;
-  background: var(--bg-surface);
-  height: calc(2rem + var(--canvas-content-inset));
+  padding: 0.25rem;
 }
 .canvas-source [data-pane-tab] {
   border-radius: 0.7rem;
-}
-.canvas-source [data-pane-drop-target] {
-  margin: var(--canvas-content-inset);
-  border-radius: var(--ui-radius);
 }
 .canvas-tool {
   display: flex;
@@ -44,7 +37,7 @@
   height: 100%;
   min-height: 0;
   border-radius: var(--ui-surface-radius);
-  background: var(--bg-surface);
+  background: var(--bg-pane);
   overflow: hidden;
 }
 .canvas-tool-heading {
@@ -75,34 +68,27 @@
 }
 .canvas-tools {
   display: flex;
-  align-self: center;
   flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
-  max-height: 100%;
+  gap: 0.25rem;
+  padding: 2px;
   overflow-y: auto;
   scrollbar-width: thin;
   flex: none;
 }
 .canvas-tools button {
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 0.2rem;
+  place-items: center;
+  flex: none;
+  width: 2.125rem;
+  height: 2.125rem;
   cursor: pointer;
-  width: 3.15rem;
-  min-height: 2.9rem;
   color: var(--text-secondary);
-  border-radius: 0.7rem;
+  border-radius: var(--ui-radius);
 }
 .canvas-tools svg {
-  width: 1.05rem;
-  height: 1.05rem;
-}
-.canvas-tools span {
-  font-size: 0.62rem;
-  line-height: 1.1;
-  font-weight: 560;
+  width: 1.1rem;
+  height: 1.1rem;
 }
 .canvas-tools button:hover,
 .canvas-tool-heading button:hover {
@@ -142,11 +128,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-@media (max-height: 510px) {
+@media (pointer: coarse) {
   .canvas-tools button {
-    min-height: 1.8rem;
-  }
-  .canvas-tools span {
-    display: none;
+    width: 2.75rem;
+    height: 2.75rem;
   }
 }

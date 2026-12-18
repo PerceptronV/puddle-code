@@ -8,6 +8,7 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(process.env.PREVIEW_URL ?? 'http://localhost:5174/');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Show files' }).click();
   await page.locator('[data-path="README.md"]').dblclick();
   await page.locator('[data-path="package.json"]').dblclick();
   await page.locator('.monaco-editor').first().waitFor();
@@ -91,12 +92,11 @@ try {
         style.getPropertyValue(key).trim(),
       );
     });
-    assert.equal(defaults[0], defaults[1], `${theme} default pane/sidebar mapping`);
     assert.deepEqual(
       defaults,
       theme === 'light'
-        ? ['#f7f7f7', '#f7f7f7', '#efefef', '#f7f7f7', '#e5e5e5']
-        : ['#00132b', '#00132b', '#001c3d', '#001c3d', '#163c6b'],
+        ? ['#f7f7f7', '#ffffff', '#efefef', '#f7f7f7', '#e5e5e5']
+        : ['#00132b', '#000a14', '#001c3d', '#001c3d', '#163c6b'],
       `${theme} default surfaces retain their original colours`,
     );
     await checkControlFills(false, theme);
@@ -167,7 +167,7 @@ try {
           '[aria-label="Settings sections"] [aria-current="page"]',
         );
         const identity = document.querySelector('header .host-identity');
-        const header = document.querySelector('header');
+        const backdrop = document.querySelector('[data-workspace-chrome]');
         const { xtermThemeFromCss } = await import('/src/lib/appearance/theme.ts');
         return {
           surfaceOverrides: ['--bg-base', '--bg-pane'].map((key) =>
@@ -175,9 +175,8 @@ try {
           ),
           terminal: xtermThemeFromCss().background,
           pane: getComputedStyle(document.querySelector('.workspace-pane')).backgroundColor,
-          sidebar: getComputedStyle(document.querySelector('.workspace-surface.bg-surface'))
-            .backgroundColor,
-          activeTab: getComputedStyle(document.querySelector('[data-pane-tab].bg-ground'))
+          sidebar: getComputedStyle(document.querySelector('.canvas-tool')).backgroundColor,
+          activeTab: getComputedStyle(document.querySelector('[data-pane-tab].bg-elevated'))
             .backgroundColor,
           editor: getComputedStyle(document.querySelector('.monaco-editor-background'))
             .backgroundColor,
@@ -202,7 +201,7 @@ try {
           selection: getComputedStyle(marker).backgroundColor,
           ink: getComputedStyle(selected).color,
           host: getComputedStyle(identity).color,
-          surface: getComputedStyle(header).backgroundColor,
+          surface: getComputedStyle(backdrop).backgroundColor,
         };
       });
       assert.deepEqual(
@@ -217,7 +216,7 @@ try {
       );
       assert.equal(
         styles.palette['--bg-pane'],
-        styles.palette['--bg-surface'],
+        styles.palette['--bg-base'],
         `${theme}/${colour} pane frames match sidebar surfaces`,
       );
       for (const foreground of ['--text-primary', '--text-secondary', '--text-muted']) {
@@ -240,7 +239,7 @@ try {
         `${theme}/${colour} reading surface keeps the default theme`,
       );
       assert.deepEqual(rgb(styles.terminal), rgb(held['--bg-base']));
-      assert.deepEqual(rgb(styles.activeTab), rgb(styles.editor));
+      assert.deepEqual(rgb(styles.activeTab), rgb(styles.palette['--bg-elevated']));
       assert.deepEqual(rgb(styles.pane), rgb(styles.sidebar));
       const baseLight = luminance(rgb(styles.palette['--bg-base']));
       const surfaceLight = luminance(rgb(styles.palette['--bg-surface']));

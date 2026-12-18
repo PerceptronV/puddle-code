@@ -14,7 +14,8 @@ Past releases: see docs/changelogs/.
 #### Changed
 
 - Show projects as folders with session activity. Open the home terminal in a centred modal that reattaches to the shell when reopened.
-- Give the desktop editor a left tool rail for Focus, Files, Search, Changes, Worktrees and Sessions. Dock the selected panel between the rail and the editor or below the editor. Give the sidebar a continuous fill and inset editor and terminal content inside rounded frames.
+- Group host and project identity beside a centred command palette button on a flat grey workspace background.
+- Give the desktop editor an icon-only left tool rail with tooltips for Focus, Files, Search, Changes, Worktrees and Sessions. Dock the selected panel between the rail and the editor or below the editor. Use the default theme background for sidebar, editor and session islands. Content reaches the rounded pane edges.
 - Remove island outlines throughout the UI and use a transparent workspace bar without vertical dividers. On the homepage, place Settings and Profile beside the project actions and omit the workspace bar.
 
 #### Fixed

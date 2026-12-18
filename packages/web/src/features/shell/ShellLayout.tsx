@@ -1,3 +1,4 @@
+import { FolderClosed, Search } from 'lucide-react';
 import { ShellControls } from './ShellControls';
 import { ContentMotion } from '../../components/ui/content-motion';
 import { IdentityMenuContent } from '../../components/identity-menu-content';
@@ -166,7 +167,7 @@ function HomeButton() {
 
   const mark = <HostGlyph icon={appearance.icon} />;
   const box = cn(
-    'host-identity flex h-full shrink-0 items-center gap-2 px-4',
+    'host-identity flex min-w-0 items-center gap-2 rounded-[var(--ui-radius)] px-2 py-1',
     shellTitleBar && '[-webkit-app-region:no-drag]',
   );
   const type = 'truncate font-sans text-xs font-normal';
@@ -233,41 +234,38 @@ function HomeButton() {
   );
 }
 
-/**
- * The centre command area (SPEC §12): a full-height, unfilled button
- * that opens the command palette on click. Its centred hint names the active project
- * so the bar always says where you are — no border, a fill-shift on hover
- * (HUMANS.md).
- */
+function ProjectIdentity() {
+  const { id } = useParams();
+  const { data } = useProjectDetail(id);
+  const project = data?.project;
+  // Project queries retain previous data during navigation.
+  if (!project || project.id !== id) return null;
+  return (
+    <span className="shell-project" title={project.name}>
+      <span
+        className={cn('shell-project-mark', appearanceColourClass(project.colour))}
+        style={appearanceColourStyle(project.colour)}
+      >
+        <FolderClosed aria-hidden="true" />
+      </span>
+      <span className="truncate">{project.name}</span>
+    </span>
+  );
+}
+
 function CommandField() {
-  const params = useParams();
   const paletteKey = useHotkeyLabel('palette.toggle');
-  const detail = useProjectDetail(params['id']);
-  // The query keeps the previous project's detail while the next is in flight
-  // (so the workspace under it never unmounts) — name the project in the URL or
-  // nothing, never the one we just left.
-  const project = detail.data?.project;
-  const projectName =
-    project !== undefined && project.id === params['id'] ? project.name : undefined;
   return (
     <button
       type="button"
+      aria-label="Open command palette"
+      title="Open command palette"
       onClick={openCommandPalette}
-      className={cn(
-        'flex h-full min-w-0 w-full cursor-pointer items-center justify-center gap-2 bg-transparent px-2 font-normal text-fg-muted transition-colors hover:bg-elevated focus-visible:bg-elevated',
-        shellTitleBar && '[-webkit-app-region:no-drag]',
-      )}
+      className="shell-command [-webkit-app-region:no-drag]"
     >
-      <span
-        className={cn(
-          'pointer-events-none absolute left-1/2 top-1/2 flex max-w-[40%] -translate-x-1/2 -translate-y-1/2 items-center gap-2',
-          projectName && appearanceColourClass(project?.colour),
-        )}
-        style={projectName ? appearanceColourStyle(project?.colour) : undefined}
-      >
-        <span className="truncate text-xs">{projectName ?? 'Puddle'}</span>
-        <span className="shrink-0 text-2xs">{paletteKey}</span>
-      </span>
+      <Search aria-hidden="true" />
+      <span>Commands</span>
+      {paletteKey && <kbd>{paletteKey}</kbd>}
     </button>
   );
 }
@@ -302,7 +300,7 @@ function TopBar() {
         openCommandPalette();
       }}
       className={cn(
-        'host-header relative grid shrink-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center overflow-hidden rounded-[var(--ui-surface-radius)] bg-transparent',
+        'host-header workspace-header relative grid shrink-0 cursor-pointer items-center bg-transparent',
         'h-9',
         !shellTitleBar && 'mx-1.5 mt-1.5',
         inlaidLights && 'pl-[84px] [-webkit-app-region:drag]',
@@ -318,6 +316,7 @@ function TopBar() {
         className="flex h-full min-w-0 cursor-default items-center overflow-hidden"
       >
         <HomeButton />
+        <ProjectIdentity />
       </div>
       <CommandField />
       <ShellControls draggable={inlaidLights} />
@@ -358,6 +357,7 @@ function ShellBody() {
     // a nested surface at its limit from rubber-banding the whole window.
     <div
       ref={projectDrop.ref}
+      data-workspace-chrome={pathname.startsWith('/project/') || undefined}
       data-project-window-drop-target={projectDrop.enabled || undefined}
       className="relative flex h-screen flex-col overflow-hidden overscroll-y-none bg-ground"
     >

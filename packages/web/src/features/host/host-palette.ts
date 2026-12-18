@@ -82,7 +82,7 @@ export function hostPalette(
   const surface = mix(tintedSurface, read('--bg-surface'), 1 / 3);
   const elevated = mix(tintedElevated, read('--bg-elevated'), 1 / 3);
   const tray = mix(tintedElevated, read('--bg-tray'), 1 / 3);
-  const backgrounds = [ground, base, surface, elevated, tray];
+  const backgrounds = [ground, base, surface, elevated, tray, read('--bg-workspace')];
   const border = withContrast(mix(accent, tray, 0.3), backgrounds, ink, 1.5);
   primary = withContrast(primary, backgrounds, ink);
   secondary = withContrast(secondary, backgrounds, ink);

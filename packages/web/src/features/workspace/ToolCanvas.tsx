@@ -9,12 +9,14 @@ import {
   SquareTerminal,
   X,
 } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../components/ui/tooltip';
 import type { ReactNode } from 'react';
 import { Group, Panel, Separator, type Layout } from 'react-resizable-panels';
 import type { SidebarMode } from './sidebar/NavigatorSidebar';
 import './tool-canvas.css';
 
 const tools = [
+  { key: null, name: 'Focus editor', icon: SquareDashedMousePointer },
   { key: 'files', name: 'Files', icon: Files },
   { key: 'search', name: 'Search', icon: Search },
   { key: 'changes', name: 'Changes', icon: GitCompareArrows },
@@ -41,7 +43,7 @@ export function ToolCanvas({
   editor: ReactNode;
   children: ReactNode;
 }) {
-  const selected = tools.find((item) => item.key === tool);
+  const selected = tool && tools.find((item) => item.key === tool);
   const moveLabel = below ? 'Move tool beside editor' : 'Move tool below editor';
   const editorPanel = (
     <Panel
@@ -94,28 +96,20 @@ export function ToolCanvas({
       data-dock={below ? 'bottom' : 'side'}
     >
       <nav className="canvas-tools" aria-label="Canvas tools">
-        <button
-          type="button"
-          title="Focus editor"
-          aria-label="Focus editor"
-          aria-pressed={!tool}
-          onClick={() => onSelect(null)}
-        >
-          <SquareDashedMousePointer />
-          <span>Focus</span>
-        </button>
         {tools.map(({ key, name, icon: Icon }) => (
-          <button
-            type="button"
-            key={key}
-            title={name}
-            aria-label={'Show ' + name.toLowerCase()}
-            aria-pressed={key === tool}
-            onClick={() => onSelect(key === tool ? null : key)}
-          >
-            <Icon />
-            <span>{name}</span>
-          </button>
+          <Tooltip key={name}>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={key ? 'Show ' + name.toLowerCase() : name}
+                aria-pressed={key === tool}
+                onClick={() => onSelect(key === tool ? null : key)}
+              >
+                <Icon aria-hidden="true" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right">{name}</TooltipContent>
+          </Tooltip>
         ))}
       </nav>
       <Group

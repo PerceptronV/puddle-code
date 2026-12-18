@@ -63,6 +63,7 @@
   /* neutral (light-theme grounds — white, not paper; HUMANS.md) */
   --neutral-0: #ffffff;
   --neutral-950: #000000;
+  --neutral-850: #28292c;
   --neutral-50: #f7f7f7;
   --neutral-100: #efefef;
   --neutral-200: #e5e5e5;
@@ -119,9 +120,10 @@
   --host-paper: var(--neutral-0);
   color-scheme: dark;
 
+  --bg-workspace: var(--neutral-850);
   --bg-base: var(--navy-950);
   --bg-surface: var(--navy-900);
-  --bg-pane: var(--bg-surface);
+  --bg-pane: var(--bg-base);
   --bg-elevated: var(--navy-800);
   --bg-tray: var(--navy-800);
   --border: var(--navy-600);
@@ -195,9 +197,10 @@
   --host-paper: var(--neutral-0);
   color-scheme: light;
 
+  --bg-workspace: var(--neutral-100);
   --bg-base: var(--neutral-0);
   --bg-surface: var(--neutral-50);
-  --bg-pane: var(--bg-surface);
+  --bg-pane: var(--bg-base);
   --bg-elevated: var(--neutral-100);
   --bg-tray: var(--neutral-50);
   --border: var(--neutral-200);

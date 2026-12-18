@@ -835,7 +835,7 @@ function WorkspaceInner() {
   const mainArea = isNarrow ? (
     <LocalPhonePane sessions={sessions} selected={phoneSession} select={selectPhoneSession} />
   ) : (
-    <div className="flex h-full flex-col bg-ground">
+    <div className="flex h-full flex-col">
       {compilation.watchers}
       <ContentMotion
         className="min-h-0 flex-1"

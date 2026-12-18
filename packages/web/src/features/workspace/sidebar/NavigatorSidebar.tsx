@@ -348,7 +348,7 @@ export function NavigatorSidebar({
     );
   }
   return (
-    <div className="workspace-surface flex h-full flex-col bg-surface">
+    <div className="workspace-surface flex h-full flex-col bg-[var(--bg-pane)]">
       {controls}
 
       {/* The bound-worktree header applies to the worktree-scoped navigators;
