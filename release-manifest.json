@@ -1,9 +1,9 @@
 {
   "format": 2,
-  "version": "0.5.12",
+  "version": "0.5.13",
   "components": {
-    "frontend": "0.5.12",
-    "daemon": "0.5.12",
-    "runtime": "0.5.11"
+    "frontend": "0.5.13",
+    "daemon": "0.5.13",
+    "runtime": "0.5.13"
   }
 }
