@@ -174,9 +174,13 @@ try {
             document.documentElement.style.getPropertyValue(key),
           ),
           terminal: xtermThemeFromCss().background,
-          pane: getComputedStyle(document.querySelector('.workspace-pane')).backgroundColor,
+          pane: getComputedStyle(document.querySelector('.workspace-pane > .workspace-surface'))
+            .backgroundColor,
           sidebar: getComputedStyle(document.querySelector('.canvas-tool')).backgroundColor,
-          activeTab: getComputedStyle(document.querySelector('[data-pane-tab].bg-elevated'))
+          strip: getComputedStyle(
+            document.querySelector('[data-pane-drag-handle]:not([data-pane-single-edge])'),
+          ).backgroundColor,
+          activeTab: getComputedStyle(document.querySelector('[data-pane-tab].bg-ground'))
             .backgroundColor,
           editor: getComputedStyle(document.querySelector('.monaco-editor-background'))
             .backgroundColor,
@@ -239,7 +243,8 @@ try {
         `${theme}/${colour} reading surface keeps the default theme`,
       );
       assert.deepEqual(rgb(styles.terminal), rgb(held['--bg-base']));
-      assert.deepEqual(rgb(styles.activeTab), rgb(styles.palette['--bg-elevated']));
+      assert.equal(styles.strip, styles.surface);
+      assert.equal(styles.activeTab, styles.editor);
       assert.deepEqual(rgb(styles.pane), rgb(styles.sidebar));
       const baseLight = luminance(rgb(styles.palette['--bg-base']));
       const surfaceLight = luminance(rgb(styles.palette['--bg-surface']));

@@ -116,15 +116,19 @@ try {
     .evaluate((body) => {
       const pane = body.closest('[data-workspace-pane]');
       const tab = pane.querySelector('[data-pane-tab]');
+      const surface = body.closest('.workspace-surface');
+      const bounds = surface.getBoundingClientRect();
       return {
         inset: body.getBoundingClientRect().left - pane.getBoundingClientRect().left,
         tabGap: body.getBoundingClientRect().top - tab.getBoundingClientRect().bottom,
-        radius: parseFloat(getComputedStyle(pane).borderTopLeftRadius),
+        radius: parseFloat(getComputedStyle(surface).borderTopLeftRadius),
+        squareCorner: surface.contains(document.elementFromPoint(bounds.left + 1, bounds.top + 1)),
       };
     });
   assert.equal(geometry.inset, 0);
   assert.equal(geometry.tabGap, 4);
   assert.ok(geometry.radius > 0);
+  assert.equal(geometry.squareCorner, false);
   await page.getByRole('group', { name: 'Add notebook cells' }).waitFor();
   await page.getByRole('button', { name: 'Add Markdown cell', exact: true }).click();
 

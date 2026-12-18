@@ -1,4 +1,5 @@
-import { FolderClosed, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
+import { ProjectSwitcher } from './ProjectSwitcher';
 import { ShellControls } from './ShellControls';
 import { ContentMotion } from '../../components/ui/content-motion';
 import { IdentityMenuContent } from '../../components/identity-menu-content';
@@ -15,7 +16,7 @@ import {
 import './shell-header.css';
 import { StorageBanner } from './StorageBanner';
 import { useEffect } from 'react';
-import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import type { Account } from '@puddle/shared';
 import { applySessionStatus, applySessionRename } from '../../lib/queries/session-events';
@@ -30,7 +31,6 @@ import {
   useDaemonVersion,
   useHostInfo,
   usePatchConfig,
-  useProjectDetail,
 } from '../../lib/queries/queries';
 import { daemonAnswersColourQueries } from '../../lib/transport/protocol-support';
 import { cssTokenReader, onThemeChange } from '../../lib/appearance/theme';
@@ -52,10 +52,6 @@ import { desktopWindowContext } from '../windows/window-context';
 import { useProjectWindowDrop } from '../windows/drag/project-drag';
 import { desktopBridge, useDesktopFullScreen } from '../../lib/desktop';
 import { cn } from '../../lib/utils';
-import {
-  appearanceColourClass,
-  appearanceColourStyle,
-} from '../../lib/appearance/appearance-colours';
 
 // Under the macOS desktop shell the native title bar is hidden and the top
 // bar IS the title bar: draggable, inset on the left for the inlaid traffic
@@ -234,25 +230,6 @@ function HomeButton() {
   );
 }
 
-function ProjectIdentity() {
-  const { id } = useParams();
-  const { data } = useProjectDetail(id);
-  const project = data?.project;
-  // Project queries retain previous data during navigation.
-  if (!project || project.id !== id) return null;
-  return (
-    <span className="shell-project" title={project.name}>
-      <span
-        className={cn('shell-project-mark', appearanceColourClass(project.colour))}
-        style={appearanceColourStyle(project.colour)}
-      >
-        <FolderClosed aria-hidden="true" />
-      </span>
-      <span className="truncate">{project.name}</span>
-    </span>
-  );
-}
-
 function CommandField() {
   const paletteKey = useHotkeyLabel('palette.toggle');
   return (
@@ -316,7 +293,7 @@ function TopBar() {
         className="flex h-full min-w-0 cursor-default items-center overflow-hidden"
       >
         <HomeButton />
-        <ProjectIdentity />
+        <ProjectSwitcher />
       </div>
       <CommandField />
       <ShellControls draggable={inlaidLights} />

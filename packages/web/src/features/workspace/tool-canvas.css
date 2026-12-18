@@ -105,29 +105,6 @@
 .tool-canvas[data-dock='bottom'] .canvas-tool-heading h2 {
   font-size: 1rem;
 }
-.canvas-location {
-  display: none;
-}
-.canvas-source .canvas-location {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.85rem;
-  min-width: 0;
-  color: var(--text-muted);
-  font: 0.72rem var(--font-mono);
-}
-.canvas-location svg {
-  width: 0.85rem;
-  height: 0.85rem;
-  flex: none;
-  color: var(--nav-selection);
-}
-.canvas-location span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 @media (pointer: coarse) {
   .canvas-tools button {
     width: 2.75rem;

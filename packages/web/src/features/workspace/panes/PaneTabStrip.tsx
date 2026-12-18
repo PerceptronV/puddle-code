@@ -218,7 +218,7 @@ export function PaneTabStrip({
       className={
         single
           ? 'pane-single-tab-edge cursor-grab'
-          : 'flex h-[var(--ui-tab-strip-height)] shrink-0 cursor-grab items-stretch gap-1 overflow-x-auto bg-[var(--bg-pane)] p-1 active:cursor-grabbing'
+          : 'flex h-[var(--ui-tab-strip-height)] shrink-0 cursor-grab items-stretch gap-1 overflow-x-auto bg-[var(--bg-workspace)] p-1 active:cursor-grabbing'
       }
       // Blank space only: a double-click on a tab bubbles here with the tab
       // as the target, and that gesture is already "promote to permanent".
@@ -554,7 +554,7 @@ function PaneTab({
     single
       ? 'pane-single-tab group relative flex h-2 w-full cursor-grab items-center text-xs'
       : TAB_CLASS,
-    !single && (active ? 'bg-elevated text-fg' : 'text-fg-secondary hover:bg-surface'),
+    !single && (active ? 'bg-ground text-fg' : 'text-fg-secondary hover:bg-surface'),
     // A preview (ephemeral) tab reads as italic, like VSCode — it will be
     // replaced by the next single-click open until a double-click pins it.
     preview && 'italic',
