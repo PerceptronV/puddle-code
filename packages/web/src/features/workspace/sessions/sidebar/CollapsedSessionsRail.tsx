@@ -55,7 +55,7 @@ function RailArchiveTarget({
           onClick={onShowArchived}
           {...drop.props}
           className={cn(
-            'island-outline mt-auto flex min-h-9 w-full shrink-0 items-center justify-center rounded-[var(--ui-surface-radius)] bg-tray p-1.5 text-fg-muted transition-colors hover:bg-elevated hover:text-fg compact:p-1',
+            'mt-auto flex min-h-9 w-full shrink-0 items-center justify-center rounded-[var(--ui-surface-radius)] bg-tray p-1.5 text-fg-muted transition-colors hover:bg-elevated hover:text-fg compact:p-1',
             drop.armed && 'bg-selection text-fg',
           )}
         >
@@ -303,7 +303,7 @@ export function CollapsedSessionsRail({
           <IconButton icon={Search} label="Search sessions" onClick={onSearch} tooltipSide="left" />
         </ControlTray>
       </div>
-      <SessionHoverList className="collapsed-session-list workspace-surface island-outline no-scrollbar flex min-h-0 w-full shrink flex-col items-center overflow-y-auto overscroll-contain bg-tray">
+      <SessionHoverList className="collapsed-session-list workspace-surface no-scrollbar flex min-h-0 w-full shrink flex-col items-center overflow-y-auto overscroll-contain bg-tray">
         {groups.map((group) => (
           // Projects share one scrollable island; inset dividers separate them.
           <div

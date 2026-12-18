@@ -268,7 +268,7 @@ export function PaneLeaf({
 
   return (
     <div
-      className="workspace-pane workspace-surface island-outline relative isolate flex h-full min-w-0 flex-col bg-[var(--bg-pane)]"
+      className="workspace-pane workspace-surface relative isolate flex h-full min-w-0 flex-col bg-[var(--bg-pane)]"
       data-workspace-pane={leaf.id}
       data-single-tab={leaf.tabs.length === 1 || undefined}
       onMouseDownCapture={() => interact('press')}

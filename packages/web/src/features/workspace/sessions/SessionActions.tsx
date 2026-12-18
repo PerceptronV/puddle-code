@@ -611,7 +611,7 @@ export function SessionActionsEllipsis({ menu }: { menu: SessionMenu }) {
         <Button
           variant="ghost"
           size="icon"
-          className="island-outline size-7 rounded-full bg-elevated shadow-sm hover:bg-surface"
+          className="size-7 rounded-full bg-elevated shadow-sm hover:bg-surface"
           onClick={(e) => e.preventDefault()}
         >
           <MoreHorizontal />

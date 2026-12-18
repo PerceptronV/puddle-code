@@ -118,7 +118,7 @@ export function SettingsDialog() {
             ))}
           </ControlTray>
         </nav>
-        <div className="island-outline h-full min-h-0 overflow-y-auto rounded-[var(--ui-surface-radius)] bg-surface p-5 shadow-2xl">
+        <div className="h-full min-h-0 overflow-y-auto rounded-[var(--ui-surface-radius)] bg-surface p-5 shadow-2xl">
           {section.render()}
         </div>
       </DialogContent>

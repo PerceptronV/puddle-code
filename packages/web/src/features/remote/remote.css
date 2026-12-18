@@ -25,8 +25,6 @@
   padding: 1.5rem;
   background: var(--bg-surface);
   border-radius: var(--ui-surface-radius);
-  outline: 1px solid var(--border);
-  outline-offset: -1px;
 }
 .remote-dashboard {
   max-width: 52rem;

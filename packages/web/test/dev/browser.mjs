@@ -34,12 +34,39 @@ try {
   const [railBounds, editorBounds, toolBounds] = await Promise.all(
     [tools, editor, sessions].map((part) => part.boundingBox()),
   );
-  assert.ok(railBounds.x + railBounds.width <= editorBounds.x + 1);
-  assert.ok(editorBounds.x + editorBounds.width <= toolBounds.x + 1);
+  assert.ok(railBounds.x + railBounds.width <= toolBounds.x + 1);
+  assert.ok(toolBounds.x + toolBounds.width <= editorBounds.x + 1);
   assert.equal(
     await tools.evaluate((el) => getComputedStyle(el).backgroundColor),
     'rgba(0, 0, 0, 0)',
   );
+  for (const colorScheme of ['dark', 'light']) {
+    await page.emulateMedia({ colorScheme });
+    const surface = await sessions.locator('.canvas-tool-body').evaluate((el) => {
+      const frame = el.closest('.canvas-tool');
+      return {
+        inset: el.getBoundingClientRect().left - frame.getBoundingClientRect().left,
+        listFill: getComputedStyle(el.querySelector('.workspace-surface')).backgroundColor,
+        fill: getComputedStyle(el).backgroundColor,
+        frame: getComputedStyle(frame).backgroundColor,
+        outline: getComputedStyle(frame).outlineStyle,
+      };
+    });
+    assert.equal(surface.inset, 0);
+    assert.equal(surface.fill, 'rgba(0, 0, 0, 0)');
+    assert.equal(surface.listFill, surface.fill);
+    assert.notEqual(surface.frame, surface.fill);
+    assert.equal(surface.outline, 'none');
+    assert.equal(
+      await page.locator('.host-header').evaluate((el) => getComputedStyle(el).backgroundColor),
+      'rgba(0, 0, 0, 0)',
+    );
+  }
+  await sessions.getByRole('button', { name: 'Move tool below editor' }).click();
+  const lower = await sessions.boundingBox();
+  const upper = await editor.boundingBox();
+  assert.ok(upper.y + upper.height <= lower.y + 1);
+  await sessions.getByRole('button', { name: 'Move tool beside editor' }).click();
   await tools.getByRole('button', { name: 'Show files' }).click();
   await page.locator('[data-path="README.md"]').dblclick();
   await page.waitForSelector('.puddle-hidden-diff-controller', { state: 'attached' });
@@ -77,6 +104,21 @@ try {
     .filter({ has: page.locator('img[src$="jupyter.svg"]') })
     .hover();
   await page.getByRole('button', { name: 'Show notebook', exact: true }).click();
+  const geometry = await page
+    .locator('.canvas-source [data-pane-view]')
+    .first()
+    .evaluate((body) => {
+      const pane = body.closest('[data-workspace-pane]');
+      const tab = pane.querySelector('[data-pane-tab]');
+      return {
+        inset: body.getBoundingClientRect().left - pane.getBoundingClientRect().left,
+        tabGap: body.getBoundingClientRect().top - tab.getBoundingClientRect().bottom,
+        radius: parseFloat(getComputedStyle(body).borderTopLeftRadius),
+      };
+    });
+  assert.equal(geometry.inset, 4);
+  assert.equal(geometry.tabGap, geometry.inset);
+  assert.ok(geometry.radius > 0);
   await page.getByRole('group', { name: 'Add notebook cells' }).waitFor();
   await page.getByRole('button', { name: 'Add Markdown cell', exact: true }).click();
 
@@ -94,6 +136,16 @@ try {
   );
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
 
+  await page.getByTitle('All projects', { exact: true }).click();
+  await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
+  assert.equal(await page.locator('header.host-header').count(), 0);
+  const homeControls = page.getByRole('group', { name: 'Settings and profile' });
+  await homeControls.getByRole('button', { name: 'Settings' }).click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  await settings.getByRole('button', { name: 'Close', exact: true }).click();
+  await homeControls.locator('.profile-trigger').click();
+  await page.getByRole('dialog').waitFor();
+  await page.keyboard.press('Escape');
   assert.deepEqual(errors, []);
   console.log(
     'Search/Changes icons, worktree rows, notebook add-cell tray and PDF zoom tray pass.',

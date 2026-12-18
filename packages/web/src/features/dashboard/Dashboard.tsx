@@ -15,6 +15,7 @@ import { orderByDrag, reorderIds } from '../workspace/sessions/session-order';
 import { useCurrentProfileId } from '../profile/profile-store';
 import { HomeTerminal } from './HomeTerminal';
 import './dashboard.css';
+import { ShellControls } from '../shell/ShellControls';
 import { NewProjectDialog } from './NewProjectDialog';
 import { ProjectCard } from './ProjectCard';
 import { useArrangementReady } from '../windows/arrangements/use-arrangement-ready';
@@ -65,11 +66,14 @@ export function Dashboard() {
         <div className="desk-canvas">
           <header className="desk-toolbar">
             <h1>Projects</h1>
-            <div>
-              <button type="button" onClick={() => setCreating(true)}>
-                <FolderOpen /> Open project
-              </button>
-              <HomeTerminal />
+            <div className="desk-header-tools">
+              <div className="desk-project-actions">
+                <button type="button" onClick={() => setCreating(true)}>
+                  <FolderOpen /> Open project
+                </button>
+                <HomeTerminal />
+              </div>
+              <ShellControls home />
             </div>
           </header>
           {all.length === 0 && (

@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Group, Panel } from 'react-resizable-panels';
-import { IslandSeparator } from '../../src/features/workspace/layout/IslandSeparator';
+import { Group, Panel, Separator } from 'react-resizable-panels';
 import { MemoryRouter } from 'react-router';
 import type { Session, WsClientMessage, WsServerMessage } from '@puddle/shared';
 import '../../src/styles/app.css';
@@ -204,7 +203,7 @@ function Fixture() {
           <AppearanceSection />
         </div>
       )}
-      <main className="island-outline relative min-h-0 flex-1 overflow-hidden rounded-[var(--ui-radius)] p-3">
+      <main className="relative min-h-0 flex-1 overflow-hidden rounded-[var(--ui-radius)] p-3">
         {mobile ? (
           <MobileTerminal
             session={shell ? sessions[1]!.id : session.id}
@@ -233,7 +232,7 @@ createRoot(document.getElementById('root')!).render(
           <Panel>
             <Fixture />
           </Panel>
-          <IslandSeparator
+          <Separator
             className={
               split === 'horizontal' ? 'workspace-divider-vertical' : 'workspace-divider-horizontal'
             }

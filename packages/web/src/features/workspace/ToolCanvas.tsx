@@ -3,15 +3,14 @@ import {
   FolderGit2,
   GitCompareArrows,
   PanelBottom,
-  PanelRight,
+  PanelLeft,
   Search,
   SquareDashedMousePointer,
   SquareTerminal,
   X,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Group, Panel, type Layout } from 'react-resizable-panels';
-import { IslandSeparator } from './layout/IslandSeparator';
+import { Group, Panel, Separator, type Layout } from 'react-resizable-panels';
 import type { SidebarMode } from './sidebar/NavigatorSidebar';
 import './tool-canvas.css';
 
@@ -44,6 +43,50 @@ export function ToolCanvas({
 }) {
   const selected = tools.find((item) => item.key === tool);
   const moveLabel = below ? 'Move tool beside editor' : 'Move tool below editor';
+  const editorPanel = (
+    <Panel
+      key="editor"
+      id={below ? 'canvas-editor-height' : 'canvas-editor-width'}
+      minSize={below ? 160 : 300}
+    >
+      <div data-sidebar-main className="canvas-source">
+        {editor}
+      </div>
+    </Panel>
+  );
+  const toolPanel = selected && (
+    <Panel
+      key="tool"
+      id={below ? 'canvas-tool-height' : 'canvas-tool-width'}
+      defaultSize="28%"
+      minSize={below ? 140 : 205}
+      maxSize="60%"
+    >
+      <section className="canvas-tool workspace-surface" aria-label={selected.name + ' tool'}>
+        <header className="canvas-tool-heading">
+          <h2>{selected.name}</h2>
+          <button type="button" onClick={onMove} aria-label={moveLabel} title={moveLabel}>
+            {below ? <PanelLeft /> : <PanelBottom />}
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelect(null)}
+            aria-label="Hide tool"
+            title="Hide tool"
+          >
+            <X />
+          </button>
+        </header>
+        <div className="canvas-tool-body">{children}</div>
+      </section>
+    </Panel>
+  );
+  const separator = selected && (
+    <Separator
+      key="separator"
+      className={below ? 'workspace-divider-horizontal' : 'workspace-divider-vertical'}
+    />
+  );
   return (
     <section
       className="tool-canvas"
@@ -81,48 +124,7 @@ export function ToolCanvas({
         defaultLayout={defaultLayout}
         onLayoutChanged={selected ? onResize : undefined}
       >
-        <Panel
-          id={below ? 'canvas-editor-height' : 'canvas-editor-width'}
-          minSize={below ? 160 : 300}
-        >
-          <div data-sidebar-main className="canvas-source">
-            {editor}
-          </div>
-        </Panel>
-        {selected && (
-          <>
-            <IslandSeparator
-              className={below ? 'workspace-divider-horizontal' : 'workspace-divider-vertical'}
-            />
-            <Panel
-              id={below ? 'canvas-tool-height' : 'canvas-tool-width'}
-              defaultSize="28%"
-              minSize={below ? 140 : 205}
-              maxSize="60%"
-            >
-              <section
-                className="canvas-tool workspace-surface island-outline"
-                aria-label={selected.name + ' tool'}
-              >
-                <header className="canvas-tool-heading">
-                  <h2>{selected.name}</h2>
-                  <button type="button" onClick={onMove} aria-label={moveLabel} title={moveLabel}>
-                    {below ? <PanelRight /> : <PanelBottom />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelect(null)}
-                    aria-label="Hide tool"
-                    title="Hide tool"
-                  >
-                    <X />
-                  </button>
-                </header>
-                <div className="canvas-tool-body">{children}</div>
-              </section>
-            </Panel>
-          </>
-        )}
+        {below ? [editorPanel, separator, toolPanel] : [toolPanel, separator, editorPanel]}
       </Group>
     </section>
   );

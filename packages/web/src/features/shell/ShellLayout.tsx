@@ -1,3 +1,4 @@
+import { ShellControls } from './ShellControls';
 import { ContentMotion } from '../../components/ui/content-motion';
 import { IdentityMenuContent } from '../../components/identity-menu-content';
 import { ContextMenu, ContextMenuTrigger } from '../../components/ui/context-menu';
@@ -13,16 +14,12 @@ import {
 import './shell-header.css';
 import { StorageBanner } from './StorageBanner';
 import { useEffect } from 'react';
-import { Link, Outlet, useLocation, useParams } from 'react-router';
+import { Link, Outlet, useLocation, useNavigate, useParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Settings } from 'lucide-react';
 import type { Account } from '@puddle/shared';
 import { applySessionStatus, applySessionRename } from '../../lib/queries/session-events';
 import { ErrorBoundary } from '../../components/error-boundary';
-import { InlineLabelEdit, editOnDoubleClick } from '../../components/inline-label-edit';
-import { ControlTray } from '../../components/ui/control-tray';
-import { Button } from '../../components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../components/ui/tooltip';
+import { InlineLabelEdit } from '../../components/inline-label-edit';
 import { openCommandPalette } from '../../lib/navigation/command-palette';
 import { toastError } from '../../lib/transport/errors';
 import { openSettings } from '../../lib/navigation/hash-route';
@@ -37,12 +34,11 @@ import {
 import { daemonAnswersColourQueries } from '../../lib/transport/protocol-support';
 import { cssTokenReader, onThemeChange } from '../../lib/appearance/theme';
 import { wsManager } from '../../lib/transport/ws';
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import { NewProjectDialog } from '../dashboard/NewProjectDialog';
 import { CommandPalette } from '../palette/CommandPalette';
 import { HotkeysHost } from './HotkeysHost';
 import { ConnectionBanner } from './ConnectionBanner';
-import { ProfilePanel } from '../profile/ProfilePanel';
 import { useCurrentProfileId } from '../profile/profile-store';
 import { NewSessionProvider, useNewSession } from './new-session-context';
 import { UpdateToast } from './UpdateToast';
@@ -51,8 +47,6 @@ import { HostReleaseNotes } from '../release-notes/HostReleaseNotes';
 import { ReleaseNotesHost } from '../release-notes/ReleaseNotesHost';
 import { useLocalSyncEngine } from './use-local-sync-engine';
 import { useWaitingNotifications } from './use-waiting-notifications';
-import { ScratchpadPopover } from '../scratchpad/ScratchpadPopover';
-import { LayoutsPopover } from '../layouts/LayoutsPopover';
 import { desktopWindowContext } from '../windows/window-context';
 import { useProjectWindowDrop } from '../windows/drag/project-drag';
 import { desktopBridge, useDesktopFullScreen } from '../../lib/desktop';
@@ -64,8 +58,7 @@ import {
 
 // Under the macOS desktop shell the native title bar is hidden and the top
 // bar IS the title bar: draggable, inset on the left for the inlaid traffic
-// lights (positioned by the shell at x:12 and ending at x:72; the divider
-// at x:84 leaves the same 12px of space on either side).
+// lights (positioned by the shell at x:12 and ending at x:72).
 const shellTitleBar = desktopBridge() !== undefined && /Mac/.test(navigator.platform);
 
 // Settings (all eight sections) load only when the dialog first opens.
@@ -145,10 +138,13 @@ function useStatusCacheSync() {
  * `displayName` (§11 Host), the same field Settings offers — and clearing it (or
  * typing the real hostname back) unsets it, so the label falls back to the
  * hostname rather than storing it twice. As with a project header, the
- * double-click's own first click still navigates; the label is in the persistent
- * top bar, so it stays under the cursor.
+ * name waits briefly on a pointer click so a double-click can start editing
+ * before the projects route removes the host bar.
  */
 function HomeButton() {
+  const navigate = useNavigate();
+  const homeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(homeTimer.current), []);
   const profileId = useCurrentProfileId();
   const patchAppearance = usePatchProfileSettings(profileId ?? '');
   const protocol = useDaemonVersion().data?.protocol;
@@ -199,7 +195,24 @@ function HomeButton() {
         >
           {mark}
           {label !== undefined && (
-            <span className={type} {...editOnDoubleClick(() => setEditing(true))}>
+            <span
+              className={type}
+              onClick={(event) => {
+                if (
+                  !event.detail ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                )
+                  return;
+                event.preventDefault();
+                clearTimeout(homeTimer.current);
+                if (event.detail === 1)
+                  homeTimer.current = setTimeout(() => void navigate('/'), 400);
+              }}
+              onDoubleClick={() => setEditing(true)}
+            >
               {label}
             </span>
           )}
@@ -289,7 +302,7 @@ function TopBar() {
         openCommandPalette();
       }}
       className={cn(
-        'host-header island-outline relative grid shrink-0 cursor-pointer grid-cols-[auto_1px_minmax(0,1fr)_1px_auto] items-center overflow-hidden rounded-[var(--ui-surface-radius)] bg-surface',
+        'host-header relative grid shrink-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center overflow-hidden rounded-[var(--ui-surface-radius)] bg-transparent',
         'h-9',
         !shellTitleBar && 'mx-1.5 mt-1.5',
         inlaidLights && 'pl-[84px] [-webkit-app-region:drag]',
@@ -300,52 +313,14 @@ function TopBar() {
         animate && 'transition-[padding] duration-200 ease-out',
       )}
     >
-      {inlaidLights && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[84px] top-1/2 h-5 w-px -translate-y-1/2 bg-border"
-        />
-      )}
       <div
         data-header-section
         className="flex h-full min-w-0 cursor-default items-center overflow-hidden"
       >
         <HomeButton />
       </div>
-      <div aria-hidden="true" className="h-5 w-px bg-border" />
       <CommandField />
-      <div aria-hidden="true" className="h-5 w-px bg-border" />
-      <ControlTray
-        label="Workspace controls"
-        className={cn(
-          'shell-header-actions h-full justify-self-end rounded-none!',
-          // Empty tray space is native title-bar chrome; only the controls
-          // (including the profile's inline rename field) opt out of dragging.
-          inlaidLights && 'cursor-default [-webkit-app-region:drag]',
-          shellTitleBar &&
-            '[&>button]:[-webkit-app-region:no-drag] [&>.profile-trigger]:[-webkit-app-region:no-drag]',
-        )}
-      >
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="compact:h-7 compact:w-7"
-              onClick={() => openSettings()}
-            >
-              <Settings />
-              <span className="sr-only">Settings</span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Settings</TooltipContent>
-        </Tooltip>
-        {/* Layouts, scratchpad and profile all anchor under their triggers —
-            top-right, never centre stage (SPEC §11). */}
-        <LayoutsPopover />
-        <ScratchpadPopover />
-        <ProfilePanel />
-      </ControlTray>
+      <ShellControls draggable={inlaidLights} />
     </header>
   );
 }
@@ -399,7 +374,12 @@ function ShellBody() {
       <HostAppearanceTheme />
       <DesktopHostIdentity />
       <HostPeekOverlay />
-      {(!desktopWindowContext() || desktopWindowContext()?.identity.kind === 'host') && <TopBar />}
+      {(!desktopWindowContext() || desktopWindowContext()?.identity.kind === 'host') &&
+        (pathname !== '/' ? (
+          <TopBar />
+        ) : (
+          shellTitleBar && <div aria-hidden className="h-9 shrink-0 [-webkit-app-region:drag]" />
+        ))}
       <main className="min-h-0 flex-1">
         {/* The routed view gets its OWN boundary so a crash in it leaves the top
             bar alive — the shell still navigates, and walking away from the

@@ -432,19 +432,15 @@
   border-radius: var(--ui-radius);
 }
 
-@utility island-outline {
-  outline: 1px solid var(--border);
-  outline-offset: -1px;
-}
-
 @utility workspace-surface {
   border-radius: var(--ui-surface-radius);
   overflow: hidden;
 }
 
-/* Resize gaps stay empty; facing island edges carry the interaction feedback. */
+/* Keep the gutter quiet until its resize handle is in use. */
 .workspace-divider-vertical,
 .workspace-divider-horizontal {
+  position: relative;
   flex-shrink: 0;
   background: transparent;
 }
@@ -453,6 +449,29 @@
 }
 .workspace-divider-horizontal {
   height: var(--ui-surface-gap);
+}
+
+:is(.workspace-divider-vertical, .workspace-divider-horizontal):is(
+    :hover,
+    :focus-visible,
+    [data-separator='active']
+  )::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: var(--text-muted);
+  pointer-events: none;
+}
+.workspace-divider-vertical::after {
+  width: 2px;
+  height: min(2rem, 60%);
+}
+.workspace-divider-horizontal::after {
+  width: min(2rem, 60%);
+  height: 2px;
 }
 
 /* The pane clips the live terminal while its divider moves. Releasing it

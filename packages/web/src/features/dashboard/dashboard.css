@@ -24,17 +24,21 @@
   letter-spacing: -0.055em;
   font-weight: 600;
 }
-.desk-toolbar > div {
+.desk-header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.desk-project-actions {
   display: flex;
   align-items: center;
   gap: 0.25rem;
   padding: 0.35rem;
   border-radius: 1rem;
-  background: var(--bg-surface);
-  outline: 1px solid var(--border);
-  outline-offset: -1px;
+  background: transparent;
 }
-.desk-toolbar button {
+.desk-project-actions button {
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -43,10 +47,10 @@
   padding: 0.55rem 0.75rem;
   font-size: 0.82rem;
 }
-.desk-toolbar button:hover {
+.desk-project-actions button:hover {
   background: var(--bg-elevated);
 }
-.desk-toolbar button svg {
+.desk-project-actions button svg {
   width: 0.95rem;
   height: 0.95rem;
 }
