@@ -1,3 +1,4 @@
+import { ToolCanvas } from './ToolCanvas';
 import { NewHuddleDialog } from '../huddle/documents/NewHuddleDialog';
 import { huddleSourcePaths } from '@puddle/shared';
 import { useHuddleSupported } from '../huddle/documents/queries';
@@ -7,10 +8,9 @@ import { animateSidebar } from './layout/animate-sidebar';
 import { useAcceptWindowTransfer } from '../windows/transfers/use-window-transfer';
 import { useArrangementReady } from '../windows/arrangements/use-arrangement-ready';
 import { desktopProjectLayoutMode } from '../windows/use-desktop-state';
-import { IslandSeparator } from './layout/IslandSeparator';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Group, Panel, type Layout } from 'react-resizable-panels';
+import type { Layout } from 'react-resizable-panels';
 import {
   UNTITLED_SESSION,
   type Session,
@@ -88,9 +88,8 @@ import { FileCloseScope } from './tabs/close/FileCloseScope';
 import { useCurrentProfileId } from '../profile/profile-store';
 
 /**
- * Project workspace (SPEC §8): the left navigator, the centre free-form tiling
- * area (editor + terminal tabs in `layout_tree`, driven by `useLayoutTree`), and
- * the right session sidebar. The tiling tree and the shell sizes persist PER
+ * Project workspace (SPEC §8): the left tool rail selects a panel beside or below
+ * the tiling area (editor + terminal tabs in `layout_tree`, driven by `useLayoutTree`). The tiling tree and the shell sizes persist PER
  * PROFILE — the shell sizes are one surface across the profile's projects — and
  * restore on open (SPEC §11); the project-based layout setting (ON by default
  * since 2026-08-04) narrows the TREE (not the shell) to per profile+project via
@@ -518,6 +517,15 @@ function WorkspaceInner() {
   const sidebarMode: SidebarMode = normalizeSidebarMode(uiState.snapshot.sidebar_mode);
   const sidebarCollapsed = uiState.snapshot.sidebar_collapsed;
   const sessionsCollapsed = uiState.snapshot.sessions_collapsed;
+  const canvasTool = !sessionsCollapsed ? 'sessions' : !sidebarCollapsed ? sidebarMode : null;
+  const dockBelow = uiState.snapshot.layout.canvasDockBelow === true;
+  const selectTool = (tool: SidebarMode | 'sessions' | null) => {
+    uiState.update({
+      sidebar_collapsed: tool === 'sessions' || tool === null,
+      sessions_collapsed: tool !== 'sessions',
+      ...(tool && tool !== 'sessions' ? { sidebar_mode: tool } : {}),
+    });
+  };
   const [searchingSessions, setSearchingSessions] = useState(false);
   const [showArchivedSessions, setShowArchivedSessions] = useState(false);
 
@@ -564,7 +572,7 @@ function WorkspaceInner() {
       uiState.update({ sidebar_mode: mode });
       animateSidebar(() => setNarrowNav(true));
     } else {
-      uiState.update({ sidebar_mode: mode, sidebar_collapsed: false });
+      selectTool(mode);
     }
   };
   hkRef.current = {
@@ -608,15 +616,11 @@ function WorkspaceInner() {
     'sidebar.left': () =>
       isNarrow
         ? animateSidebar(() => setNarrowNav((v) => !v))
-        : animateSidebar(() =>
-            uiState.update({ sidebar_collapsed: !uiState.snapshot.sidebar_collapsed }),
-          ),
+        : selectTool(canvasTool && canvasTool !== 'sessions' ? null : sidebarMode),
     'sidebar.right': () =>
       isNarrow
         ? animateSidebar(() => setNarrowSessions((v) => !v))
-        : animateSidebar(() =>
-            uiState.update({ sessions_collapsed: !uiState.snapshot.sessions_collapsed }),
-          ),
+        : selectTool(canvasTool === 'sessions' ? null : 'sessions'),
     'nav.files': () => openNavigator('files'),
     'nav.search': () => openNavigator('search'),
     'nav.changes': () => openNavigator('changes'),
@@ -715,21 +719,18 @@ function WorkspaceInner() {
     openFile(targetSession.id, path, position, previewing(opts));
   };
 
-  // The horizontal shell (nav | main | sessions) persists its sizes into the
-  // flat `layout` object via `layoutForPanels`/merge, exactly as before — the
-  // tiling area inside `main` carries its own per-split sizes in `layout_tree`.
-  // `onLayoutChanged` merges the shell's keys so it never wipes unrelated ones.
   const mergeLayout = useCallback(
-    (next: Layout) => uiState.update({ layout: { ...uiState.snapshot.layout, ...next } }),
+    (next: Layout) => uiState.update({ layout: { ...uiState.current().layout, ...next } }),
     [uiState],
   );
-  // The nav and sessions panels join the horizontal Group only while expanded
-  // (collapsed, a slim rail sits outside the Group), keeping the restore count exact.
-  const horizontalLayout = layoutForPanels(uiState.snapshot.layout, [
-    ...(sidebarCollapsed ? [] : ['nav']),
-    'main',
-    ...(sessionsCollapsed ? [] : ['sessions']),
-  ]);
+  const canvasLayout = canvasTool
+    ? layoutForPanels(
+        uiState.snapshot.layout,
+        dockBelow
+          ? ['canvas-editor-height', 'canvas-tool-height']
+          : ['canvas-editor-width', 'canvas-tool-width'],
+      )
+    : undefined;
 
   if (!validProject) return null;
   if (windowIdentity && !project && detail.error && uiState.loaded && profileId)
@@ -760,6 +761,7 @@ function WorkspaceInner() {
   // action differs (panel-collapse on desktop, overlay-dismiss on a phone).
   const navigatorPanel = (onCollapse: () => void) => (
     <NavigatorSidebar
+      externalControls={!isNarrow}
       mode={sidebarMode}
       onModeChange={(m) => uiState.update({ sidebar_mode: m })}
       onCollapse={onCollapse}
@@ -794,6 +796,7 @@ function WorkspaceInner() {
   };
   const sessionsPanel = (onCollapse: () => void) => (
     <SessionSidebar
+      externalCollapse={!isNarrow}
       searching={searchingSessions}
       setSearching={setSearchingSessions}
       showArchived={showArchivedSessions}
@@ -987,107 +990,23 @@ function WorkspaceInner() {
               )}
             </>
           ) : (
-            <>
-              {sidebarCollapsed && (
-                <div
-                  className="flex h-full shrink-0"
-                  style={{ viewTransitionName: 'workspace-navigator' }}
-                >
-                  <CollapsedSidebarRail
-                    mode={sidebarMode}
-                    onExpand={() =>
-                      animateSidebar(() => uiState.update({ sidebar_collapsed: false }))
-                    }
-                    onSelect={(m) =>
-                      animateSidebar(() =>
-                        uiState.update({ sidebar_collapsed: false, sidebar_mode: m }),
-                      )
-                    }
-                  />
-                </div>
-              )}
-              <Group
-                orientation="horizontal"
-                className="h-full min-w-0 flex-1"
-                defaultLayout={horizontalLayout}
-                onLayoutChanged={mergeLayout}
-              >
-                {!sidebarCollapsed && (
-                  <>
-                    <Panel
-                      id="nav"
-                      defaultSize={280}
-                      minSize={200}
-                      maxSize={560}
-                      style={{ viewTransitionName: 'workspace-navigator' }}
-                    >
-                      {navigatorPanel(() =>
-                        animateSidebar(() => uiState.update({ sidebar_collapsed: true })),
-                      )}
-                    </Panel>
-                    <IslandSeparator className="workspace-divider-vertical" />
-                  </>
-                )}
-                <Panel id="main">
-                  <div data-sidebar-main className="h-full w-full">
-                    {mainArea}
-                  </div>
-                </Panel>
-                {!sessionsCollapsed && (
-                  <>
-                    <IslandSeparator className="workspace-divider-vertical" />
-                    <Panel
-                      id="sessions"
-                      defaultSize={260}
-                      minSize={180}
-                      maxSize={480}
-                      style={{ viewTransitionName: 'workspace-sessions' }}
-                    >
-                      {sessionsPanel(() =>
-                        animateSidebar(() => uiState.update({ sessions_collapsed: true })),
-                      )}
-                    </Panel>
-                  </>
-                )}
-              </Group>
-              {sessionsCollapsed && (
-                <div
-                  className="flex h-full shrink-0"
-                  style={{ viewTransitionName: 'workspace-sessions' }}
-                >
-                  <CollapsedSessionsRail
-                    groups={sessionGroups}
-                    accounts={accounts}
-                    activeSessionId={activeSessionId}
-                    onReorder={persistReorder}
-                    onPromote={(id) => {
-                      const session = tabSessions.find((s) => s.id === id);
-                      if (session) layout.ensureSession(session);
-                    }}
-                    onExpand={() =>
-                      animateSidebar(() => uiState.update({ sessions_collapsed: false }))
-                    }
-                    onShowArchived={() =>
-                      animateSidebar(() => {
-                        setShowArchivedSessions(true);
-                        uiState.update({ sessions_collapsed: false });
-                      })
-                    }
-                    onSearch={() => {
-                      setSearchingSessions(true);
-                      animateSidebar(() => uiState.update({ sessions_collapsed: false }));
-                    }}
-                    onNewTerminal={() => openCreate('terminal')}
-                    onNewSession={() => openCreate('agent')}
-                    onNewHuddle={huddleSupported ? () => openHuddle(projectId) : undefined}
-                    onArchived={closeTab}
-                    onArchiveDrop={sidebarSessionSelection.onArchive}
-                    selection={sidebarSessionSelection}
-                    projectActions={projectActions}
-                  />
-                </div>
-              )}
-            </>
+            <ToolCanvas
+              tool={canvasTool}
+              below={dockBelow}
+              onMove={() =>
+                uiState.update({
+                  layout: { ...uiState.current().layout, canvasDockBelow: !dockBelow },
+                })
+              }
+              onSelect={selectTool}
+              defaultLayout={canvasLayout}
+              onResize={mergeLayout}
+              editor={mainArea}
+            >
+              {canvasTool === 'sessions'
+                ? sessionsPanel(() => selectTool(null))
+                : canvasTool && navigatorPanel(() => selectTool(null))}
+            </ToolCanvas>
           )}
           {huddleTarget && profileId && (
             <NewHuddleDialog

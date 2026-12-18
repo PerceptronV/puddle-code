@@ -17,6 +17,7 @@ import type { ProjectHeaderActions, SessionGroup, SidebarSessionSelection } from
  * the bottom so they stay reachable (SPEC §4, §12).
  */
 export function SessionSidebar({
+  externalCollapse = false,
   searching,
   setSearching,
   showArchived,
@@ -36,6 +37,7 @@ export function SessionSidebar({
   selection,
   projectActions,
 }: {
+  externalCollapse?: boolean;
   searching: boolean;
   setSearching: (value: boolean) => void;
   showArchived: boolean;
@@ -80,7 +82,7 @@ export function SessionSidebar({
       className="session-sidebar-controls pointer-events-none z-10 col-start-1 row-start-1 self-start"
       data-searching={searching}
     >
-      {!searching && (
+      {!searching && !externalCollapse && (
         <div className="pointer-events-auto flex items-center">
           <IconButton icon={PanelRightClose} label="Hide sessions" onClick={onCollapse} />
         </div>

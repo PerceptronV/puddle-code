@@ -1,0 +1,188 @@
+.desk-desktop {
+  background: radial-gradient(
+    ellipse at 78% 105%,
+    color-mix(in srgb, var(--accent) 10%, var(--bg-base)),
+    var(--bg-base) 76%
+  );
+}
+.desk-canvas {
+  padding: clamp(1.2rem, 3.8vw, 4.5rem);
+  max-width: 120rem;
+  margin: auto;
+}
+.desk-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: clamp(2.8rem, 7vw, 6.5rem);
+}
+.desk-toolbar h1 {
+  font-size: clamp(1.9rem, 3.2vw, 3.8rem);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-weight: 600;
+}
+.desk-toolbar > div,
+.desk-dock {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border-radius: 1rem;
+  background: var(--bg-surface);
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+.desk-toolbar button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 0.7rem;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.82rem;
+}
+.desk-toolbar button:hover,
+.desk-dock-item:hover {
+  background: var(--bg-elevated);
+}
+.desk-toolbar button svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.desk-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(12.5rem, 100%), 1fr));
+  gap: 1.3rem;
+}
+.desk-folders a {
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.38rem;
+  height: 100%;
+  border: none;
+  box-shadow: none;
+  text-align: center;
+  background: transparent;
+  padding: 1rem 0.6rem;
+  border-radius: 1.15rem;
+}
+.desk-folders a:hover,
+.desk-folders a:focus-visible {
+  background: color-mix(in srgb, var(--bg-elevated) 65%, transparent);
+}
+.desk-folders h2 {
+  width: 100%;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  padding: 0;
+}
+.desk-folders a > p {
+  max-width: 100%;
+  font: 0.73rem var(--font-mono);
+  margin-top: 0;
+}
+.desk-folders a > div {
+  justify-content: center;
+  font-size: 0.74rem;
+  gap: 0.45rem;
+  margin-top: 0.08rem;
+}
+.desk-folders .group > div.absolute {
+  border-radius: 0.5rem;
+  background: var(--bg-surface);
+}
+.desk-folder {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  isolation: isolate;
+  width: 7rem;
+  height: 5.4rem;
+  margin: 0.3rem 0 0.6rem;
+}
+.desk-folder::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 12%;
+  z-index: -1;
+  background: color-mix(in srgb, currentColor 70%, var(--bg-base));
+  clip-path: polygon(0 5%, 4% 0, 40% 0, 49% 16%, 96% 16%, 100% 21%, 100% 100%, 0 100%);
+  border-radius: 0.38rem;
+}
+.desk-folder > span {
+  position: absolute;
+  inset: 26% 0 0;
+  display: grid;
+  place-items: center;
+  border-radius: 0.45rem 0.45rem 0.65rem 0.65rem;
+  background: linear-gradient(
+    168deg,
+    color-mix(in srgb, currentColor 35%, var(--bg-base)),
+    color-mix(in srgb, currentColor 15%, var(--bg-surface))
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 70%, transparent);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 0.09em;
+}
+.desk-dock {
+  align-self: center;
+  flex-shrink: 0;
+  max-width: calc(100% - 1.5rem);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  margin: 0.45rem auto 0.75rem;
+  background: color-mix(in srgb, var(--bg-elevated) 70%, var(--bg-surface));
+  gap: 0.2rem;
+  padding: 0.4rem;
+}
+.desk-dock-item {
+  flex-shrink: 0;
+  position: relative;
+  padding: 0.35rem 0.42rem 0.52rem;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.15rem;
+  border-radius: 0.7rem;
+}
+.desk-dock-item:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.desk-dock-item[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: 0.12rem;
+  left: 38%;
+  width: 24%;
+  height: 0.15rem;
+  border-radius: 1rem;
+  background: var(--nav-selection);
+}
+.desk-dock-item .desk-folder {
+  width: 2.35rem;
+  height: 1.92rem;
+  margin: 0;
+}
+.desk-dock-item .desk-folder > span {
+  font-size: 0.46rem;
+  border-radius: 0.2rem;
+  letter-spacing: 0;
+}
+.desk-home-mark {
+  width: 1.9rem;
+  height: 1.9rem;
+  color: var(--nav-selection);
+  stroke-width: 1.5;
+}
+.desk-folders a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}

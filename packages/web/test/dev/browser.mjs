@@ -26,6 +26,21 @@ try {
       .evaluate((el) => getComputedStyle(el, '::before').content),
     'none',
   );
+  const tools = page.getByRole('navigation', { name: 'Canvas tools' });
+  const sessions = page.getByRole('region', { name: 'Sessions tool' });
+  if (!(await sessions.isVisible()))
+    await tools.getByRole('button', { name: 'Show sessions' }).click();
+  const editor = page.locator('[data-sidebar-main]');
+  const [railBounds, editorBounds, toolBounds] = await Promise.all(
+    [tools, editor, sessions].map((part) => part.boundingBox()),
+  );
+  assert.ok(railBounds.x + railBounds.width <= editorBounds.x + 1);
+  assert.ok(editorBounds.x + editorBounds.width <= toolBounds.x + 1);
+  assert.equal(
+    await tools.evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgba(0, 0, 0, 0)',
+  );
+  await tools.getByRole('button', { name: 'Show files' }).click();
   await page.locator('[data-path="README.md"]').dblclick();
   await page.waitForSelector('.puddle-hidden-diff-controller', { state: 'attached' });
   for (const width of [760, 1440, 760, 1440]) {
@@ -41,20 +56,20 @@ try {
   }
   assert.deepEqual(errors, []);
   console.log('Repeated editor teardown at responsive breakpoints passes.');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await tools.getByRole('button', { name: 'Show search', exact: true }).click();
   await page.getByPlaceholder('Search files and contents').fill('App');
   await page
     .locator('button[title="packages/web/src/App.tsx"] img[src$="react_ts.svg"]')
     .first()
     .waitFor();
-  await page.getByRole('button', { name: 'Changes', exact: true }).click();
+  await tools.getByRole('button', { name: 'Show changes', exact: true }).click();
   await page
     .locator('button[title="packages/web/src/App.tsx"] img[src$="react_ts.svg"]')
     .first()
     .waitFor();
-  await page.getByRole('button', { name: 'Worktrees', exact: true }).click();
+  await tools.getByRole('button', { name: 'Show worktrees', exact: true }).click();
   await page.getByText('clone', { exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Files', exact: true }).click();
+  await tools.getByRole('button', { name: 'Show files', exact: true }).click();
   await page.locator('[data-path="examples"]').click();
   await page.locator('[data-path="examples/preview.ipynb"]').dblclick();
   await page

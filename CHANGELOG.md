@@ -8,3 +8,10 @@ Past releases: see docs/changelogs/.
 # Changelog
 
 ## [Unreleased]
+
+### Frontend
+
+#### Changed
+
+- Show projects as folders with session activity and a bottom dock for opening a project.
+- Give the desktop editor a left tool rail for Focus, Files, Search, Changes, Worktrees and Sessions. Dock the selected panel beside or below the editor.

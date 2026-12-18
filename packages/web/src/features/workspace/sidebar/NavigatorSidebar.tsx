@@ -124,6 +124,7 @@ export function CollapsedSidebarRail({
  * centre-editor tabs, keeping the editor the single content surface.
  */
 export function NavigatorSidebar({
+  externalControls = false,
   mode,
   onModeChange,
   onCollapse,
@@ -145,6 +146,7 @@ export function NavigatorSidebar({
   onOpenCommitFile,
   onOpenSearchFile,
 }: {
+  externalControls?: boolean;
   mode: SidebarMode;
   onModeChange: (mode: SidebarMode) => void;
   onCollapse: () => void;
@@ -277,7 +279,7 @@ export function NavigatorSidebar({
   // resets the graph's expansion and the search box.
   const navigatorScope = `${session?.worktree_path ?? ''}:${requestRoot ?? ''}`;
 
-  const controls = (
+  const controls = !externalControls && (
     <div className="flex items-center gap-1 px-2 py-1.5">
       <ControlTray motionId="workspace-navigators" label="Navigators" variant="selection">
         {MODES.map(({ key, label, icon: Icon }) => (

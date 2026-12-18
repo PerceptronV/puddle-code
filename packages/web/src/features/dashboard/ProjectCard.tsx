@@ -33,6 +33,7 @@ import { useDaemonVersion, usePatchProject, useSessions } from '../../lib/querie
 import { cn } from '../../lib/utils';
 
 import { ProjectCardContent, projectCardSurface } from './ProjectCardContent';
+import { ProjectFolder } from '../shell/ProjectDock';
 import { ProjectWindowMenu } from '../windows/menus/project-window-menu';
 
 /** A borderless icon button revealed on card hover (HUMANS.md: fill-shift, no border). */
@@ -144,6 +145,7 @@ export function ProjectCard({
             className={cn('group relative transition-opacity', dragging && 'opacity-50')}
           >
             <Link draggable={false} to={`/project/${project.id}`} className={projectCardSurface}>
+              <ProjectFolder project={project} />
               <ProjectCardContent
                 counts={counts}
                 project={project}
@@ -153,7 +155,7 @@ export function ProjectCard({
             </Link>
             {/* Actions sit over the card's top-right, revealed on hover; siblings
                 of the Link so a click never navigates. */}
-            <div className="absolute right-2 top-2 hidden gap-0.5 group-hover:flex has-[[data-state=open]]:flex pointer-coarse:flex">
+            <div className="absolute right-2 top-2 hidden gap-0.5 group-hover:flex group-focus-within:flex has-[[data-state=open]]:flex pointer-coarse:flex">
               {project.archived ? (
                 <CardIconButton
                   icon={ArchiveRestore}

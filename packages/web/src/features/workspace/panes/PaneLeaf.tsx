@@ -1,3 +1,4 @@
+import { FileCode2 } from 'lucide-react';
 import { ContentMotion } from '../../../components/ui/content-motion';
 import { animateTabPlacement } from '../layout/animate-placement';
 import { compilationSourceKey, sourceExtension } from '../../editor/compilation/compilation-kind';
@@ -412,6 +413,12 @@ export function PaneLeaf({
           it has nothing to show. The terminal slot supplies the top spacing;
           this wrapper matches it below and uses that same single gap between
           rows. An empty wrapper must reserve no space. */}
+      {activeEditor && (
+        <div className="canvas-location">
+          <FileCode2 aria-hidden />
+          <span>{activeEditor.path}</span>
+        </div>
+      )}
       <div className="flex flex-col gap-1 pb-1 empty:hidden">
         {shownSession && <EnvStrip sessionId={shownSession.id} status={shownSession.status} />}
         {shownSession && <PortsStrip sessionId={shownSession.id} status={shownSession.status} />}
