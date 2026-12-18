@@ -18,6 +18,7 @@ export function openCodeDriver(
     ),
     command: (ref, prompt, schema) => ({
       args: [
+        ...(context.opts.commandArgs ?? []),
         'run',
         ...(standalone ? ['--standalone'] : []),
         '--format',

@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import {
   DEFAULT_BRANCH_PREFIX,
   createProfileRequestSchema,
+  commandFlagsSchema,
   patchProfileRequestSchema,
   patchProfileSettingsRequestSchema,
   putUiStateRequestSchema,
@@ -21,7 +22,7 @@ import type { RemovalStore } from '../../db/stores/removals.js';
 import type { PuddlePaths } from '../../paths.js';
 import { ApiError } from '../errors.js';
 import { removeDirWithin } from '../fs-cleanup.js';
-import { hexIdParam, parseBody } from '../validate.js';
+import { hexIdParam, idParam, parseBody } from '../validate.js';
 
 export function profileRoutes(deps: {
   profiles: ProfileStore;
@@ -135,6 +136,20 @@ export function profileRoutes(deps: {
         }
         rmSync(join(deps.paths.profilesDir, profile.id, 'untitled', name), { force: true });
         return c.body(null, 204);
+      })
+      .get('/:id/agents/:agent/command-flags/:scope', (c) => {
+        const profile = deps.profiles.get(hexIdParam(c));
+        const agent = deps.adapters.get(c.req.param('agent'));
+        const account = c.req.param('scope') === 'default' ? null : idParam(c, 'scope');
+        return c.json({ flags: deps.accounts.commandFlags(profile.id, agent.id, account) });
+      })
+      .put('/:id/agents/:agent/command-flags/:scope', async (c) => {
+        const profile = deps.profiles.get(hexIdParam(c));
+        const agent = deps.adapters.get(c.req.param('agent'));
+        const account = c.req.param('scope') === 'default' ? null : idParam(c, 'scope');
+        const body = await parseBody(c, commandFlagsSchema(agent.id));
+        deps.accounts.setCommandFlags(profile.id, agent.id, account, body.flags);
+        return c.json(body);
       })
       .get('/:id/settings', (c) => c.json(deps.profiles.getSettings(hexIdParam(c))))
       .patch('/:id/settings', async (c) => {

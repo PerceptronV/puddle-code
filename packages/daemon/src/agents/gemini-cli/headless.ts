@@ -10,6 +10,7 @@ export function geminiDriver(context: LifecycleLaunchContext): HeadlessDriver {
     env: { GEMINI_CLI_HOME: context.account.config_dir },
     command: (ref, prompt, schema) => ({
       args: [
+        ...(context.opts.commandArgs ?? []),
         '--output-format',
         'stream-json',
         ...(ref ? ['--resume', ref] : ['--session-id', context.opts.sessionId]),

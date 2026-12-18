@@ -6,14 +6,14 @@ import type { LifecycleLaunchContext } from '../../adapter.js';
 // The native remote TUI exits cleanly when its displayed fork closes. The shell
 // keeps the PTY and only replaces that display client after an exact close.
 // Each invocation inherits the original terminal directly, including SIGWINCH.
-const viewer = `
+const viewer = (prefixLength: number) => `
 receipt=$1 endpoint=$2 workspace=$3 config=$4 permissions=$5
 shift 5
 while :; do
   codex --remote "$endpoint" -C "$workspace" -c "$config" "$@" || exit "$?"
   [ -f "$receipt" ] || exit 0
   IFS= read -r ref < "$receipt" && rm -f "$receipt" || exit 1
-  set -- resume
+  set -- ${Array.from({ length: prefixLength }, (_, i) => '"${' + (i + 1) + '}"').join(' ')} resume
   if [ "$permissions" = skip ]; then set -- "$@" --dangerously-bypass-approvals-and-sandbox; fi
   set -- "$@" "$ref"
 done
@@ -37,7 +37,7 @@ export class CodexForkViewer {
       binary: '/bin/sh',
       args: [
         '-c',
-        viewer,
+        viewer(context.opts.commandArgs?.length ?? 0),
         'puddle-codex',
         this.receipt,
         remoteUrl,

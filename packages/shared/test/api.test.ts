@@ -32,8 +32,8 @@ import {
 } from '../src/index.js';
 
 describe('shared API schemas', () => {
-  it('declares protocol 28.36 for profile-scoped desktop notifications', () => {
-    expect(PROTOCOL_VERSION).toEqual({ major: 28, minor: 36 });
+  it('declares protocol 28.37 for agent command flags', () => {
+    expect(PROTOCOL_VERSION).toEqual({ major: 28, minor: 37 });
   });
 
   it('accepts headless mode and rejects the previous scripted name', () => {

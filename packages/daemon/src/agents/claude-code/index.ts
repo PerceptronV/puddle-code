@@ -307,6 +307,7 @@ export const claudeCode: AgentAdapter = {
 
   launchArgs(opts) {
     return [
+      ...(opts.commandArgs ?? []),
       '--session-id',
       opts.sessionId,
       ...(opts.skipPermissions ? ['--dangerously-skip-permissions'] : []),
@@ -316,6 +317,7 @@ export const claudeCode: AgentAdapter = {
 
   resumeArgs(ref, opts) {
     return [
+      ...(opts.commandArgs ?? []),
       '--resume',
       ref,
       ...(opts.skipPermissions ? ['--dangerously-skip-permissions'] : []),

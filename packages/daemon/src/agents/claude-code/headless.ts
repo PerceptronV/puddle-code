@@ -12,6 +12,7 @@ export function claudeDriver(context: LifecycleLaunchContext): HeadlessDriver {
     env: { CLAUDE_CONFIG_DIR: context.account.config_dir },
     command: (ref, prompt, schema) => ({
       args: [
+        ...(context.opts.commandArgs ?? []),
         '--print',
         '--verbose',
         '--output-format',

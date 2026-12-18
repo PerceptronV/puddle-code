@@ -79,6 +79,7 @@ export class RuntimeAgent {
     const opts = {
       sessionId: this.launch.identity.session_id,
       worktreePath: this.launch.identity.canonical_worktree_path,
+      commandArgs: provider.command_args,
       skipPermissions: provider.skip_permissions,
       ...(provider.prompt !== undefined ? { prompt: provider.prompt } : {}),
     };

@@ -93,6 +93,7 @@ export const codex: AgentAdapter = {
 
   launchArgs(opts) {
     return [
+      ...(opts.commandArgs ?? []),
       ...(opts.skipPermissions ? ['--dangerously-bypass-approvals-and-sandbox'] : []),
       ...(opts.prompt !== undefined ? [opts.prompt] : []),
     ];
@@ -101,6 +102,7 @@ export const codex: AgentAdapter = {
   resumeArgs(ref, opts) {
     // `resume [SESSION_ID] [PROMPT]`: flags first, then the positionals in order.
     return [
+      ...(opts.commandArgs ?? []),
       'resume',
       ...(opts.skipPermissions ? ['--dangerously-bypass-approvals-and-sandbox'] : []),
       ref,

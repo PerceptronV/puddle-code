@@ -84,6 +84,7 @@ export const geminiCli: AgentAdapter = {
 
   launchArgs(opts) {
     return [
+      ...(opts.commandArgs ?? []),
       '--session-id',
       opts.sessionId,
       ...(opts.skipPermissions ? ['--approval-mode', 'yolo'] : []),
@@ -94,6 +95,7 @@ export const geminiCli: AgentAdapter = {
 
   resumeArgs(ref, opts) {
     return [
+      ...(opts.commandArgs ?? []),
       '--resume',
       ref,
       ...(opts.skipPermissions ? ['--approval-mode', 'yolo'] : []),

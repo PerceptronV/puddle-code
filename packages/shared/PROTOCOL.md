@@ -10,6 +10,14 @@ With `detached_fresh_chats: 1` a supporting owner can instead report a
 exact originating placement and opens the fresh tab with the existing clear event.
 The fork and fresh refs are mutually exclusive. Older launches retain their negotiated behavior.
 
+Application **28.37** adds local/SSH GET and PUT
+`/api/profiles/:id/agents/:agent/command-flags/:scope`. Scope is `default` or a
+numeric account id belonging to that profile and adapter. Both return `{flags: string}`;
+PUT accepts the same shape. Blank text clears that scope. SQLite migration 053 stores
+profile defaults and per-account additions. Runtime **1.3** accepts optional
+`provider.command_args` in the private launch seed. Nonempty custom arguments
+require a supporting selected runtime before dispatch. Existing owners remain compatible.
+
 Application **28.36** adds optional private desktop notification-profile registration
 and an optional `profileId` on notification claims. The renderer capability-detects
 `setNotificationProfile`; older shells receive the original claim shape. Main binds

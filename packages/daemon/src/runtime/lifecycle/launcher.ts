@@ -312,6 +312,11 @@ export class RuntimeLauncher {
     const project = this.deps.projects.get(session.project_id);
     // Pin selectors before writing intent. Updating a default cannot change this launch.
     const selected = this.selectedRelease();
+    if (provider?.command_args?.length && selected.protocol.minor < 3)
+      throw ApiError.conflict(
+        'command_flags_unsupported',
+        'Select a runtime with protocol 1.3 or later to use custom command flags.',
+      );
     const config = { ...this.configuration, ...selected, environment: this.deps.environment };
     beforeLaunch?.(selected);
     creation?.check();

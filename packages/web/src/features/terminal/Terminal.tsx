@@ -14,7 +14,12 @@ import {
   getHotkeyHandler,
 } from '../../lib/navigation/hotkeys';
 import { daemonAnswersColourQueries } from '../../lib/transport/protocol-support';
-import { useAllSessions, useDaemonVersion, useProfileSettings } from '../../lib/queries/queries';
+import {
+  useAllSessions,
+  useDaemonVersion,
+  useHostInfo,
+  useProfileSettings,
+} from '../../lib/queries/queries';
 import { useCurrentProfileId } from '../profile/profile-store';
 import { FindWidget } from '../find/FindWidget';
 import { isValidFindPattern } from '../find/find-matches';
@@ -34,7 +39,8 @@ import { wsManager } from '../../lib/transport/ws';
 import { registerDynamicColourQueries } from './osc-colour';
 import { terminalClipboard, writeTerminalClipboard } from './clipboard/clipboard';
 import { terminalSelectionText } from './clipboard/copy-text';
-import { registerUrlLinks } from './links/url-links';
+import { isHttpUri, registerUrlLinks } from './links/url-links';
+import { embeddedFileTarget } from './links/embedded-file';
 import { interceptImagePaste } from './clipboard/paste-image';
 import { macLineEditSequence } from './input/line-edit-shortcut';
 import { rewriteTerminalUri } from './links/proxy-links';
@@ -46,7 +52,7 @@ import {
   terminalScrollStore,
   type TerminalScrollPosition,
 } from './scroll/scroll-position';
-import { registerFileLinks, type FileLinkTarget } from './links/file-links';
+import { registerFileLinks, resolveFileLinkTarget, type FileLinkTarget } from './links/file-links';
 import {
   consumeTerminalModifiers,
   pasteTerminalClipboard,
@@ -240,6 +246,9 @@ function TerminalView({
   onExitRef.current = onExit;
   const onOpenFileRef = useRef(onOpenFile);
   onOpenFileRef.current = onOpenFile;
+  const hostname = useHostInfo().data?.hostname;
+  const hostnameRef = useRef(hostname);
+  hostnameRef.current = hostname;
   const openUri = useCallback(
     (uri: string) => {
       const sessionless = stream.startsWith('login-') || stream === HOME_STREAM;
@@ -413,14 +422,20 @@ function TerminalView({
       // fine. Shift+drag forces a local selection elsewhere; on Mac this
       // enables ⌥+drag, matching Terminal.app/iTerm convention.
       macOptionClickForcesSelection: IS_MAC,
-      // OSC 8 hyperlinks (how Claude Code prints its URLs, e.g. the login
-      // OAuth link). Without a handler xterm falls back to a native confirm()
-      // ("This link could potentially be dangerous") and then opens a BLANK
-      // window before assigning its location — which the desktop shell's
-      // window-open handler denies (about:blank is not https?:), so accepting
-      // the dialogue opened nothing (fixed 2026-08-05). Route them through the
-      // same open path as the URL provider below: no dialogue, real URL.
-      linkHandler: { activate: (_event, uri) => openUri(uri) },
+      linkHandler: {
+        allowNonHttpProtocols: !sessionless && !!onOpenFileRef.current,
+        activate: (event, uri) => {
+          if (isHttpUri(uri)) return openUri(uri);
+          if (sessionless || !onOpenFileRef.current || (!event.metaKey && !event.ctrlKey)) return;
+          const target = embeddedFileTarget(uri, hostnameRef.current);
+          if (!target) return;
+          void resolveFileLinkTarget(stream, target.path, target)
+            .then((resolved) => {
+              if (xtermRef.current === xterm) onOpenFileRef.current?.(resolved);
+            })
+            .catch(toastError);
+        },
+      },
     });
     preserveXtermScrollUp(xterm);
     preserveXtermSynchronisedDirtyRows(xterm);
@@ -897,6 +912,7 @@ function TerminalView({
             active={!paused && visible}
             onOpenUri={openUri}
             onOpenFile={onOpenFile}
+            hostname={hostname}
             agentType={
               sessions.data?.find((session) => session.id === stream)?.agent_type ?? undefined
             }

@@ -34,6 +34,7 @@ export interface LaunchOpts {
   sessionId: string;
   /** First prompt, already including any onboarding preamble. */
   prompt?: string;
+  commandArgs?: string[];
   skipPermissions: boolean;
 }
 

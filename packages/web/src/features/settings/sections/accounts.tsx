@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyRound, Pencil, Plus, Trash2 } from 'lucide-react';
+import { KeyRound, Pencil, Plus, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { toastError } from '../../../lib/transport/errors';
-import type { Account, AgentType } from '@puddle/shared';
+import { supportsApplicationFeature, type Account, type AgentType } from '@puddle/shared';
 import { Button } from '../../../components/ui/button';
 import {
   Dialog,
@@ -20,6 +20,7 @@ import {
   useAgents,
   useCreateAccount,
   useDeleteAccount,
+  useDaemonVersion,
   useDirSuggestions,
   useLoginAccount,
   usePatchAccount,
@@ -28,6 +29,7 @@ import {
 import { useDebouncedValue } from '../../../lib/hooks/use-debounced-value';
 import { LoginDialog } from '../../accounts/LoginDialog';
 import { useCurrentProfileId } from '../../profile/profile-store';
+import { CommandFlagsDialog, type CommandFlagScope } from './CommandFlagsDialog';
 import { SectionTitle, SettingRow } from '../parts';
 
 /**
@@ -128,11 +130,13 @@ function AccountRow({
   account,
   gateOpen,
   installed,
+  onEditFlags,
 }: {
   account: Account;
   gateOpen: boolean;
   /** False when the agent's CLI is missing: logging in cannot possibly work. */
   installed: boolean;
+  onEditFlags?: () => void;
 }) {
   const login = useLoginAccount();
   const patch = usePatchAccount();
@@ -214,6 +218,17 @@ function AccountRow({
           />
         </label>
       )}
+      {onEditFlags && (
+        <Button
+          size="icon"
+          variant="ghost"
+          title={`Command flags for ${account.label}`}
+          aria-label={`Command flags for ${account.label}`}
+          onClick={onEditFlags}
+        >
+          <SlidersHorizontal />
+        </Button>
+      )}
       <Button
         size="sm"
         variant="secondary"
@@ -285,6 +300,11 @@ function AccountRow({
 export function AccountsSection() {
   const profileId = useCurrentProfileId();
   const agents = useAgents();
+  const flagsSupported = supportsApplicationFeature(useDaemonVersion().data?.protocol, {
+    major: 28,
+    minor: 37,
+  });
+  const [flagScope, setFlagScope] = useState<CommandFlagScope | null>(null);
   const accounts = useAccounts(profileId ?? undefined);
   const settings = useProfileSettings(profileId ?? undefined);
   const login = useLoginAccount();
@@ -336,6 +356,11 @@ export function AccountsSection() {
               }
               className="py-1"
             >
+              {flagsSupported && (
+                <Button size="sm" variant="ghost" onClick={() => setFlagScope({ agent })}>
+                  <SlidersHorizontal /> Default flags
+                </Button>
+              )}
               <span className="text-2xs text-fg-muted">{agent.id}</span>
             </SettingRow>
             <div className="flex flex-col gap-1.5">
@@ -345,6 +370,7 @@ export function AccountsSection() {
                   account={account}
                   gateOpen={gateOpen && agent.capabilities.skip_permissions}
                   installed={installed}
+                  onEditFlags={flagsSupported ? () => setFlagScope({ agent, account }) : undefined}
                 />
               ))}
               <div className="flex">
@@ -369,6 +395,14 @@ export function AccountsSection() {
           label={loginStream.label}
           hint={loginStream.hint}
           onClose={() => setLoginStream(null)}
+        />
+      )}
+      {flagScope && profileId && (
+        <CommandFlagsDialog
+          key={profileId}
+          profile={profileId}
+          scope={flagScope}
+          onClose={() => setFlagScope(null)}
         />
       )}
       {addingTo !== null && profileId !== null && (

@@ -8,3 +8,22 @@ Past releases: see docs/changelogs/.
 # Changelog
 
 ## [Unreleased]
+
+### Frontend
+
+#### Added
+
+- Open embedded terminal file links with ⌘/Ctrl-click on their labels in the session terminal and Ripple, including files on SSH hosts.
+- Configure per-agent defaults and additional per-account command flags in Settings → Accounts.
+
+### Daemon
+
+#### Added
+
+- Store command flags per profile and account and apply them at agent launch and resume. Codex defaults to `--disable tui_workspace` so its terminal displays clickable file paths.
+
+### Runtime
+
+#### Added
+
+- Forward configured arguments to interactive agent launches and headless provider turns.

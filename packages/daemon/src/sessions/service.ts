@@ -553,6 +553,7 @@ export class SessionService extends EventEmitter {
         )
       : buildConcurrentWorktreeNote(settings.concurrentTemplate, input.prompt ?? null);
     const launchOpts = {
+      commandArgs: this.deps.accounts.commandArgs(account),
       worktreePath: worktree.worktreePath,
       sessionId,
       // A cleared template with no task prompt means no initial prompt at all.
@@ -1011,6 +1012,7 @@ export class SessionService extends EventEmitter {
       restartNote = note.trim() === '' ? undefined : note;
     }
     const launchOpts = {
+      commandArgs: this.deps.accounts.commandArgs(account),
       worktreePath: session.worktree_path,
       sessionId: session.id,
       prompt: restartNote,
@@ -1419,6 +1421,7 @@ export class SessionService extends EventEmitter {
               config_dir: account.config_dir,
               mode,
               skip_permissions: opts.skipPermissions,
+              ...(launchOpts?.commandArgs?.length ? { command_args: launchOpts.commandArgs } : {}),
               ...(opts.prompt === undefined ? {} : { prompt: opts.prompt }),
               ...(mode === 'interactive' && adapter.detachedForks
                 ? { detached_forks: 1 as const, detached_fresh_chats: 1 as const }
