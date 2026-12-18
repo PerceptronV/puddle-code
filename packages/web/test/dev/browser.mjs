@@ -51,6 +51,7 @@ try {
     const surface = await sessions.locator('.canvas-tool-body').evaluate((el) => {
       const frame = el.closest('.canvas-tool');
       return {
+        topInset: el.getBoundingClientRect().top - frame.getBoundingClientRect().top,
         inset: el.getBoundingClientRect().left - frame.getBoundingClientRect().left,
         listFill: getComputedStyle(el.querySelector('.workspace-surface')).backgroundColor,
         fill: getComputedStyle(el).backgroundColor,
@@ -58,6 +59,7 @@ try {
         outline: getComputedStyle(frame).outlineStyle,
       };
     });
+    assert.equal(surface.topInset, 0);
     assert.equal(surface.inset, 0);
     assert.equal(surface.fill, 'rgba(0, 0, 0, 0)');
     assert.equal(surface.listFill, surface.fill);
@@ -68,11 +70,13 @@ try {
       'rgba(0, 0, 0, 0)',
     );
   }
-  await sessions.getByRole('button', { name: 'Move tool below editor' }).click();
+  await tools.getByRole('button', { name: 'Show sessions' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Move tool below editor' }).click();
   const lower = await sessions.boundingBox();
   const upper = await editor.boundingBox();
   assert.ok(upper.y + upper.height <= lower.y + 1);
-  await sessions.getByRole('button', { name: 'Move tool beside editor' }).click();
+  await tools.getByRole('button', { name: 'Show sessions' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Move tool beside editor' }).click();
   await tools.getByRole('button', { name: 'Show files' }).click();
   await page.locator('[data-path="README.md"]').dblclick();
   await page.waitForSelector('.puddle-hidden-diff-controller', { state: 'attached' });

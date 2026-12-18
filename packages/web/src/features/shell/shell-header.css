@@ -50,9 +50,6 @@
   font-size: 0.8rem;
   font-weight: 600;
 }
-.shell-project:is(:hover, :focus-visible, [data-state='open']) {
-  background: var(--bg-pane);
-}
 .shell-project-mark {
   display: grid;
   place-items: center;

@@ -2,13 +2,16 @@ import {
   Files,
   FolderGit2,
   GitCompareArrows,
-  PanelBottom,
-  PanelLeft,
   Search,
   SquareDashedMousePointer,
   SquareTerminal,
-  X,
 } from 'lucide-react';
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from '../../components/ui/context-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../components/ui/tooltip';
 import type { ReactNode } from 'react';
 import { Group, Panel, Separator, type Layout } from 'react-resizable-panels';
@@ -65,20 +68,6 @@ export function ToolCanvas({
       maxSize="60%"
     >
       <section className="canvas-tool workspace-surface" aria-label={selected.name + ' tool'}>
-        <header className="canvas-tool-heading">
-          <h2>{selected.name}</h2>
-          <button type="button" onClick={onMove} aria-label={moveLabel} title={moveLabel}>
-            {below ? <PanelLeft /> : <PanelBottom />}
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelect(null)}
-            aria-label="Hide tool"
-            title="Hide tool"
-          >
-            <X />
-          </button>
-        </header>
         <div className="canvas-tool-body">{children}</div>
       </section>
     </Panel>
@@ -98,16 +87,23 @@ export function ToolCanvas({
       <nav className="canvas-tools" aria-label="Canvas tools">
         {tools.map(({ key, name, icon: Icon }) => (
           <Tooltip key={name}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label={key ? 'Show ' + name.toLowerCase() : name}
-                aria-pressed={key === tool}
-                onClick={() => onSelect(key === tool ? null : key)}
-              >
-                <Icon aria-hidden="true" />
-              </button>
-            </TooltipTrigger>
+            <ContextMenu>
+              <ContextMenuTrigger asChild disabled={!key || key !== tool}>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={key ? 'Show ' + name.toLowerCase() : name}
+                    aria-pressed={key === tool}
+                    onClick={() => onSelect(key === tool ? null : key)}
+                  >
+                    <Icon aria-hidden="true" />
+                  </button>
+                </TooltipTrigger>
+              </ContextMenuTrigger>
+              <ContextMenuContent>
+                <ContextMenuItem onSelect={onMove}>{moveLabel}</ContextMenuItem>
+              </ContextMenuContent>
+            </ContextMenu>
             <TooltipContent side="right">{name}</TooltipContent>
           </Tooltip>
         ))}

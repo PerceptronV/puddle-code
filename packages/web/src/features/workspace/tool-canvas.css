@@ -6,14 +6,6 @@
   align-items: stretch;
   gap: var(--ui-surface-gap);
 }
-.canvas-tool-heading {
-  display: flex;
-  align-items: center;
-}
-.canvas-tool-heading button svg {
-  width: 1rem;
-  height: 1rem;
-}
 .canvas-group {
   min-width: 0;
   min-height: 0;
@@ -39,23 +31,6 @@
   border-radius: var(--ui-surface-radius);
   background: var(--bg-pane);
   overflow: hidden;
-}
-.canvas-tool-heading {
-  margin: 0;
-  gap: 0.15rem;
-  padding: 0.9rem 0.9rem 0.6rem;
-}
-.canvas-tool-heading h2 {
-  margin-right: auto;
-  font-size: 1.22rem;
-  letter-spacing: -0.045em;
-  font-weight: 565;
-}
-.canvas-tool-heading button {
-  padding: 0.4rem;
-  cursor: pointer;
-  color: var(--text-secondary);
-  border-radius: 0.45rem;
 }
 .canvas-tool-body {
   min-height: 0;
@@ -90,20 +65,13 @@
   width: 1.1rem;
   height: 1.1rem;
 }
-.canvas-tools button:hover,
-.canvas-tool-heading button:hover {
+.canvas-tools button:hover {
   background: var(--bg-elevated);
   color: var(--text-primary);
 }
 .canvas-tools button[aria-pressed='true'] {
   color: var(--nav-selection-ink);
   background: var(--nav-selection);
-}
-.tool-canvas[data-dock='bottom'] .canvas-tool-heading {
-  padding: 0.35rem 0.75rem 0.25rem;
-}
-.tool-canvas[data-dock='bottom'] .canvas-tool-heading h2 {
-  font-size: 1rem;
 }
 @media (pointer: coarse) {
   .canvas-tools button {
