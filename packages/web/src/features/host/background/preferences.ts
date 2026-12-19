@@ -18,6 +18,8 @@ export const BACKGROUND_PATTERNS = [
   ['san-francisco', 'Bay Bridge'],
   ['half-moon-bay', 'Half Moon Bay'],
   ['alpamayo', 'Southwest Face'],
+  ['zhangjiajie', 'Zhangjiajie'],
+  ['trail-camp', 'Trail Camp'],
 ] as const;
 
 export type BackgroundPattern = (typeof BACKGROUND_PATTERNS)[number][0];
@@ -73,7 +75,13 @@ export function useHostBackground() {
   const queryKey = ['host-background', key] as const;
   const query = useQuery({
     queryKey,
-    queryFn: () => accessBackground(key!).then((result) => result ?? DEFAULT_BACKGROUND),
+    queryFn: async () => {
+      const stored = await accessBackground(key!);
+      if (!stored) return DEFAULT_BACKGROUND;
+      if (stored.pattern === 'image' || BACKGROUND_PATTERNS.some(([id]) => id === stored.pattern))
+        return stored;
+      return { ...stored, pattern: DEFAULT_BACKGROUND.pattern };
+    },
     enabled: key !== null,
     staleTime: Infinity,
   });

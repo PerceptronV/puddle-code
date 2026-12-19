@@ -23,7 +23,7 @@ Past releases: see docs/changelogs/.
 - Standardize window titles on the project name or hostname followed by “Puddle Editor”.
 - Remove the Ripple setting. Sessions start in full CLI by default and keep individual divider positions.
 
-- Preview each typeface in the UI, terminal and editor font menus beside the size fields. Bundle EB Garamond, Lato, Lora, Source Sans 3, Inconsolata and JetBrains Mono for offline use. Move host styling into Appearance with six gradients, accent- and theme-responsive Victoria Harbour, Vaughan Library (with the Head Master’s House), Club Room (Harvard Mountaineering Club), Bay Bridge, Half Moon Bay (Tunitas Creek Beach at dusk) and Southwest Face (Alpamayo) vector wallpapers, and local image cropping. Restore to defaults resets general appearance and preserves host customisation. Host appearance stays outside Settings Sync.
+- Preview each typeface in the UI, terminal and editor font menus beside the size fields. Bundle EB Garamond, Lato, Lora, Source Sans 3, Inconsolata and JetBrains Mono for offline use. Move host styling into Appearance with six gradients, accent- and theme-responsive Victoria Harbour, Vaughan Library (with the Head Master’s House), Club Room (Harvard Mountaineering Club), Bay Bridge, Half Moon Bay (Tunitas Creek Beach at dusk or deep blue twilight), Southwest Face (Alpamayo), Zhangjiajie and Trail Camp (Mt Whitney, with a guyed tent and dark-mode stars) vector wallpapers, and local image cropping. Restore to defaults resets general appearance and preserves host customisation. Host appearance stays outside Settings Sync.
 
 #### Fixed
 

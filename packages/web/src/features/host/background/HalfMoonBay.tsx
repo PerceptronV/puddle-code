@@ -21,7 +21,7 @@ export function HalfMoonBay() {
           <stop stopColor="var(--bay-sky)" />
           <stop offset=".48" stopColor="var(--bay-upper-glow)" />
           <stop offset=".77" stopColor="var(--bay-lower-glow)" />
-          <stop offset="1" stopColor="var(--bay-distance)" />
+          <stop offset="1" stopColor="var(--bay-horizon)" />
         </linearGradient>
         <linearGradient id={id + '-water'} x1="0" y1="0" x2=".17" y2="1">
           <stop stopColor="var(--bay-distance)" />

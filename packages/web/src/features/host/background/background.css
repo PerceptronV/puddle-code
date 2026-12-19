@@ -289,6 +289,7 @@
   --bay-sky: color-mix(in oklab, var(--wall-main) 64%, var(--host-paper));
   --bay-upper-glow: var(--bay-afterglow);
   --bay-lower-glow: var(--bay-haze);
+  --bay-horizon: var(--bay-distance);
   --bay-starlight: 0;
   --bay-afterglow: color-mix(in oklab, var(--bay-peach) 80%, var(--host-paper));
   --bay-haze: color-mix(in oklab, var(--wall-side) 64%, var(--bay-peach));
@@ -317,13 +318,19 @@
 [data-theme='dark'] [data-host-background='half-moon-bay'] {
   --bay-sky: color-mix(
     in oklab,
-    oklch(from var(--ansi-blue) 0.38 0.09 calc(h + 12)) 42%,
+    oklch(from var(--ansi-blue) 0.26 0.046 calc(h + 12)) 60%,
     var(--bg-base)
   );
-  --bay-upper-glow: color-mix(in oklab, var(--bay-sky) 63%, var(--bay-haze));
-  --bay-lower-glow: color-mix(in oklab, var(--bay-afterglow) 57%, var(--bay-haze));
+  --bay-afterglow: color-mix(
+    in oklab,
+    oklch(from var(--ansi-blue) 0.38 0.048 calc(h + 18)) 80%,
+    oklch(from var(--wall-neighbour) 0.38 0.048 h)
+  );
+  --bay-upper-glow: color-mix(in oklab, var(--bay-sky) 52%, var(--bay-afterglow));
+  --bay-lower-glow: color-mix(in oklab, var(--bay-sky) 23%, var(--bay-afterglow));
+  --bay-horizon: var(--bay-afterglow);
+  --bay-distance: color-mix(in oklab, var(--bay-sky) 44%, var(--bay-afterglow));
   --bay-starlight: 0.56;
-  --bay-afterglow: color-mix(in oklab, var(--bay-peach) 55%, var(--wall-neighbour));
   --bay-haze: color-mix(in oklab, var(--wall-neighbour) 49%, var(--wall-main));
   --bay-water: color-mix(in oklab, oklch(from var(--wall-hue) 0.45 0.092 h) 62%, var(--bg-base));
   --bay-shale: color-mix(in oklab, var(--wall-side) 56%, var(--bg-base));
@@ -334,6 +341,76 @@
   );
   --bay-rim: color-mix(in oklab, var(--bay-peach) 47%, var(--bay-clay));
   --bay-foam: color-mix(in oklab, var(--wall-main) 44%, var(--host-paper));
+}
+[data-host-background='zhangjiajie'] {
+  --zj-jade: color-mix(in oklab, oklch(from var(--ansi-green) 0.46 0.075 h) 82%, var(--wall-hue));
+  --zj-mist: color-mix(in oklab, var(--host-paper) 78%, var(--wall-main));
+  --zj-distance: color-mix(in oklab, var(--wall-main) 67%, var(--zj-jade));
+  --zj-rock: color-mix(
+    in oklab,
+    var(--wall-hue) 22%,
+    oklch(from var(--ansi-yellow) 0.65 0.053 calc(h - 15))
+  );
+  --zj-sun: color-mix(in oklab, var(--zj-rock) 41%, var(--host-paper));
+  --zj-ink: color-mix(in oklab, var(--zj-jade) 53%, var(--host-shade));
+  --zj-lichen: color-mix(in oklab, var(--zj-jade) 59%, var(--wall-light));
+  --workspace-image: linear-gradient(
+    164deg,
+    var(--zj-distance) -31%,
+    var(--zj-mist) 44%,
+    var(--zj-distance)
+  );
+}
+[data-theme='dark'] [data-host-background='zhangjiajie'] {
+  --zj-jade: color-mix(in oklab, oklch(from var(--ansi-green) 0.35 0.055 h) 51%, var(--wall-main));
+  --zj-mist: color-mix(in oklab, oklch(from var(--wall-hue) 0.64 0.07 h) 62%, var(--bg-workspace));
+  --zj-distance: color-mix(in oklab, var(--wall-side) 39%, var(--bg-base));
+  --zj-rock: color-mix(in oklab, var(--wall-side) 65%, oklch(from var(--ansi-yellow) 0.42 0.047 h));
+  --zj-sun: color-mix(in oklab, var(--zj-rock) 61%, var(--zj-mist));
+  --zj-ink: color-mix(in oklab, var(--zj-jade) 41%, var(--bg-base));
+}
+[data-host-background='trail-camp'] {
+  --camp-sky: color-mix(in oklab, oklch(from var(--ansi-blue) 0.79 0.06 h) 66%, var(--wall-main));
+  --camp-glow: color-mix(
+    in oklab,
+    oklch(from var(--ansi-yellow) 0.92 0.065 calc(h - 15)) 74%,
+    var(--wall-side)
+  );
+  --camp-granite: color-mix(
+    in oklab,
+    oklch(from var(--ansi-yellow) 0.64 0.055 calc(h - 23)) 78%,
+    var(--wall-hue)
+  );
+  --camp-sun: color-mix(in oklab, var(--camp-granite) 51%, var(--camp-glow));
+  --camp-shadow: color-mix(
+    in oklab,
+    oklch(from var(--ansi-blue) 0.43 0.047 h) 72%,
+    var(--camp-granite)
+  );
+  --camp-ink: color-mix(in oklab, var(--camp-shadow) 53%, var(--host-shade));
+  --camp-snow: color-mix(in oklab, var(--host-paper) 89%, var(--camp-glow));
+  --camp-ice: color-mix(in oklab, var(--camp-snow) 68%, var(--camp-sky));
+  --camp-starlight: 0;
+  --camp-fly: var(--wall-hue);
+  --workspace-image: linear-gradient(
+    174deg,
+    var(--camp-sky),
+    var(--camp-glow) 52%,
+    var(--camp-granite)
+  );
+}
+[data-theme='dark'] [data-host-background='trail-camp'] {
+  --camp-sky: color-mix(in oklab, var(--wall-main) 42%, var(--bg-base));
+  --camp-glow: color-mix(in oklab, var(--wall-side) 57%, oklch(from var(--ansi-red) 0.58 0.065 h));
+  --camp-granite: color-mix(
+    in oklab,
+    oklch(from var(--ansi-blue) 0.43 0.035 h) 66%,
+    var(--wall-side)
+  );
+  --camp-shadow: color-mix(in oklab, var(--camp-granite) 48%, var(--bg-base));
+  --camp-snow: color-mix(in oklab, var(--camp-glow) 48%, var(--host-paper));
+  --camp-starlight: 0.8;
+  --camp-fly: color-mix(in oklab, var(--wall-hue) 66%, var(--camp-glow));
 }
 [data-workspace-chrome]:has(> .workspace-wallpaper) {
   isolation: isolate;

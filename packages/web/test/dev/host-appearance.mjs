@@ -444,7 +444,7 @@ try {
       .locator('[data-host-background]')
       .evaluateAll((items) => items.map((item) => getComputedStyle(item).backgroundImage));
   const lightPatterns = await readPatterns();
-  assert.equal(new Set(lightPatterns).size, 12);
+  assert.equal(new Set(lightPatterns).size, 14);
   assert.ok(lightPatterns.every((image) => image.includes('gradient(')));
   assert.equal(
     lightPatterns[0],
@@ -476,6 +476,8 @@ try {
     ['Bay Bridge', 'san-francisco', 'blue'],
     ['Half Moon Bay', 'half-moon-bay', 'green'],
     ['Southwest Face', 'alpamayo', 'violet'],
+    ['Zhangjiajie', 'zhangjiajie', 'green'],
+    ['Trail Camp', 'trail-camp', 'blue'],
   ];
   assert.deepEqual(
     (await patterns.getByRole('button').allTextContents()).slice(-landscapes.length),
@@ -614,7 +616,7 @@ try {
   assert.equal(await cropRectangle(), savedCrop);
   await crop.getByRole('button', { name: 'Cancel', exact: true }).click();
   console.log(
-    'Font choices, six gradients, all six illustrated wallpapers, crop drag, persistent image and appearance reset pass.',
+    'Font choices, six gradients, all eight illustrated wallpapers, crop drag, persistent image and appearance reset pass.',
   );
   // Exercise the native macOS header branch, including its traffic-light inset.
   const mac = await browser.newPage({ viewport: { width: 1440, height: 900 } });

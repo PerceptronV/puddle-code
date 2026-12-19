@@ -3,7 +3,9 @@ import { ClubRoom } from './ClubRoom';
 import { HalfMoonBay } from './HalfMoonBay';
 import { HongKong } from './HongKong';
 import { SanFrancisco } from './SanFrancisco';
+import { TrailCamp } from './TrailCamp';
 import { VaughanLibrary } from './VaughanLibrary';
+import { Zhangjiajie } from './Zhangjiajie';
 import type { HostBackground } from './preferences';
 
 export function LandscapeWallpaper({ pattern }: { pattern: HostBackground['pattern'] }) {
@@ -13,5 +15,7 @@ export function LandscapeWallpaper({ pattern }: { pattern: HostBackground['patte
   if (pattern === 'vaughan-library') return <VaughanLibrary />;
   if (pattern === 'club-room') return <ClubRoom />;
   if (pattern === 'half-moon-bay') return <HalfMoonBay />;
+  if (pattern === 'zhangjiajie') return <Zhangjiajie />;
+  if (pattern === 'trail-camp') return <TrailCamp />;
   return null;
 }
