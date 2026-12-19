@@ -1,3 +1,6 @@
+import { LandscapeWallpaper } from '../host/background/LandscapeWallpaper';
+import { useBackgroundUrl, useHostBackground } from '../host/background/preferences';
+import '../host/background/background.css';
 import { Search } from 'lucide-react';
 import { ProjectSwitcher } from './ProjectSwitcher';
 import { ShellControls } from './ShellControls';
@@ -185,7 +188,7 @@ function HomeButton() {
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <Link to="/" className={box} title="All projects">
+        <Link to="/" className={box} aria-label={label ? label + ', all projects' : 'All projects'}>
           {mark}
           {label !== undefined && (
             <span
@@ -247,7 +250,7 @@ function TopBar() {
   const appearance = useHostAppearance();
   // macOS hides the traffic lights in full-screen. Keep the header height
   // stable and animate only the inset. The native button offset in main.ts
-  // centres the traffic lights in this 30px row at default UI scale.
+  // aligns the traffic lights with the default compact row.
   const { fullScreen, animate } = useDesktopFullScreen();
   const inlaidLights = shellTitleBar && !fullScreen;
   return (
@@ -266,7 +269,7 @@ function TopBar() {
       }}
       className={cn(
         'host-header workspace-header relative grid shrink-0 cursor-pointer items-center bg-transparent',
-        'h-[1.875rem]',
+        'h-[var(--ui-workspace-header-height)]',
         !shellTitleBar && 'browser-workspace-header mx-1.5 mt-0.5',
         inlaidLights && 'pl-[84px] [-webkit-app-region:drag]',
         // Only a real enter/leave animates: the padding IS the name's position,
@@ -290,6 +293,10 @@ function TopBar() {
 }
 
 function ShellBody() {
+  const { background } = useHostBackground();
+  const image = useBackgroundUrl(
+    background.pattern === 'image' ? background.image?.cropped : undefined,
+  );
   const projectDrop = useProjectWindowDrop();
   useStatusCacheSync();
   useLocalSyncEngine();
@@ -298,6 +305,7 @@ function ShellBody() {
   const profileId = useCurrentProfileId();
   const { pathname } = useLocation();
   const [creatingProject, setCreatingProject] = useState(false);
+  const workspaceChrome = pathname === '/' || pathname.startsWith('/project/');
   // Report the resolved terminal colours to the daemon (protocol 14.1), which
   // answers agents' OSC 10/11 colour queries from them — the queries fire at
   // agent SPAWN, before any viewer attaches, so only the daemon reliably sees
@@ -322,10 +330,17 @@ function ShellBody() {
     // a nested surface at its limit from rubber-banding the whole window.
     <div
       ref={projectDrop.ref}
-      data-workspace-chrome={pathname === '/' || pathname.startsWith('/project/') || undefined}
+      data-workspace-chrome={workspaceChrome || undefined}
+      data-host-background={background.pattern}
+      style={
+        image
+          ? ({ '--host-background-image': `url("${image}")` } as React.CSSProperties)
+          : undefined
+      }
       data-project-window-drop-target={projectDrop.enabled || undefined}
       className="relative flex h-screen flex-col overflow-hidden overscroll-y-none bg-ground"
     >
+      {workspaceChrome && <LandscapeWallpaper pattern={background.pattern} />}
       {projectDrop.active && (
         <div className="pointer-events-none absolute inset-1.5 z-50 flex items-center justify-center rounded-[var(--ui-surface-radius)] bg-accent/20">
           <span

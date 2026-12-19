@@ -14,6 +14,7 @@
 }
 .tool-canvas[data-dock='bottom'] .canvas-tools {
   flex-direction: row;
+  justify-content: safe center;
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -70,8 +71,8 @@ html.sidebar-transition .canvas-tool {
   display: grid;
   place-items: center;
   flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: var(--ui-tool-button-size);
+  height: var(--ui-tool-button-size);
   cursor: pointer;
   color: var(--text-secondary);
   border-radius: var(--ui-radius);

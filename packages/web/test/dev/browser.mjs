@@ -14,6 +14,7 @@ try {
   await page.goto(process.env.PREVIEW_URL ?? 'http://localhost:5174/');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('group', { name: 'Workspace controls' }).waitFor();
+  await page.waitForFunction(() => document.title === 'puddle - Puddle Editor');
   const actionTray = page.getByRole('group', { name: 'Workspace controls' });
   assert.equal(
     await actionTray.evaluate((el) => getComputedStyle(el).backgroundColor),
@@ -78,6 +79,16 @@ try {
   }
   await actionTray.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  const header = page.locator('.workspace-header');
+  const densityRail = page.locator('.canvas-tools');
+  const compactHeader = await header.boundingBox();
+  const compactRail = await densityRail.boundingBox();
+  await page.getByRole('combobox').filter({ hasText: 'Compact' }).click();
+  await page.getByRole('option', { name: 'Comfortable', exact: true }).click();
+  assert.ok((await header.boundingBox()).height > compactHeader.height);
+  assert.ok((await densityRail.boundingBox()).width > compactRail.width);
+  await page.getByRole('combobox').filter({ hasText: 'Comfortable' }).click();
+  await page.getByRole('option', { name: 'Compact', exact: true }).click();
   await page.getByRole('combobox', { name: 'Sidebar position' }).click();
   await page.getByRole('option', { name: 'Right', exact: true }).click();
   await page
@@ -94,7 +105,12 @@ try {
   const lower = await sessions.boundingBox();
   const upper = await editor.boundingBox();
   assert.ok(upper.y + upper.height <= lower.y + 1);
-  assert.ok(lower.y + lower.height <= (await tools.boundingBox()).y + 1);
+  const bottomRail = await tools.boundingBox();
+  assert.ok(lower.y + lower.height <= bottomRail.y + 1);
+  const firstTool = await focusTool.boundingBox();
+  const lastTool = await tools.getByRole('button', { name: 'Show sessions' }).boundingBox();
+  const iconGroupCenter = (firstTool.x + lastTool.x + lastTool.width) / 2;
+  assert.ok(Math.abs(iconGroupCenter - (bottomRail.x + bottomRail.width / 2)) <= 1);
   await tools.getByRole('button', { name: 'Show sessions' }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Move sidebar to left' }).click();
   await tools.getByRole('button', { name: 'Show files' }).click();
@@ -170,10 +186,11 @@ try {
   );
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
 
-  await page.getByTitle('All projects', { exact: true }).click();
+  await page.getByRole('link', { name: /all projects/i }).click();
   await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
   assert.equal(await page.locator('header.host-header').count(), 0);
   await page.getByText('UI preview · sample data', { exact: true }).waitFor();
+  await page.waitForFunction(() => document.title === 'UI preview · sample data - Puddle Editor');
   const homeControls = page.getByRole('group', { name: 'Project actions' });
   await homeControls.getByRole('button', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });

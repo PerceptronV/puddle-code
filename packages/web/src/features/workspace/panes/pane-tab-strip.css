@@ -47,6 +47,31 @@
   box-shadow: inset 0 -1px color-mix(in srgb, var(--border) 32%, transparent);
 }
 
+/* Reserve the wider label weight so changing the active tab only changes its ink. */
+.pane-tab-label {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pane-tab-label > *,
+.pane-tab-label::before,
+.pane-tab-label::after {
+  grid-area: 1 / 1;
+}
+
+.pane-tab-label::before,
+.pane-tab-label::after {
+  content: attr(data-tab-label) / '';
+  visibility: hidden;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.pane-tab-label::after {
+  font-weight: 700;
+}
+
 [data-pane-tab] {
   animation: overlay-appear 180ms ease-out;
 }

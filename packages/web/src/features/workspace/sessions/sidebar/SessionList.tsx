@@ -110,12 +110,9 @@ export function SessionListBody({
       .filter((group) => group.sessions.length > 0);
   };
   const displayedGroups = filterGroups(groups);
-  const total = groups.reduce((n, g) => n + (g.collapsed ? 0 : g.sessions.length), 0);
+  const total = groups.reduce((n, g) => n + g.sessions.length, 0);
   const visibleIds = useMemo(
-    () =>
-      displayedGroups.flatMap((group) =>
-        (group.collapsed ? [] : group.sessions).map((session) => session.id),
-      ),
+    () => displayedGroups.flatMap((group) => group.sessions.map((session) => session.id)),
     [displayedGroups],
   );
   const selectedIds = visibleIds.filter((id) => selection.ids.has(id));
@@ -254,7 +251,7 @@ export function SessionListBody({
                   />
                 </ContextMenu>
               )}
-              <CollapsibleSessions collapsed={!!group.collapsed || dragProject !== null}>
+              <CollapsibleSessions collapsed={dragProject !== null}>
                 <ul className="flex flex-col gap-0.5 overflow-hidden compact:gap-0">
                   {group.sessions.map((session) => (
                     <li

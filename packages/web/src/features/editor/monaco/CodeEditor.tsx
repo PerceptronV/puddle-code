@@ -1,3 +1,4 @@
+import { appearanceFont } from '../../../lib/appearance/fonts';
 import { languageForPath } from './languages';
 import { useReducedMotion } from '../../../lib/appearance/motion';
 import { useEffect, useMemo, useState } from 'react';
@@ -87,12 +88,6 @@ export function CodeEditor({
   const buffer = useEditorBuffer(session, path, reveal, root, { focused });
   const compilationDiagnostics = useCompilationDiagnostics(session, path, root);
   const mountDirtyDiff = useDirtyDiff(session, path, root, buffer.model);
-  const fontMono = useMemo(
-    () =>
-      getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() ||
-      undefined,
-    [],
-  );
   const [mountedEditor, setMountedEditor] = useState<monaco.editor.IStandaloneCodeEditor | null>(
     null,
   );
@@ -241,7 +236,7 @@ export function CodeEditor({
               cursorSmoothCaretAnimation: 'off',
               smoothScrolling: false,
               automaticLayout: true,
-              fontFamily: fontMono,
+              fontFamily: appearanceFont(settings.editorFont, true),
               fontSize: settings.editorFontSize,
               ...editorIndentationOptions(settings.editorTabSize),
               wordWrap: settings.editorWordWrap ? 'on' : 'off',

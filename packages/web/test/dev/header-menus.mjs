@@ -8,7 +8,15 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(process.env.PREVIEW_URL ?? 'http://localhost:5174/');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
-  const host = page.getByTitle('All projects', { exact: true });
+  const host = page.getByRole('link', { name: /all projects/i });
+  const colour = (el) => ({
+    fill: getComputedStyle(el).backgroundColor,
+    ink: getComputedStyle(el).color,
+  });
+  const atRest = await host.evaluate(colour);
+  await host.hover();
+  assert.deepEqual(await host.evaluate(colour), atRest);
+  assert.equal(await host.getAttribute('title'), null);
   const route = page.url();
   await host.click({ button: 'right' });
   assert.equal(page.url(), route, 'right-click does not navigate');

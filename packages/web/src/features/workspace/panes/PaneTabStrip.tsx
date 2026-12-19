@@ -64,7 +64,7 @@ import {
 // tab would be left with a highlighted filename nobody asked to select and no
 // way to copy it from anyway.
 const TAB_CLASS =
-  'group relative flex min-w-[calc(var(--spacing)*28.8)] max-w-52 cursor-pointer select-none items-center gap-1.5 rounded-[var(--ui-radius)] px-2.5 text-xs transition-colors';
+  'group relative flex min-w-[calc(var(--spacing)*28.8)] max-w-52 cursor-pointer select-none items-center gap-1.5 rounded-[var(--ui-radius)] px-2.5 text-xs transition-colors hover:bg-surface';
 
 // The same constant-speed reveal as a too-long commit/file name in History,
 // driven by this tab chip's own hover. Literal so Tailwind generates it.
@@ -554,13 +554,16 @@ function PaneTab({
     single
       ? 'pane-single-tab group relative flex h-2 w-full cursor-grab items-center text-xs'
       : TAB_CLASS,
-    !single && (active ? 'bg-accent/20 text-fg' : 'text-fg-secondary hover:bg-surface'),
+    !single && (active ? 'text-fg' : 'text-fg-secondary'),
     // A preview (ephemeral) tab reads as italic, like VSCode — it will be
     // replaced by the next single-click open until a double-click pins it.
     preview && 'italic',
     isDragging && 'opacity-40',
   );
 
+  const activeLabel = !single && active && 'font-bold text-accent';
+  const sessionLabel =
+    tab.type === 'editor' ? '' : session ? renderTitle(session) : tab.session.slice(0, 8);
   const body = (
     <div
       ref={setRefs}
@@ -616,8 +619,8 @@ function PaneTab({
               stale={session.stale_running}
             />
           )}
-          <span className="truncate">
-            {session ? renderTitle(session) : tab.session.slice(0, 8)}
+          <span className="pane-tab-label" data-tab-label={sessionLabel}>
+            <span className={cn('truncate', activeLabel)}>{sessionLabel}</span>
           </span>
           {tab.type === 'huddle' && session?.huddle_id && (
             <LazyEditorDirtyDot
@@ -673,24 +676,21 @@ function PaneTab({
             />
           ) : (
             <>
-              <HoverMarquee
-                text={label}
-                hoverClass={TAB_MARQUEE}
-                // Sidebar rows fill their line (`flex-1`); a tab must neither grow
-                // nor refuse to shrink, so its resting width follows the filename
-                // until the chip reaches its cap.
-                containerClassName="flex-[0_1_auto]"
-                // Keep the revealed tail to the left of the controls laid over
-                // this edge. The matching negative margin removes the padding
-                // from the label's intrinsic width while leaving it inside the
-                // measured scroll width for the marquee.
-                className={
-                  (tabKind(tab.tab) === 'file' || tabKind(tab.tab) === 'external') &&
-                  (previewKind(tab.tab.path) !== null || compilable)
-                    ? '-mr-20 pr-20'
-                    : '-mr-11 pr-11'
-                }
-              />
+              <span className="pane-tab-label" data-tab-label={label}>
+                <HoverMarquee
+                  text={label}
+                  hoverClass={TAB_MARQUEE}
+                  // The padding reserves space for hover controls when the label scrolls.
+                  // The matching negative margin keeps it out of the tab's resting width.
+                  className={cn(
+                    activeLabel,
+                    (tabKind(tab.tab) === 'file' || tabKind(tab.tab) === 'external') &&
+                      (previewKind(tab.tab.path) !== null || compilable)
+                      ? '-mr-20 pr-20'
+                      : '-mr-11 pr-11',
+                  )}
+                />
+              </span>
               {/* In flow AFTER the filename — the chip widens for it (to its cap;
                   past that the name truncates), and it never occludes the name.
                   Hidden on hover, where the overlay × appears. */}

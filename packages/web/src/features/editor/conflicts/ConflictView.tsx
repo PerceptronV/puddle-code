@@ -1,5 +1,6 @@
+import { appearanceFont } from '../../../lib/appearance/fonts';
 import { languageForPath } from '../monaco/languages';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { DiffEditor } from '@monaco-editor/react';
 import { useFileEditorSettings } from '../settings/file-editor-settings';
 import { monaco, THEME_NAME } from '../monaco/monaco-setup';
@@ -48,12 +49,6 @@ export function ConflictView({
   const [takingDisk, setTakingDisk] = useState(false);
   const restoreView = useDiffViewState(['conflict', model.uri.toString()]);
   const instanceId = useId();
-  const fontMono = useMemo(
-    () =>
-      getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() ||
-      undefined,
-    [],
-  );
   const saveRef = useRef(onSave);
   saveRef.current = onSave;
 
@@ -151,7 +146,7 @@ export function ConflictView({
             originalEditable: false,
             renderSideBySide: true,
             automaticLayout: true,
-            fontFamily: fontMono,
+            fontFamily: appearanceFont(settings.editorFont, true),
             fontSize: settings.editorFontSize,
             ...editorIndentationOptions(settings.editorTabSize),
             wordWrap: settings.editorWordWrap ? 'on' : 'off',

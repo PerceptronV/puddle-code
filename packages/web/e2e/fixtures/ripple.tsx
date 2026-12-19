@@ -21,8 +21,11 @@ import { tokenStore } from '../../src/lib/transport/auth';
 import { profileStore } from '../../src/features/profile/profile-store';
 import { applyTheme } from '../../src/lib/appearance/theme';
 import { initClientSettings } from '../../src/lib/settings/client-settings';
-import { setRippleBoundary } from '../../src/features/terminal/ripple/preferences';
-import { updateClientSettings } from '../../src/lib/settings/client-settings';
+import {
+  rippleBoundaries,
+  setRippleBoundary,
+} from '../../src/features/terminal/ripple/preferences';
+import { localValue } from '../../src/lib/persistence/local-store';
 import type { FileLinkTarget } from '../../src/features/terminal/links/file-links';
 
 const split = new URLSearchParams(location.search).get('split');
@@ -150,8 +153,12 @@ tokenStore.set('sample-only');
 profileStore.set(profile.id);
 initClientSettings();
 // The demo URL enables the reading view on this isolated preview origin.
-if (new URLSearchParams(location.search).has('ripple'))
-  updateClientSettings({ rippleEnabled: true });
+if (
+  new URLSearchParams(location.search).has('ripple') &&
+  rippleBoundaries(localValue('puddle.ripple.boundaries').get())[session.id] === undefined
+) {
+  setRippleBoundary(session.id, 0);
+}
 
 Object.assign(window, {
   rippleFixture: {
@@ -171,10 +178,7 @@ Object.assign(window, {
       socket.emit({ t: replay ? 'replay' : 'output', session: session.id, term: 'agent', data }),
     theme: applyTheme,
     boundary: (rows: number | 'cli' | null) => setRippleBoundary(session.id, rows),
-    enable: (value: boolean | null) => {
-      setRippleBoundary(session.id, null);
-      if (value !== null) updateClientSettings({ rippleEnabled: value });
-    },
+    enable: (value: boolean) => setRippleBoundary(session.id, value ? 0 : 'cli'),
   },
 });
 

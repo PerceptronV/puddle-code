@@ -78,7 +78,6 @@ import { TileTree } from './layout/TileTree';
 import { TilingDnd } from './layout/TilingDnd';
 import { useWorkspaceLayout } from './layout/use-workspace-layout';
 import { useUiState } from './use-ui-state';
-import { workspaceTitle } from './workspace-title';
 import { useDocumentTitle } from '../shell/title/document-title';
 import { desktopWindowContext } from '../windows/window-context';
 import { ProjectRecovery } from '../windows/recovery/ProjectRecovery';
@@ -160,16 +159,8 @@ function WorkspaceInner() {
     !detachedWindow &&
     (desktopProjectLayoutMode(clientSettingsNow.projectBasedLayout) ??
       clientSettingsNow.projectBasedLayout);
-  // Independent of the layout mode since 2026-08-03 (they were one setting
-  // through v0.0.24): this one only decides whether the right sidebar lists
-  // every project's sessions or just this project's.
+  // Session list scope is independent of the editor layout mode (SPEC §12).
   const showAllSessions = clientSettingsNow.showAllProjectSessions;
-  // The right sidebar groups sessions by project (SPEC §12): every project's
-  // sessions in the default profile-based layout (project order inherits the
-  // homescreen's projectOrder, and the groups derive from the same
-  // all-sessions list the tiling area uses), or just the current project's
-  // under project-based layout — project names always stay as navigation
-  // targets; drag reorders session_order in both.
   const profileId =
     projectDetail?.project.profile_id ??
     (windowIdentity && windowIdentity.kind !== 'host'
@@ -220,13 +211,15 @@ function WorkspaceInner() {
   const sessionGroups = useMemo<SessionGroup[]>(() => {
     const active = (s: Session) => s.status !== 'archived';
     const all = allSessions.data ?? sessions;
-    return orderedProjects.map((p) => ({
+    const listedProjects = showAllSessions
+      ? orderedProjects
+      : orderedProjects.filter((p) => p.id === projectId);
+    return listedProjects.map((p) => ({
       projectId: p.id,
       name: p.name,
       abbrev: projectAbbrev(p),
       colour: p.colour,
       repoId: p.repo_id,
-      collapsed: !showAllSessions && p.id !== projectId,
       // Each group applies the same saved order the single-project view uses
       // (untracked sessions float to the top of their group, newest-first).
       sessions: orderByDrag(
@@ -425,18 +418,7 @@ function WorkspaceInner() {
   // tabs and profile-wide pins bind while you visit another project.
   const focusedRef =
     layout.focusedLeaf.tabs.find((t) => tabRefKey(t) === layout.focusedLeaf.activeKey) ?? null;
-  const titleSession =
-    focusedRef && focusedRef.type !== 'editor'
-      ? tabSessions.find((session) => session.id === focusedRef.session)
-      : undefined;
-  useDocumentTitle(
-    'workspace',
-    workspaceTitle(
-      project?.name ?? (detail.error ? 'Unavailable project' : 'Project'),
-      paneWindow ? focusedRef : null,
-      titleSession ? renderTitle(titleSession) : undefined,
-    ),
-  );
+  useDocumentTitle('workspace', project?.name);
   const rawFocusedSession =
     focusedRef === null
       ? null

@@ -17,6 +17,8 @@
 :root {
   /* Shared frontend rhythm; scales with the user's UI font size. */
   --ui-row-height: 1.875rem;
+  --ui-workspace-header-height: 2.125rem;
+  --ui-tool-button-size: 2rem;
   --ui-tab-strip-height: 2.75rem;
   --ui-control-height: 1.75rem;
   --ui-field-height: 2rem;
@@ -378,5 +380,7 @@
 
 [data-density='compact'] {
   --ui-row-height: 1.625rem;
+  --ui-workspace-header-height: 1.875rem;
+  --ui-tool-button-size: 1.75rem;
   --ui-tab-strip-height: 2.5rem;
 }

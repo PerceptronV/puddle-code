@@ -11,7 +11,7 @@ try {
   await frontend.getByRole('button', { name: 'Settings', exact: true }).click();
   await frontend
     .getByRole('group', { name: 'Settings sections' })
-    .getByRole('button', { name: 'Host', exact: true })
+    .getByRole('button', { name: 'Appearance', exact: true })
     .click();
   await frontend.getByRole('button', { name: 'Choose a host icon' }).click();
   await frontend.getByRole('button', { name: 'origami', exact: true }).click();

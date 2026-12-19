@@ -254,10 +254,7 @@ export function CollapsedSessionsRail({
   const patchProject = usePatchProject();
   const accountLabel = new Map(accounts.map((a) => [a.id, a.label]));
   const visibleIds = useMemo(
-    () =>
-      groups.flatMap((group) =>
-        (group.collapsed ? [] : group.sessions).map((session) => session.id),
-      ),
+    () => groups.flatMap((group) => group.sessions.map((session) => session.id)),
     [groups],
   );
   const selectedIds = visibleIds.filter((id) => selection.ids.has(id));
@@ -382,7 +379,7 @@ export function CollapsedSessionsRail({
               </ContextMenu>
             )}
             {group.sessions.length > 0 && (
-              <CollapsibleSessions collapsed={!!group.collapsed || dragProject !== null}>
+              <CollapsibleSessions collapsed={dragProject !== null}>
                 <div className="flex flex-col items-center gap-1 overflow-hidden compact:gap-0.5">
                   {group.sessions.map((session) => (
                     <div

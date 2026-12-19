@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { RippleSetting } from './ripple-setting';
+import { Button } from '../../../components/ui/button';
+import { BackgroundSettings } from '../../host/background/BackgroundSettings';
+import { HostAppearance } from './host-appearance';
 import {
   Select,
   SelectContent,
@@ -9,6 +11,7 @@ import {
 } from '../../../components/ui/select';
 import { Switch } from '../../../components/ui/switch';
 import {
+  DEFAULT_CLIENT_SETTINGS,
   isSidebarPosition,
   SIDEBAR_POSITIONS,
   updateClientSettings,
@@ -16,7 +19,8 @@ import {
 } from '../../../lib/settings/client-settings';
 import { CURSOR_PACKAGES, type CursorPackageId } from '../../../lib/appearance/cursor-packages';
 import { applyTheme, storedPreference, type ThemePreference } from '../../../lib/appearance/theme';
-import { NumberField, SectionTitle, SettingRow } from '../parts';
+import { SectionTitle, SettingRow } from '../parts';
+import { FontSettings } from './font-settings';
 import {
   desktopProjectLayoutMode,
   requestDesktopProjectLayoutMode,
@@ -25,6 +29,28 @@ import {
 export function AppearanceSection() {
   const settings = useClientSettings();
   const [themePref, setThemePref] = useState<ThemePreference>(storedPreference());
+
+  function restoreDefaults() {
+    const defaults = DEFAULT_CLIENT_SETTINGS;
+    setThemePref('system');
+    applyTheme('system');
+    requestDesktopProjectLayoutMode(defaults.projectBasedLayout);
+    updateClientSettings({
+      uiFont: defaults.uiFont,
+      uiFontSize: defaults.uiFontSize,
+      terminalFont: defaults.terminalFont,
+      terminalFontSize: defaults.terminalFontSize,
+      editorFont: defaults.editorFont,
+      editorFontSize: defaults.editorFontSize,
+      cursorPackage: defaults.cursorPackage,
+      density: defaults.density,
+      sidebarPosition: 'left',
+      projectBasedLayout: defaults.projectBasedLayout,
+      showAllProjectSessions: defaults.showAllProjectSessions,
+      reduceMotion: defaults.reduceMotion,
+      showHostOnFocus: defaults.showHostOnFocus,
+    });
+  }
 
   return (
     <div>
@@ -66,38 +92,7 @@ export function AppearanceSection() {
           </SelectContent>
         </Select>
       </SettingRow>
-      <SettingRow label="UI font size" htmlFor="ui-font-size">
-        <NumberField
-          id="ui-font-size"
-          min={12}
-          max={24}
-          step={0.5}
-          className="w-20 tabular-nums"
-          value={settings.uiFontSize}
-          onCommit={(uiFontSize) => updateClientSettings({ uiFontSize })}
-        />
-      </SettingRow>
-      <SettingRow label="Terminal font size" htmlFor="terminal-font-size">
-        <NumberField
-          id="terminal-font-size"
-          min={9}
-          max={24}
-          className="w-20 tabular-nums"
-          value={settings.terminalFontSize}
-          onCommit={(terminalFontSize) => updateClientSettings({ terminalFontSize })}
-        />
-      </SettingRow>
-      <SettingRow label="Editor font size" htmlFor="editor-font-size">
-        <NumberField
-          id="editor-font-size"
-          min={9}
-          max={32}
-          step={0.5}
-          className="w-20 tabular-nums"
-          value={settings.editorFontSize}
-          onCommit={(editorFontSize) => updateClientSettings({ editorFontSize })}
-        />
-      </SettingRow>
+      <FontSettings />
       <SettingRow label="Density">
         <Select
           value={settings.density}
@@ -164,7 +159,6 @@ export function AppearanceSection() {
           onCheckedChange={(checked) => updateClientSettings({ showAllProjectSessions: checked })}
         />
       </SettingRow>
-      <RippleSetting />
       <SettingRow label="Reduced animation and motion" htmlFor="reduce-motion">
         <Switch
           id="reduce-motion"
@@ -183,6 +177,16 @@ export function AppearanceSection() {
           onCheckedChange={(showHostOnFocus) => updateClientSettings({ showHostOnFocus })}
         />
       </SettingRow>
+      <div className="mt-5 flex justify-end">
+        <Button variant="secondary" onClick={restoreDefaults}>
+          Restore to defaults
+        </Button>
+      </div>
+      <div className="mt-5">
+        <SectionTitle note="Host appearance stays outside Settings Sync.">Host</SectionTitle>
+        <HostAppearance />
+        <BackgroundSettings />
+      </div>
     </div>
   );
 }

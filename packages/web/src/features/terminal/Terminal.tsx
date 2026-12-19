@@ -1,3 +1,4 @@
+import { appearanceFont } from '../../lib/appearance/fonts';
 import { useReducedMotion } from '../../lib/appearance/motion';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -89,7 +90,6 @@ const Ripple = lazy(() => import('./ripple/Ripple').then((module) => ({ default:
  * terminal after a cold reload and nothing after; the attach replay repaints
  * the buffer, so nothing is lost by waiting.
  */
-const TERMINAL_FONT = "'Ubuntu Sans Mono', ui-monospace, monospace";
 const FONT_PROBE = "12px 'Ubuntu Sans Mono'"; // loads the FACE — size is irrelevant
 let terminalFontReady =
   typeof document === 'undefined' || !('fonts' in document) || document.fonts.check(FONT_PROBE);
@@ -413,7 +413,7 @@ function TerminalView({
       // can be the opposite luminance, so the renderer must keep its text
       // readable without rewriting the agent's terminal stream.
       ...xtermVisualOptionsFromCss(),
-      fontFamily: TERMINAL_FONT,
+      fontFamily: appearanceFont(settings.terminalFont, true),
       fontSize: settings.terminalFontSize,
       scrollback: settings.terminalScrollback,
       ...(savedView.current ? { cols: savedView.current.cols, rows: savedView.current.rows } : {}),
@@ -876,10 +876,17 @@ function TerminalView({
     const xterm = xtermRef.current;
     if (!xterm) return;
     xterm.options.cursorBlink = !reduceMotion;
+    xterm.options.fontFamily = appearanceFont(settings.terminalFont, true);
     xterm.options.fontSize = settings.terminalFontSize;
     xterm.options.scrollback = settings.terminalScrollback;
     refit();
-  }, [settings.terminalFontSize, settings.terminalScrollback, refit, reduceMotion]);
+  }, [
+    settings.terminalFont,
+    settings.terminalFontSize,
+    settings.terminalScrollback,
+    refit,
+    reduceMotion,
+  ]);
 
   // WsManager reattaches a resumed session to its new terminal generation.
   // Repaint and reassert any changed geometry; the manager defers that resize

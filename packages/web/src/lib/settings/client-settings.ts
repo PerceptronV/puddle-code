@@ -1,5 +1,12 @@
 import { useSyncExternalStore } from 'react';
 import {
+  appearanceFont,
+  CODE_FONTS,
+  UI_FONTS,
+  type CodeFont,
+  type UiFont,
+} from '../appearance/fonts';
+import {
   DEFAULT_CURSOR_PACKAGE,
   normaliseCursorPackage,
   type CursorPackageId,
@@ -18,14 +25,15 @@ export function isSidebarPosition(value: unknown): value is SidebarPosition {
  */
 export interface ClientSettings {
   uiFontSize: number;
+  uiFont: UiFont;
   reduceMotion: boolean;
   /** Briefly identify the host when returning to this window or browser tab. */
   showHostOnFocus: boolean;
   /** Pointer, interactive-hover, and text-caret treatment across the UI. */
   cursorPackage: CursorPackageId;
   terminalFontSize: number;
-  /** Experimental reading view for agent main terminals; session choices override it. */
-  rippleEnabled: boolean;
+  terminalFont: CodeFont;
+  editorFont: CodeFont;
   /** Monaco text size; intentionally independent from the terminal size. */
   editorFontSize: number;
   density: 'compact' | 'comfortable';
@@ -55,11 +63,13 @@ export interface ClientSettings {
 export const DEFAULT_CLIENT_SETTINGS: ClientSettings = {
   // 1.1× the browser default (16px) — the whole rem-based scale follows.
   uiFontSize: 16,
+  uiFont: 'Ubuntu Sans',
   reduceMotion: false,
   showHostOnFocus: false,
   cursorPackage: DEFAULT_CURSOR_PACKAGE,
   terminalFontSize: 13,
-  rippleEnabled: false,
+  terminalFont: 'Ubuntu Sans Mono',
+  editorFont: 'Ubuntu Sans Mono',
   editorFontSize: 14,
   density: 'compact',
   terminalScrollback: 20000,
@@ -127,17 +137,39 @@ function load(): ClientSettings {
     ...DEFAULT_CLIENT_SETTINGS,
     ...reconcileTerminalScrollback(reconcileProjectScopeSettings(stored)),
   };
-  cache = {
-    ...merged,
-    sidebarPosition: isSidebarPosition(merged.sidebarPosition) ? merged.sidebarPosition : undefined,
-    cursorPackage: normaliseCursorPackage(merged.cursorPackage),
-  };
+  cache = normaliseClientAppearance(merged);
   return cache;
+}
+
+function normaliseClientAppearance(settings: ClientSettings): ClientSettings {
+  return {
+    ...settings,
+    uiFont: UI_FONTS.includes(settings.uiFont) ? settings.uiFont : DEFAULT_CLIENT_SETTINGS.uiFont,
+    terminalFont: CODE_FONTS.includes(settings.terminalFont)
+      ? settings.terminalFont
+      : DEFAULT_CLIENT_SETTINGS.terminalFont,
+    editorFont: CODE_FONTS.includes(settings.editorFont)
+      ? settings.editorFont
+      : DEFAULT_CLIENT_SETTINGS.editorFont,
+    sidebarPosition: isSidebarPosition(settings.sidebarPosition)
+      ? settings.sidebarPosition
+      : undefined,
+    cursorPackage: normaliseCursorPackage(settings.cursorPackage),
+  };
 }
 
 /** Non-colour knobs still flow through CSS variables / data attributes. */
 function applyToDocument(settings: ClientSettings): void {
   document.documentElement.style.setProperty('--ui-font-size', `${settings.uiFontSize}px`);
+  document.documentElement.style.setProperty('--font-sans', appearanceFont(settings.uiFont));
+  document.documentElement.style.setProperty(
+    '--editor-font',
+    appearanceFont(settings.editorFont, true),
+  );
+  document.documentElement.style.setProperty(
+    '--terminal-font',
+    appearanceFont(settings.terminalFont, true),
+  );
   // Drives the `compact:` utilities (app.css @custom-variant).
   document.documentElement.dataset['density'] = settings.density;
   document.documentElement.dataset['reduceMotion'] = String(
@@ -152,11 +184,7 @@ export function clientSettings(): ClientSettings {
 
 export function updateClientSettings(patch: Partial<ClientSettings>): void {
   const merged = { ...load(), ...patch };
-  cache = {
-    ...merged,
-    sidebarPosition: isSidebarPosition(merged.sidebarPosition) ? merged.sidebarPosition : undefined,
-    cursorPackage: normaliseCursorPackage(merged.cursorPackage),
-  };
+  cache = normaliseClientAppearance(merged);
   localStorage.setItem(KEY, JSON.stringify(cache));
   applyToDocument(cache);
   for (const listener of listeners) listener();

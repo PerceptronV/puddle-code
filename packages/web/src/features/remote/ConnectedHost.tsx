@@ -19,7 +19,16 @@ import { PhoneWorkspace } from '../mobile/PhoneWorkspace';
 import { watchPushNotifications } from './push-notifications';
 import type { RemoteClient } from './client';
 import { RemoteHostUpdates } from '../host-updates/RemoteHostUpdates';
+import { useHostInfo } from '../../lib/queries/queries';
+import { useDocumentTitle } from '../shell/title/document-title';
 import { HostReleaseNotes } from '../release-notes/HostReleaseNotes';
+
+function ConnectedHostTitle({ projectName }: { projectName: string }) {
+  const host = useHostInfo();
+  useDocumentTitle('shell', host.data?.hostname);
+  useDocumentTitle('workspace', projectName);
+  return null;
+}
 
 export function ConnectedHost({
   client,
@@ -85,6 +94,7 @@ export function ConnectedHost({
     <QueryClientProvider client={queryClient}>
       <ErrorBoundary scope="remote host">
         <HostAppearanceTheme enabled={admitted} />
+        {admitted && <ConnectedHostTitle projectName={projectName} />}
         <HostReleaseNotes hostKey={client.scope} enabled={state === 'ready' && admitted} />
         <div className="remote-connected">
           <HostHeader enabled={admitted}>

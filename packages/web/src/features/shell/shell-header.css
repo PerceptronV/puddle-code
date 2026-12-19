@@ -20,15 +20,6 @@
   color: var(--action-ink);
 }
 
-[data-workspace-chrome] {
-  background-color: var(--bg-workspace);
-  background-image: radial-gradient(
-    ellipse 52rem 10rem at 11rem 0,
-    color-mix(in srgb, var(--accent) 11%, transparent),
-    transparent
-  );
-}
-
 .workspace-header {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
@@ -85,7 +76,6 @@
   cursor: pointer;
   font-size: 0.75rem;
 }
-.workspace-header a.host-identity:is(:hover, :focus-visible),
 .shell-command:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--bg-base) 68%, transparent);
   color: var(--text-secondary);

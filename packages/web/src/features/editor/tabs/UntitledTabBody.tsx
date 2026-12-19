@@ -1,5 +1,6 @@
+import { appearanceFont } from '../../../lib/appearance/fonts';
 import { languageForPath } from '../monaco/languages';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Editor from '@monaco-editor/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -43,12 +44,6 @@ export function UntitledTabBody({ name }: { name: string }) {
   const saveKey = useHotkeyLabel('editor.save');
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const writerRef = useRef<Debounced<[content: string]> | null>(null);
-  const fontMono = useMemo(
-    () =>
-      getComputedStyle(document.documentElement).getPropertyValue('--font-mono').trim() ||
-      undefined,
-    [],
-  );
 
   useEffect(() => {
     if (profileId === null) return;
@@ -133,7 +128,7 @@ export function UntitledTabBody({ name }: { name: string }) {
           }}
           options={{
             automaticLayout: true,
-            fontFamily: fontMono,
+            fontFamily: appearanceFont(settings.editorFont, true),
             fontSize: settings.editorFontSize,
             ...editorIndentationOptions(settings.editorTabSize),
             minimap: { enabled: false },

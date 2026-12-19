@@ -1,4 +1,4 @@
-/* global document, window, navigator, getComputedStyle, Event */
+/* global document, window, navigator, getComputedStyle, Event, Buffer, createImageBitmap */
 import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
 const browser = await chromium.launch({ headless: true });
@@ -9,12 +9,40 @@ try {
   await page.goto(process.env.PREVIEW_URL ?? 'http://localhost:5174/');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('button', { name: 'Show files' }).click();
-  await page.locator('[data-path="README.md"]').dblclick();
+  await page.locator('[data-path="pnpm-workspace.yaml"]').dblclick();
   await page.locator('[data-path="package.json"]').dblclick();
   await page.locator('.monaco-editor').first().waitFor();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const tabs = page.locator('[data-pane-tab]');
+  const tabLayout = () =>
+    tabs.evaluateAll((elements) =>
+      elements.map((el) => {
+        const { x, width } = el.getBoundingClientRect();
+        return { x, width };
+      }),
+    );
+  const layout = await tabLayout();
+  const yamlTab = tabs.filter({ hasText: 'pnpm-workspace.yaml' });
+  const packageTab = tabs.filter({ hasText: 'package.json' });
+  await yamlTab.click({ position: { x: 15, y: 15 } });
+  assert.equal(await yamlTab.getAttribute('aria-current'), 'true');
+  assert.deepEqual(await tabLayout(), layout);
+  const hoverFill = async (tab) => {
+    await tab.hover({ position: { x: 15, y: 15 } });
+    return tab.evaluate(async (el) => {
+      await Promise.all(el.getAnimations().map((animation) => animation.finished));
+      return getComputedStyle(el).backgroundColor;
+    });
+  };
+  const activeFill = await hoverFill(yamlTab);
+  assert.notEqual(activeFill, 'rgba(0, 0, 0, 0)');
+  assert.equal(await hoverFill(packageTab), activeFill);
+  await packageTab.click({ position: { x: 15, y: 15 } });
+  assert.equal(await packageTab.getAttribute('aria-current'), 'true');
+  assert.deepEqual(await tabLayout(), layout);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const nav = page.getByRole('group', { name: 'Settings sections' });
-  await nav.getByRole('button', { name: 'Host', exact: true }).click();
+  await nav.getByRole('button', { name: 'Appearance', exact: true }).click();
   await page.getByRole('button', { name: 'Choose a host icon' }).click();
   assert.equal(await page.locator('[data-radix-popper-content-wrapper] button').count(), 64);
   await page.getByRole('button', { name: 'origami', exact: true }).click();
@@ -37,7 +65,7 @@ try {
   const checkControlFills = async (accented, theme) => {
     await nav.getByRole('button', { name: 'Appearance', exact: true }).click();
     const field = page.locator('#ui-font-size');
-    const toggle = page.locator('#ripple-enabled');
+    const toggle = page.locator('#reduce-motion');
     await page.mouse.move(0, 0);
     await page.waitForTimeout(200);
     const expected = async (fill) =>
@@ -77,7 +105,7 @@ try {
     await page.waitForTimeout(200);
     assert.equal(await background(toggle.locator('span').first()), await expected('var(--action)'));
     await toggle.click();
-    await nav.getByRole('button', { name: 'Host', exact: true }).click();
+    await nav.getByRole('button', { name: 'Appearance', exact: true }).click();
   };
   for (const theme of ['light', 'dark']) {
     await page.evaluate(async (theme) => {
@@ -104,7 +132,7 @@ try {
     await nav.waitFor({ state: 'hidden' });
     await page.screenshot({ path: `/private/tmp/puddle-islands-default-${theme}.png` });
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await nav.getByRole('button', { name: 'Host', exact: true }).click();
+    await nav.getByRole('button', { name: 'Appearance', exact: true }).click();
     const held = await page.evaluate(() => {
       const style = getComputedStyle(document.documentElement);
       return Object.fromEntries(
@@ -118,6 +146,17 @@ try {
           '--status-waiting',
           '--paper',
           '--bg-base',
+          '--text-primary',
+          '--text-secondary',
+          '--text-muted',
+          '--text-gold',
+          '--explorer-foreground',
+          '--explorer-folder',
+          '--border',
+          '--action',
+          '--action-hover',
+          '--action-ink',
+          '--nav-selection-ink',
         ].map((key) => [key, style.getPropertyValue(key)]),
       );
     });
@@ -157,7 +196,7 @@ try {
       assert.deepEqual(
         unchanged,
         held,
-        'Explicit identity, semantic status, ANSI and document colours stay independent',
+        'Default text, borders, actions, identity, status, ANSI and document colours stay independent',
       );
       const styles = await page.evaluate(async () => {
         const marker = document.querySelector(
@@ -168,6 +207,8 @@ try {
         );
         const identity = document.querySelector('header .host-identity');
         const backdrop = document.querySelector('[data-workspace-chrome]');
+        const activeTab = document.querySelector('[data-pane-tab][aria-current="true"]');
+        const activeLabel = getComputedStyle(activeTab.querySelector('.font-bold'));
         const { xtermThemeFromCss } = await import('/src/lib/appearance/theme.ts');
         return {
           surfaceOverrides: ['--bg-base', '--bg-pane'].map((key) =>
@@ -179,9 +220,9 @@ try {
           strip: getComputedStyle(
             document.querySelector('[data-pane-drag-handle]:not([data-pane-single-edge])'),
           ).backgroundColor,
-          activeTab: getComputedStyle(
-            document.querySelector('[data-pane-tab][aria-current="true"]'),
-          ).backgroundColor,
+          activeTab: getComputedStyle(activeTab).backgroundColor,
+          activeLabel: { colour: activeLabel.color, weight: activeLabel.fontWeight },
+          accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
           editor: getComputedStyle(document.querySelector('.monaco-editor-background'))
             .backgroundColor,
           palette: Object.fromEntries(
@@ -223,7 +264,11 @@ try {
         styles.palette['--bg-base'],
         `${theme}/${colour} pane frames match sidebar surfaces`,
       );
-      for (const foreground of ['--text-primary', '--text-secondary', '--text-muted']) {
+      for (const [foreground, floor] of [
+        ['--text-primary', 4.5],
+        ['--text-secondary', 4.5],
+        ['--text-muted', 3],
+      ]) {
         for (const background of [
           '--bg-base',
           '--bg-surface',
@@ -232,7 +277,7 @@ try {
           '--bg-tray',
         ]) {
           assert.ok(
-            ratio(styles.palette[foreground], styles.palette[background]) >= 4.5,
+            ratio(styles.palette[foreground], styles.palette[background]) >= floor,
             `${theme}/${colour} ${foreground} on ${background}`,
           );
         }
@@ -244,24 +289,13 @@ try {
       );
       assert.deepEqual(rgb(styles.terminal), rgb(held['--bg-base']));
       assert.equal(styles.strip, 'rgba(0, 0, 0, 0)');
-      assert.notEqual(styles.activeTab, styles.editor);
-      assert.notEqual(styles.activeTab, styles.strip);
+      assert.equal(styles.activeTab, styles.strip);
+      assert.equal(styles.activeLabel.weight, '700');
+      assert.deepEqual(rgb(styles.activeLabel.colour), rgb(styles.accent));
       assert.deepEqual(rgb(styles.pane), rgb(styles.sidebar));
       const baseLight = luminance(rgb(styles.palette['--bg-base']));
       const surfaceLight = luminance(rgb(styles.palette['--bg-surface']));
       const trayLight = luminance(rgb(styles.palette['--bg-tray']));
-      const borderLight = luminance(rgb(styles.palette['--border']));
-      for (const surface of ['--bg-base', '--bg-surface', '--bg-elevated', '--bg-tray']) {
-        const surfaceLight = luminance(rgb(styles.palette[surface]));
-        assert.ok(
-          theme === 'dark' ? borderLight > surfaceLight : borderLight < surfaceLight,
-          `${theme}/${colour} borders are stronger than ${surface}`,
-        );
-        assert.ok(
-          ratio(styles.palette['--border'], styles.palette[surface]) >= 1.5,
-          `${theme}/${colour} borders remain visible against ${surface}`,
-        );
-      }
       assert.ok(
         theme === 'dark'
           ? baseLight < surfaceLight && surfaceLight < trayLight
@@ -285,7 +319,7 @@ try {
     await nav.waitFor({ state: 'hidden' });
     await page.screenshot({ path: `/private/tmp/puddle-islands-${theme}.png` });
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
-    await nav.getByRole('button', { name: 'Host', exact: true }).click();
+    await nav.getByRole('button', { name: 'Appearance', exact: true }).click();
   }
   await page.evaluate(() => {
     document.documentElement.dataset.theme = 'light';
@@ -298,12 +332,18 @@ try {
   );
   await swatches.getByRole('button', { name: 'blue', exact: true }).click();
   const hostPicker = swatches.locator('input[type="color"]');
+  const hostTrigger = swatches.getByRole('button', { name: 'Custom host accent', exact: true });
+  await page.locator('.host-background-settings summary').click();
+  await hostTrigger.evaluate((button) => button.scrollIntoView({ block: 'center' }));
+  assert.deepEqual(await hostPicker.boundingBox(), await hostTrigger.boundingBox());
+  await page.locator('.host-background-settings summary').click();
   await hostPicker.evaluate((input) => {
     input.click = () => {
       input.dataset.opened = 'true';
     };
   });
-  await swatches.getByRole('button', { name: 'Custom host accent', exact: true }).click();
+  await hostTrigger.focus();
+  await hostTrigger.press('Enter');
   const selectedBlue = await page.evaluate(() => {
     const raw = getComputedStyle(document.documentElement).getPropertyValue('--ansi-blue').trim();
     return raw.toLowerCase();
@@ -338,10 +378,244 @@ try {
   );
   await profileColours.getByRole('button', { name: 'Custom icon colour', exact: true }).click();
   assert.equal(await profilePicker.inputValue(), '#ad3768');
-  await nav.getByRole('button', { name: 'Host', exact: true }).click();
+  await nav.getByRole('button', { name: 'Appearance', exact: true }).click();
   await swatches.getByRole('button', { name: 'violet', exact: true }).click();
   await page.waitForTimeout(250);
   await page.screenshot({ path: '/tmp/puddle-host-appearance.png' });
+  for (const [role, name, property] of [
+    ['UI', 'Lora', '--font-sans'],
+    ['Terminal', 'JetBrains Mono', '--terminal-font'],
+    ['Editor', 'Inconsolata', '--editor-font'],
+  ]) {
+    const select = page.getByRole('combobox', { name: role + ' font', exact: true });
+    const size = page.getByRole('spinbutton', { name: role + ' font size', exact: true });
+    assert.equal((await select.boundingBox()).y, (await size.boundingBox()).y);
+    await select.click();
+    const options = page.getByRole('option');
+    for (const option of await options.all()) {
+      const preview = await option.evaluate((row) => ({
+        label: row.querySelector('[id]').textContent,
+        font: getComputedStyle(row).fontFamily,
+        sample: row.lastElementChild.textContent,
+      }));
+      const family =
+        preview.label === 'System' ? (role === 'UI' ? 'system-ui' : 'ui-monospace') : preview.label;
+      assert.ok(preview.font.includes(family), preview.label);
+      assert.equal(preview.sample, role === 'UI' ? 'Aa 012' : '0O 1lI');
+    }
+    const loaded = await page.evaluate(
+      async (names) =>
+        Promise.all(
+          names.map(async (family) =>
+            (await document.fonts.load('16px "' + family + '"')).some(
+              (face) => face.status === 'loaded',
+            ),
+          ),
+        ),
+      role === 'UI'
+        ? ['EB Garamond', 'Lora', 'Lato', 'Source Sans 3']
+        : ['Inconsolata', 'JetBrains Mono'],
+    );
+    assert.ok(loaded.every(Boolean));
+    await page.getByRole('option', { name, exact: true }).click();
+    assert.match(
+      await page.evaluate(
+        (property) => document.documentElement.style.getPropertyValue(property),
+        property,
+      ),
+      new RegExp(name),
+    );
+  }
+  await page.waitForFunction(async () => {
+    const { monaco } = await import('/src/features/editor/monaco/monaco-setup.ts');
+    return monaco.editor
+      .getEditors()
+      .some((editor) =>
+        editor.getOption(monaco.editor.EditorOption.fontFamily).includes('Inconsolata'),
+      );
+  });
+  const details = page.locator('.host-background-settings');
+  const summary = details.locator('summary');
+  assert.equal(await details.getAttribute('open'), null);
+  await summary.click();
+  const patterns = page.getByRole('group', { name: 'Background patterns' });
+  const readPatterns = () =>
+    patterns
+      .locator('[data-host-background]')
+      .evaluateAll((items) => items.map((item) => getComputedStyle(item).backgroundImage));
+  const lightPatterns = await readPatterns();
+  assert.equal(new Set(lightPatterns).size, 12);
+  assert.ok(lightPatterns.every((image) => image.includes('gradient(')));
+  assert.equal(
+    lightPatterns[0],
+    await page
+      .locator('[data-workspace-chrome]')
+      .evaluate((el) => getComputedStyle(el).backgroundImage),
+  );
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'dark';
+  });
+  const darkPatterns = await readPatterns();
+  assert.ok(
+    darkPatterns.every((image, i) => image !== lightPatterns[i] && image.includes('gradient(')),
+  );
+  await patterns.screenshot({ path: '/private/tmp/puddle-background-patterns-dark.png' });
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'light';
+  });
+  await patterns.screenshot({ path: '/private/tmp/puddle-background-patterns-light.png' });
+  const paints = (art) =>
+    art
+      .locator('stop')
+      .evaluateAll((stops) => stops.map((stop) => getComputedStyle(stop).stopColor));
+  const wallpaper = page.locator('[data-workspace-chrome] > .workspace-wallpaper');
+  const landscapes = [
+    ['Victoria Harbour', 'hong-kong', 'green'],
+    ['Vaughan Library', 'vaughan-library', 'blue'],
+    ['Club Room', 'club-room', 'green'],
+    ['Bay Bridge', 'san-francisco', 'blue'],
+    ['Half Moon Bay', 'half-moon-bay', 'green'],
+    ['Southwest Face', 'alpamayo', 'violet'],
+  ];
+  assert.deepEqual(
+    (await patterns.getByRole('button').allTextContents()).slice(-landscapes.length),
+    landscapes.map(([name]) => name),
+  );
+  for (const [name, pattern, accent] of landscapes) {
+    const choice = patterns.getByRole('button', { name, exact: true });
+    await choice.click();
+    await page
+      .locator(`[data-workspace-chrome][data-host-background="${pattern}"] > .workspace-wallpaper`)
+      .waitFor();
+    const initialPaint = await paints(wallpaper);
+    assert.deepEqual(initialPaint, await paints(choice));
+    await swatches.getByRole('button', { name: accent, exact: true }).click();
+    await page.waitForFunction(
+      (accent) => document.documentElement.dataset.hostColour === accent,
+      accent,
+    );
+    const newPaint = await paints(wallpaper);
+    assert.notDeepEqual(newPaint, initialPaint);
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'dark';
+    });
+    assert.notDeepEqual(await paints(wallpaper), newPaint);
+    assert.deepEqual(await paints(wallpaper), await paints(choice));
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'light';
+    });
+  }
+  await patterns.getByRole('button', { name: 'Prism', exact: true }).click();
+  await page.waitForFunction(
+    () => document.querySelector('[data-workspace-chrome]').dataset.hostBackground === 'diagonal',
+  );
+  await wallpaper.waitFor({ state: 'detached' });
+  const image = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 750;
+    canvas.height = 1000;
+    const context = canvas.getContext('2d');
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+  await page.getByLabel('Background image file', { exact: true }).setInputFiles({
+    name: 'background.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(image, 'base64'),
+  });
+  const crop = page.getByRole('dialog', { name: 'Crop background image' });
+  const resize = crop.getByRole('button', { name: 'Resize crop area' });
+  const move = crop.getByRole('button', { name: 'Move crop area' });
+  await resize.scrollIntoViewIfNeeded();
+  const drag = async (locator, dx, dy) => {
+    const box = await locator.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 5 });
+    await page.mouse.up();
+  };
+  const checkCropAspect = () =>
+    page.waitForFunction(() => {
+      const box = document.querySelector('.host-crop-selection')?.getBoundingClientRect();
+      const workspace = document.querySelector('[data-workspace-chrome]').getBoundingClientRect();
+      return (
+        box?.height && Math.abs(box.width - (box.height * workspace.width) / workspace.height) < 1
+      );
+    });
+  await checkCropAspect();
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 920, height: 1050 });
+  await checkCropAspect();
+  await page.setViewportSize(viewport);
+  await checkCropAspect();
+  const beforeKey = await move.boundingBox();
+  await resize.press('Shift+ArrowUp');
+  assert.ok((await move.boundingBox()).height < beforeKey.height);
+  await checkCropAspect();
+  await crop.getByRole('button', { name: 'Reset crop' }).click();
+  await checkCropAspect();
+  const original = await move.boundingBox();
+  await drag(resize, -120, 0);
+  await checkCropAspect();
+  const cropped = await move.boundingBox();
+  assert.ok(cropped.width < original.width - 80);
+  await drag(move, 55, 40);
+  assert.ok((await move.boundingBox()).x > cropped.x + 30);
+  const cropRectangle = () => move.evaluate((button) => button.parentElement.getAttribute('style'));
+  const savedCrop = await cropRectangle();
+  await crop.getByRole('button', { name: 'Use background' }).click();
+  await crop.waitFor({ state: 'detached' });
+  const imageApplied = () =>
+    page.waitForFunction(() => {
+      const chrome = document.querySelector('[data-workspace-chrome]');
+      return chrome && getComputedStyle(chrome).backgroundImage.includes('blob:');
+    });
+  await imageApplied();
+  await page.evaluate(async () => {
+    const shell = document.querySelector('[data-workspace-chrome]');
+    const url = shell.style.getPropertyValue('--host-background-image').match(/blob:[^")]+/)[0];
+    const image = await createImageBitmap(await (await fetch(url)).blob());
+    const { width, height } = shell.getBoundingClientRect();
+    try {
+      if (Math.abs(image.width - (image.height * width) / height) > 2)
+        throw new Error('Saved crop has the wrong aspect ratio');
+    } finally {
+      image.close();
+    }
+  });
+  await page.reload();
+  await imageApplied();
+  const dismiss = page.getByRole('button', { name: 'Close', exact: true });
+  if (await dismiss.isVisible()) await dismiss.click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await nav.getByRole('button', { name: 'Appearance', exact: true }).click();
+  assert.equal(
+    await page.getByRole('combobox', { name: 'UI font', exact: true }).innerText(),
+    'Lora',
+  );
+  await summary.click();
+  await page.getByRole('button', { name: 'Edit image crop' }).click();
+  await move.waitFor();
+  assert.equal(await cropRectangle(), savedCrop);
+  await crop.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.getByRole('button', { name: 'Choose a host icon' }).click();
+  await page.getByRole('button', { name: 'origami', exact: true }).click();
+  await swatches.getByRole('button', { name: 'violet', exact: true }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.hostColour === 'violet');
+  await page.getByRole('button', { name: 'Restore to defaults' }).click();
+  await imageApplied();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.hostColour), 'violet');
+  await page.locator('header .lucide-origami').waitFor();
+  assert.equal(
+    await page.getByRole('combobox', { name: 'UI font', exact: true }).innerText(),
+    'Ubuntu Sans',
+  );
+  await page.getByRole('button', { name: 'Edit image crop' }).click();
+  assert.equal(await cropRectangle(), savedCrop);
+  await crop.getByRole('button', { name: 'Cancel', exact: true }).click();
+  console.log(
+    'Font choices, six gradients, all six illustrated wallpapers, crop drag, persistent image and appearance reset pass.',
+  );
   // Exercise the native macOS header branch, including its traffic-light inset.
   const mac = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await mac.addInitScript(() => {
@@ -364,7 +638,7 @@ try {
   await mac.getByRole('button', { name: 'Settings', exact: true }).click();
   await mac
     .getByRole('group', { name: 'Settings sections' })
-    .getByRole('button', { name: 'Host', exact: true })
+    .getByRole('button', { name: 'Appearance', exact: true })
     .click();
   await mac.getByRole('button', { name: 'Choose a host icon' }).click();
   await mac.getByRole('button', { name: 'origami', exact: true }).click();

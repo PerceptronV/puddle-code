@@ -47,9 +47,11 @@ export const SYNC_GROUPS: SyncGroup[] = [
     fields: [
       { key: 'theme', store: 'theme' },
       { key: 'cursorPackage', store: 'client' },
+      { key: 'uiFont', store: 'client' },
+      { key: 'terminalFont', store: 'client' },
+      { key: 'editorFont', store: 'client' },
       { key: 'uiFontSize', store: 'client' },
       { key: 'terminalFontSize', store: 'client' },
-      { key: 'rippleEnabled', store: 'client' },
       { key: 'editorFontSize', store: 'client' },
       { key: 'density', store: 'client' },
       { key: 'sidebarPosition', store: 'client' },
