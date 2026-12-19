@@ -31,7 +31,14 @@
 
 .workspace-header {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   column-gap: 0.5rem;
+}
+.browser-workspace-header + main .workspace-layout {
+  padding-top: 0.125rem;
+}
+.workspace-header > .shell-header-actions {
+  padding-block: 0;
 }
 .workspace-header [data-header-section] {
   gap: 1.5rem;
@@ -71,11 +78,14 @@
   padding: 0 0.55rem;
   height: 1.7rem;
   border-radius: var(--ui-radius);
-  background: var(--bg-elevated);
+  min-width: 12rem;
+  justify-content: center;
+  background: transparent;
   color: var(--text-primary);
   cursor: pointer;
   font-size: 0.75rem;
 }
+.workspace-header a.host-identity:is(:hover, :focus-visible),
 .shell-command:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--bg-base) 68%, transparent);
   color: var(--text-secondary);
@@ -85,6 +95,9 @@
   color: inherit;
 }
 @media (max-width: 900px) {
+  .shell-command {
+    min-width: 0;
+  }
   .workspace-header {
     grid-template-columns: minmax(0, 1fr) auto auto;
   }

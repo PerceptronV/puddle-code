@@ -185,11 +185,7 @@ function HomeButton() {
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <Link
-          to="/"
-          className={cn(box, 'hover:bg-elevated focus-visible:bg-elevated')}
-          title="All projects"
-        >
+        <Link to="/" className={box} title="All projects">
           {mark}
           {label !== undefined && (
             <span
@@ -249,17 +245,9 @@ function CommandField() {
 
 function TopBar() {
   const appearance = useHostAppearance();
-  // macOS hides the inlaid traffic lights in full-screen, so the inset kept for
-  // them would indent the host name against nothing. Full-screen therefore drops
-  // the inset — the name slides to the left edge — but NOT the height: the bar is
-  // 36px in every shell and every window state, so entering full-screen moves
-  // the name without resizing the chrome under it. The drag region goes too —
-  // there is no window to move.
-  //
-  // 36px is also what keeps the traffic lights centred on the host name: the
-  // shell insets them at y = (36 - 14) / 2 = 11 (`main.ts`), and the name is
-  // centred in the same box, so the two agree by construction. Changing this
-  // height means changing `trafficLightPosition` in the same commit.
+  // macOS hides the traffic lights in full-screen. Keep the header height
+  // stable and animate only the inset. The native button offset in main.ts
+  // centres the traffic lights in this 30px row at default UI scale.
   const { fullScreen, animate } = useDesktopFullScreen();
   const inlaidLights = shellTitleBar && !fullScreen;
   return (
@@ -278,8 +266,8 @@ function TopBar() {
       }}
       className={cn(
         'host-header workspace-header relative grid shrink-0 cursor-pointer items-center bg-transparent',
-        'h-9',
-        !shellTitleBar && 'mx-1.5 mt-1.5',
+        'h-[1.875rem]',
+        !shellTitleBar && 'browser-workspace-header mx-1.5 mt-0.5',
         inlaidLights && 'pl-[84px] [-webkit-app-region:drag]',
         // Only a real enter/leave animates: the padding IS the name's position,
         // so easing it slides the name between the two edges instead of
@@ -334,7 +322,7 @@ function ShellBody() {
     // a nested surface at its limit from rubber-banding the whole window.
     <div
       ref={projectDrop.ref}
-      data-workspace-chrome={pathname.startsWith('/project/') || undefined}
+      data-workspace-chrome={pathname === '/' || pathname.startsWith('/project/') || undefined}
       data-project-window-drop-target={projectDrop.enabled || undefined}
       className="relative flex h-screen flex-col overflow-hidden overscroll-y-none bg-ground"
     >
@@ -355,7 +343,9 @@ function ShellBody() {
         (pathname !== '/' ? (
           <TopBar />
         ) : (
-          shellTitleBar && <div aria-hidden className="h-9 shrink-0 [-webkit-app-region:drag]" />
+          shellTitleBar && (
+            <div aria-hidden className="h-[1.875rem] shrink-0 [-webkit-app-region:drag]" />
+          )
         ))}
       <main className="min-h-0 flex-1">
         {/* The routed view gets its OWN boundary so a crash in it leaves the top

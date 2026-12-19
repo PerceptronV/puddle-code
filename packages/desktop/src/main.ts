@@ -533,12 +533,12 @@ function createWindow(
     // drag region, with the traffic lights inlaid — ShellLayout detects the
     // shell and insets 84px for them.
     //
-    // Centre the native 14px buttons in the 36px header: (36 - 14) / 2 = 11.
+    // Centre the native 14px buttons in the 30px header: (30 - 14) / 2 = 8.
     // Keep this aligned with ShellLayout's header height.
     ...(process.platform === 'darwin' && identity.kind === 'host'
       ? {
           titleBarStyle: 'hidden' as const,
-          trafficLightPosition: { x: 12, y: 11 },
+          trafficLightPosition: { x: 12, y: 8 },
         }
       : {}),
     webPreferences: {

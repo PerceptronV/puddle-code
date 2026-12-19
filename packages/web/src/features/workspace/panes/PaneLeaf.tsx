@@ -267,7 +267,7 @@ export function PaneLeaf({
 
   return (
     <div
-      className="workspace-pane relative isolate flex h-full min-w-0 flex-col"
+      className="workspace-pane workspace-surface relative isolate flex h-full min-w-0 flex-col bg-[var(--bg-pane)]"
       data-workspace-pane={leaf.id}
       data-single-tab={leaf.tabs.length === 1 || undefined}
       onMouseDownCapture={() => interact('press')}
@@ -298,124 +298,119 @@ export function PaneLeaf({
           onRenameFile={onRenameFile}
         />
       )}
-      <div className="workspace-surface flex min-h-0 flex-1 flex-col bg-[var(--bg-pane)]">
-        <div
-          ref={(el) => {
-            bodyRef.current = el;
-            setNodeRef(el);
-          }}
-          data-editor-surface={activeRef?.type === 'editor' || undefined}
-          data-pane-drop-target={leaf.id}
-          data-pane-view={activeRef ? tabRefKey(activeRef) : undefined}
-          className={cn(
-            'relative isolate min-h-0 flex-1',
-            activeRef && 'overflow-hidden bg-ground',
-          )}
+      <div
+        ref={(el) => {
+          bodyRef.current = el;
+          setNodeRef(el);
+        }}
+        data-editor-surface={activeRef?.type === 'editor' || undefined}
+        data-pane-drop-target={leaf.id}
+        data-pane-view={activeRef ? tabRefKey(activeRef) : undefined}
+        className={cn('relative isolate min-h-0 flex-1', activeRef && 'overflow-hidden bg-ground')}
+      >
+        <ContentMotion
+          className="absolute inset-0"
+          motionKey={`${leaf.activeKey ?? ''}:${activeView}`}
+          presentKeys={leaf.tabs.map(contentKey)}
+          preview={!!leaf.previewKey && leaf.previewKey === leaf.activeKey}
         >
-          <ContentMotion
-            className="absolute inset-0"
-            motionKey={`${leaf.activeKey ?? ''}:${activeView}`}
-            presentKeys={leaf.tabs.map(contentKey)}
-            preview={!!leaf.previewKey && leaf.previewKey === leaf.activeKey}
-          >
-            {activeRef?.type === 'editor' && (
-              <div className="absolute inset-0 overflow-hidden">
+          {activeRef?.type === 'editor' && (
+            <div className="absolute inset-0 overflow-hidden">
+              <TabViewStateContext.Provider
+                value={JSON.stringify([scrollChannel, leaf.id, tabRefKey(activeRef)])}
+              >
+                <LazyPaneEditorBody
+                  tab={activeRef.tab}
+                  onRunCompilation={
+                    compilableExtensions.has(sourceExtension(activeRef.tab.path) ?? '')
+                      ? (copy) => onRunCompilation(leaf.id, activeRef.tab, copy)
+                      : undefined
+                  }
+                  compilationRunning={compilationRunningKeys.has(
+                    compilationSourceKey(
+                      activeRef.tab.session,
+                      activeRef.tab.path,
+                      activeRef.tab.root,
+                    ),
+                  )}
+                  reveal={reveal}
+                  focused={focused}
+                  scrollDriver={drivesScroll}
+                  scrollReceiver={scrollReceiver}
+                  scrollChannel={scrollChannel}
+                  onRevealSource={
+                    activeEditor?.view === 'linked' || activeEditor?.view === 'locked'
+                      ? (position) => onRevealPreviewSource(leaf.id, activeEditor, position)
+                      : undefined
+                  }
+                  onRevealCompiledSource={(target) => onRevealCompiledSource(leaf.id, target)}
+                />
+              </TabViewStateContext.Provider>
+            </div>
+          )}
+          {/* The keep-alive slot is always mounted (stable ref) so a terminal
+            container can be adopted into it; hidden when no terminal is active. */}
+          <div
+            ref={slotRef}
+            className={cn('absolute inset-0 py-1 pl-4 pr-2', !terminalKey && 'hidden')}
+          />
+          {activeRef?.type === 'huddle' &&
+            (() => {
+              const session = sessions.find((item) => item.id === activeRef.session);
+              return session ? (
                 <TabViewStateContext.Provider
                   value={JSON.stringify([scrollChannel, leaf.id, tabRefKey(activeRef)])}
                 >
-                  <LazyPaneEditorBody
-                    tab={activeRef.tab}
-                    onRunCompilation={
-                      compilableExtensions.has(sourceExtension(activeRef.tab.path) ?? '')
-                        ? (copy) => onRunCompilation(leaf.id, activeRef.tab, copy)
-                        : undefined
-                    }
-                    compilationRunning={compilationRunningKeys.has(
-                      compilationSourceKey(
-                        activeRef.tab.session,
-                        activeRef.tab.path,
-                        activeRef.tab.root,
-                      ),
-                    )}
-                    reveal={reveal}
-                    focused={focused}
-                    scrollDriver={drivesScroll}
-                    scrollReceiver={scrollReceiver}
-                    scrollChannel={scrollChannel}
-                    onRevealSource={
-                      activeEditor?.view === 'linked' || activeEditor?.view === 'locked'
-                        ? (position) => onRevealPreviewSource(leaf.id, activeEditor, position)
-                        : undefined
-                    }
-                    onRevealCompiledSource={(target) => onRevealCompiledSource(leaf.id, target)}
-                  />
+                  <LazyHuddlePane key={session.id} session={session} focused={focused} />
                 </TabViewStateContext.Provider>
-              </div>
-            )}
-            {/* The keep-alive slot is always mounted (stable ref) so a terminal
-            container can be adopted into it; hidden when no terminal is active. */}
-            <div
-              ref={slotRef}
-              className={cn('absolute inset-0 py-1 pl-4 pr-2', !terminalKey && 'hidden')}
-            />
-            {activeRef?.type === 'huddle' &&
-              (() => {
-                const session = sessions.find((item) => item.id === activeRef.session);
-                return session ? (
-                  <TabViewStateContext.Provider
-                    value={JSON.stringify([scrollChannel, leaf.id, tabRefKey(activeRef)])}
-                  >
-                    <LazyHuddlePane key={session.id} session={session} focused={focused} />
-                  </TabViewStateContext.Provider>
-                ) : (
-                  <MissingHuddle session={activeRef.session} />
-                );
-              })()}
-            {terminalKey && !shownSession && (
-              <div className="absolute inset-0 flex items-center justify-center text-sm text-fg-muted">
-                Session unavailable — this tab is retained for reconnection.
-              </div>
-            )}
-            {/* Embedded browsing contexts consume pointer events before dnd-kit's
+              ) : (
+                <MissingHuddle session={activeRef.session} />
+              );
+            })()}
+          {terminalKey && !shownSession && (
+            <div className="absolute inset-0 flex items-center justify-center text-sm text-fg-muted">
+              Session unavailable — this tab is retained for reconnection.
+            </div>
+          )}
+          {/* Embedded browsing contexts consume pointer events before dnd-kit's
             document-level sensor can see them. Cover every pane body for the
             duration of a strip drag so HTML iframes remain
             ordinary move/split destinations. The registered leaf beneath this
             transparent shield still supplies collision geometry. */}
-            {isDragging && (
-              <div className="absolute inset-0 z-10 cursor-grabbing" aria-hidden="true" />
-            )}
-            {/* A strip insertion (index set) is marked by the strip's caret instead
+          {isDragging && (
+            <div className="absolute inset-0 z-10 cursor-grabbing" aria-hidden="true" />
+          )}
+          {/* A strip insertion (index set) is marked by the strip's caret instead
             of the pane-body highlight. */}
-            {indicator?.leafId === leaf.id && indicator.index === undefined && (
-              <DropZoneOverlay zone={indicator.zone} />
-            )}
-            {nativeZone !== null && <DropZoneOverlay zone={nativeZone} />}
-            {/* The shown session's resume control, inside ITS pane. */}
-            {shownSession && <PaneSessionOverlay session={shownSession} />}
-            {!activeRef && (
-              <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
-                <PuddleGlyph className="size-24 text-fg-muted/40" />
-                <button
-                  type="button"
-                  onClick={openCommandPalette}
-                  className="rounded-md bg-elevated px-3 py-1.5 font-mono text-xs text-fg-muted transition-colors hover:bg-border hover:text-fg-secondary"
-                >
-                  {paletteKey}
-                </button>
-              </div>
-            )}
-          </ContentMotion>
-        </div>
-        {/* The shown session's captured env and ports, IN FLOW below the body —
+          {indicator?.leafId === leaf.id && indicator.index === undefined && (
+            <DropZoneOverlay zone={indicator.zone} />
+          )}
+          {nativeZone !== null && <DropZoneOverlay zone={nativeZone} />}
+          {/* The shown session's resume control, inside ITS pane. */}
+          {shownSession && <PaneSessionOverlay session={shownSession} />}
+          {!activeRef && (
+            <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
+              <PuddleGlyph className="size-24 text-fg-muted/40" />
+              <button
+                type="button"
+                onClick={openCommandPalette}
+                className="rounded-md bg-elevated px-3 py-1.5 font-mono text-xs text-fg-muted transition-colors hover:bg-border hover:text-fg-secondary"
+              >
+                {paletteKey}
+              </button>
+            </div>
+          )}
+        </ContentMotion>
+      </div>
+      {/* The shown session's captured env and ports, IN FLOW below the body —
           never overlays, so nothing sits over the terminal; the body shrinks
           to make room and each strip vanishes (with its row's height) when
           it has nothing to show. The terminal slot supplies the top spacing;
           this wrapper matches it below and uses that same single gap between
           rows. An empty wrapper must reserve no space. */}
-        <div className="flex flex-col gap-1 pb-1 empty:hidden">
-          {shownSession && <EnvStrip sessionId={shownSession.id} status={shownSession.status} />}
-          {shownSession && <PortsStrip sessionId={shownSession.id} status={shownSession.status} />}
-        </div>
+      <div className="flex flex-col gap-1 pb-1 empty:hidden">
+        {shownSession && <EnvStrip sessionId={shownSession.id} status={shownSession.status} />}
+        {shownSession && <PortsStrip sessionId={shownSession.id} status={shownSession.status} />}
       </div>
     </div>
   );

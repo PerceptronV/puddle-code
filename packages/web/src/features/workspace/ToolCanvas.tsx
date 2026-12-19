@@ -12,7 +12,9 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from '../../components/ui/context-menu';
+import { ContentMotion } from '../../components/ui/content-motion';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../components/ui/tooltip';
+import { SIDEBAR_POSITIONS, type SidebarPosition } from '../../lib/settings/client-settings';
 import type { ReactNode } from 'react';
 import { Group, Panel, Separator, type Layout } from 'react-resizable-panels';
 import type { SidebarMode } from './sidebar/NavigatorSidebar';
@@ -29,7 +31,7 @@ const tools = [
 
 export function ToolCanvas({
   tool,
-  below,
+  position,
   onMove,
   onSelect,
   onResize,
@@ -38,8 +40,8 @@ export function ToolCanvas({
   children,
 }: {
   tool: SidebarMode | 'sessions' | null;
-  below: boolean;
-  onMove: () => void;
+  position: SidebarPosition;
+  onMove: (position: SidebarPosition) => void;
   onSelect: (tool: SidebarMode | 'sessions' | null) => void;
   defaultLayout?: Layout;
   onResize: (layout: Layout) => void;
@@ -47,7 +49,7 @@ export function ToolCanvas({
   children: ReactNode;
 }) {
   const selected = tool && tools.find((item) => item.key === tool);
-  const moveLabel = below ? 'Move tool beside editor' : 'Move tool below editor';
+  const below = position === 'bottom';
   const editorPanel = (
     <Panel
       key="editor"
@@ -68,7 +70,9 @@ export function ToolCanvas({
       maxSize="60%"
     >
       <section className="canvas-tool workspace-surface" aria-label={selected.name + ' tool'}>
-        <div className="canvas-tool-body">{children}</div>
+        <ContentMotion className="canvas-tool-body" motionKey={selected.name}>
+          {children}
+        </ContentMotion>
       </section>
     </Panel>
   );
@@ -79,11 +83,7 @@ export function ToolCanvas({
     />
   );
   return (
-    <section
-      className="tool-canvas"
-      aria-label="Editor canvas"
-      data-dock={below ? 'bottom' : 'side'}
-    >
+    <section className="tool-canvas" aria-label="Editor canvas" data-dock={position}>
       <nav className="canvas-tools" aria-label="Canvas tools">
         {tools.map(({ key, name, icon: Icon }) => (
           <Tooltip key={name}>
@@ -101,10 +101,16 @@ export function ToolCanvas({
                 </TooltipTrigger>
               </ContextMenuTrigger>
               <ContextMenuContent>
-                <ContextMenuItem onSelect={onMove}>{moveLabel}</ContextMenuItem>
+                {SIDEBAR_POSITIONS.filter((side) => side !== position).map((side) => (
+                  <ContextMenuItem key={side} onSelect={() => onMove(side)}>
+                    Move sidebar to {side}
+                  </ContextMenuItem>
+                ))}
               </ContextMenuContent>
             </ContextMenu>
-            <TooltipContent side="right">{name}</TooltipContent>
+            <TooltipContent side={below ? 'top' : position === 'right' ? 'left' : 'right'}>
+              {name}
+            </TooltipContent>
           </Tooltip>
         ))}
       </nav>
@@ -114,7 +120,9 @@ export function ToolCanvas({
         defaultLayout={defaultLayout}
         onLayoutChanged={selected ? onResize : undefined}
       >
-        {below ? [editorPanel, separator, toolPanel] : [toolPanel, separator, editorPanel]}
+        {position === 'left'
+          ? [toolPanel, separator, editorPanel]
+          : [editorPanel, separator, toolPanel]}
       </Group>
     </section>
   );

@@ -43,6 +43,10 @@
   overflow: clip;
 }
 
+.pane-tab-strip {
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--border) 32%, transparent);
+}
+
 [data-pane-tab] {
   animation: overlay-appear 180ms ease-out;
 }

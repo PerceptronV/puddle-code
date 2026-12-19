@@ -5,6 +5,13 @@ import {
   type CursorPackageId,
 } from '../appearance/cursor-packages';
 
+export const SIDEBAR_POSITIONS = ['left', 'right', 'bottom'] as const;
+export type SidebarPosition = (typeof SIDEBAR_POSITIONS)[number];
+
+export function isSidebarPosition(value: unknown): value is SidebarPosition {
+  return SIDEBAR_POSITIONS.some((position) => position === value);
+}
+
 /**
  * Client-scope settings (SPEC §11): per-browser, in localStorage. Profile and
  * daemon scopes live server-side and have their own settings sections.
@@ -22,6 +29,7 @@ export interface ClientSettings {
   /** Monaco text size; intentionally independent from the terminal size. */
   editorFontSize: number;
   density: 'compact' | 'comfortable';
+  sidebarPosition?: SidebarPosition;
   terminalScrollback: number;
   /** Editor keys are stored now, consumed when the editor lands in Phase 3. */
   editorTabSize: number;
@@ -119,7 +127,11 @@ function load(): ClientSettings {
     ...DEFAULT_CLIENT_SETTINGS,
     ...reconcileTerminalScrollback(reconcileProjectScopeSettings(stored)),
   };
-  cache = { ...merged, cursorPackage: normaliseCursorPackage(merged.cursorPackage) };
+  cache = {
+    ...merged,
+    sidebarPosition: isSidebarPosition(merged.sidebarPosition) ? merged.sidebarPosition : undefined,
+    cursorPackage: normaliseCursorPackage(merged.cursorPackage),
+  };
   return cache;
 }
 
@@ -140,7 +152,11 @@ export function clientSettings(): ClientSettings {
 
 export function updateClientSettings(patch: Partial<ClientSettings>): void {
   const merged = { ...load(), ...patch };
-  cache = { ...merged, cursorPackage: normaliseCursorPackage(merged.cursorPackage) };
+  cache = {
+    ...merged,
+    sidebarPosition: isSidebarPosition(merged.sidebarPosition) ? merged.sidebarPosition : undefined,
+    cursorPackage: normaliseCursorPackage(merged.cursorPackage),
+  };
   localStorage.setItem(KEY, JSON.stringify(cache));
   applyToDocument(cache);
   for (const listener of listeners) listener();

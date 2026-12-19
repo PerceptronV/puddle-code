@@ -61,7 +61,11 @@ export function ProjectSwitcher() {
               if (project.id !== id) void navigate(`/project/${project.id}`);
             }}
           >
-            <FolderClosed className="shrink-0" aria-hidden="true" />
+            <FolderClosed
+              className={cn('shrink-0', appearanceColourClass(project.colour))}
+              style={appearanceColourStyle(project.colour)}
+              aria-hidden="true"
+            />
             <span className="truncate">{project.name}</span>
             {project.id === id && <Check className="ml-auto shrink-0" aria-hidden="true" />}
           </DropdownMenuItem>

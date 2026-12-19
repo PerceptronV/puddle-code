@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../components/ui/button';
 import { HOME_STREAM } from '@puddle/shared';
 import { SquareTerminal } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '../../components/ui/dialog';
@@ -36,9 +37,9 @@ export function HomeTerminal() {
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
-        <button type="button">
+        <Button variant="ghost" size="sm">
           <SquareTerminal /> Open terminal
-        </button>
+        </Button>
       </DialogTrigger>
       <DialogContent
         ref={dialog}

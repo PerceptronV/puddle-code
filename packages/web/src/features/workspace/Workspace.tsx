@@ -33,7 +33,7 @@ import {
   nativeConversationSyncSupported,
 } from '../../lib/transport/protocol-support';
 import { useWorkspaceCompilation } from '../editor/compilation/use-workspace-compilation';
-import { useClientSettings } from '../../lib/settings/client-settings';
+import { updateClientSettings, useClientSettings } from '../../lib/settings/client-settings';
 import { useSessionTitleRenderer } from '../profile/use-session-title';
 import {
   useAccounts,
@@ -518,13 +518,23 @@ function WorkspaceInner() {
   const sidebarCollapsed = uiState.snapshot.sidebar_collapsed;
   const sessionsCollapsed = uiState.snapshot.sessions_collapsed;
   const canvasTool = !sessionsCollapsed ? 'sessions' : !sidebarCollapsed ? sidebarMode : null;
-  const dockBelow = uiState.snapshot.layout.canvasDockBelow === true;
+  const previouslyBelow = uiState.snapshot.layout.canvasDockBelow === true;
+  const sidebarPosition =
+    clientSettingsNow.sidebarPosition ?? (previouslyBelow ? 'bottom' : 'left');
+  useEffect(() => {
+    if (uiState.loaded && previouslyBelow && !clientSettingsNow.sidebarPosition) {
+      updateClientSettings({ sidebarPosition: 'bottom' });
+    }
+  }, [uiState.loaded, previouslyBelow, clientSettingsNow.sidebarPosition]);
   const selectTool = (tool: SidebarMode | 'sessions' | null) => {
-    uiState.update({
-      sidebar_collapsed: tool === 'sessions' || tool === null,
-      sessions_collapsed: tool !== 'sessions',
-      ...(tool && tool !== 'sessions' ? { sidebar_mode: tool } : {}),
-    });
+    const change = () =>
+      uiState.update({
+        sidebar_collapsed: tool === 'sessions' || tool === null,
+        sessions_collapsed: tool !== 'sessions',
+        ...(tool && tool !== 'sessions' ? { sidebar_mode: tool } : {}),
+      });
+    if (Boolean(canvasTool) !== Boolean(tool)) animateSidebar(change);
+    else change();
   };
   const [searchingSessions, setSearchingSessions] = useState(false);
   const [showArchivedSessions, setShowArchivedSessions] = useState(false);
@@ -726,7 +736,7 @@ function WorkspaceInner() {
   const canvasLayout = canvasTool
     ? layoutForPanels(
         uiState.snapshot.layout,
-        dockBelow
+        sidebarPosition === 'bottom'
           ? ['canvas-editor-height', 'canvas-tool-height']
           : ['canvas-editor-width', 'canvas-tool-width'],
       )
@@ -911,7 +921,7 @@ function WorkspaceInner() {
           );
         }}
       >
-        <div className="relative flex h-full min-h-0 gap-[var(--ui-surface-gap)] overflow-hidden p-[var(--ui-surface-gap)]">
+        <div className="workspace-layout relative flex h-full min-h-0 gap-[var(--ui-surface-gap)] overflow-hidden p-[var(--ui-surface-gap)]">
           {paneWindow ? (
             <div className="min-w-0 flex-1">{mainArea}</div>
           ) : isNarrow ? (
@@ -992,12 +1002,8 @@ function WorkspaceInner() {
           ) : (
             <ToolCanvas
               tool={canvasTool}
-              below={dockBelow}
-              onMove={() =>
-                uiState.update({
-                  layout: { ...uiState.current().layout, canvasDockBelow: !dockBelow },
-                })
-              }
+              position={sidebarPosition}
+              onMove={(position) => updateClientSettings({ sidebarPosition: position })}
               onSelect={selectTool}
               defaultLayout={canvasLayout}
               onResize={mergeLayout}

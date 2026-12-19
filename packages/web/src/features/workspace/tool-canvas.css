@@ -6,6 +6,21 @@
   align-items: stretch;
   gap: var(--ui-surface-gap);
 }
+.tool-canvas[data-dock='right'] {
+  flex-direction: row-reverse;
+}
+.tool-canvas[data-dock='bottom'] {
+  flex-direction: column-reverse;
+}
+.tool-canvas[data-dock='bottom'] .canvas-tools {
+  flex-direction: row;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+html.sidebar-transition .canvas-tool {
+  view-transition-name: canvas-tool-panel;
+}
+
 .canvas-group {
   min-width: 0;
   min-height: 0;
@@ -46,7 +61,7 @@
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
-  padding: 2px;
+  padding: 2px 1px;
   overflow-y: auto;
   scrollbar-width: thin;
   flex: none;
@@ -55,15 +70,15 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.125rem;
-  height: 2.125rem;
+  width: 1.75rem;
+  height: 1.75rem;
   cursor: pointer;
   color: var(--text-secondary);
   border-radius: var(--ui-radius);
 }
 .canvas-tools svg {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1rem;
+  height: 1rem;
 }
 .canvas-tools button:hover {
   background: var(--bg-elevated);

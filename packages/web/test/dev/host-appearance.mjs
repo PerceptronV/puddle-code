@@ -174,14 +174,14 @@ try {
             document.documentElement.style.getPropertyValue(key),
           ),
           terminal: xtermThemeFromCss().background,
-          pane: getComputedStyle(document.querySelector('.workspace-pane > .workspace-surface'))
-            .backgroundColor,
+          pane: getComputedStyle(document.querySelector('.workspace-pane')).backgroundColor,
           sidebar: getComputedStyle(document.querySelector('.canvas-tool')).backgroundColor,
           strip: getComputedStyle(
             document.querySelector('[data-pane-drag-handle]:not([data-pane-single-edge])'),
           ).backgroundColor,
-          activeTab: getComputedStyle(document.querySelector('[data-pane-tab].bg-ground'))
-            .backgroundColor,
+          activeTab: getComputedStyle(
+            document.querySelector('[data-pane-tab][aria-current="true"]'),
+          ).backgroundColor,
           editor: getComputedStyle(document.querySelector('.monaco-editor-background'))
             .backgroundColor,
           palette: Object.fromEntries(
@@ -244,7 +244,8 @@ try {
       );
       assert.deepEqual(rgb(styles.terminal), rgb(held['--bg-base']));
       assert.equal(styles.strip, 'rgba(0, 0, 0, 0)');
-      assert.equal(styles.activeTab, styles.editor);
+      assert.notEqual(styles.activeTab, styles.editor);
+      assert.notEqual(styles.activeTab, styles.strip);
       assert.deepEqual(rgb(styles.pane), rgb(styles.sidebar));
       const baseLight = luminance(rgb(styles.palette['--bg-base']));
       const surfaceLight = luminance(rgb(styles.palette['--bg-surface']));
@@ -357,6 +358,7 @@ try {
   await mac.goto(process.env.PREVIEW_URL ?? 'http://localhost:5174/');
   await mac.getByRole('button', { name: 'Close', exact: true }).click();
   const macHeader = mac.locator('header.host-header');
+  assert.equal((await macHeader.boundingBox()).height, 30);
   assert.equal(await macHeader.evaluate((el) => getComputedStyle(el).paddingLeft), '84px');
   assert.ok(await macHeader.locator('.lucide-server').isVisible());
   await mac.getByRole('button', { name: 'Settings', exact: true }).click();

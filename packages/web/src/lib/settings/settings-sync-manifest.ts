@@ -52,6 +52,7 @@ export const SYNC_GROUPS: SyncGroup[] = [
       { key: 'rippleEnabled', store: 'client' },
       { key: 'editorFontSize', store: 'client' },
       { key: 'density', store: 'client' },
+      { key: 'sidebarPosition', store: 'client' },
       { key: 'reduceMotion', store: 'client' },
       { key: 'showHostOnFocus', store: 'client' },
       { key: 'terminalScrollback', store: 'client' },

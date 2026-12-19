@@ -8,7 +8,12 @@ import {
   SelectValue,
 } from '../../../components/ui/select';
 import { Switch } from '../../../components/ui/switch';
-import { updateClientSettings, useClientSettings } from '../../../lib/settings/client-settings';
+import {
+  isSidebarPosition,
+  SIDEBAR_POSITIONS,
+  updateClientSettings,
+  useClientSettings,
+} from '../../../lib/settings/client-settings';
 import { CURSOR_PACKAGES, type CursorPackageId } from '../../../lib/appearance/cursor-packages';
 import { applyTheme, storedPreference, type ThemePreference } from '../../../lib/appearance/theme';
 import { NumberField, SectionTitle, SettingRow } from '../parts';
@@ -110,6 +115,29 @@ export function AppearanceSection() {
         </Select>
       </SettingRow>
       <SettingRow
+        label="Sidebar position"
+        htmlFor="sidebar-position"
+        description="Place the desktop tool rail and its open panel together."
+      >
+        <Select
+          value={settings.sidebarPosition ?? 'left'}
+          onValueChange={(value) => {
+            if (isSidebarPosition(value)) updateClientSettings({ sidebarPosition: value });
+          }}
+        >
+          <SelectTrigger id="sidebar-position" aria-label="Sidebar position" className="w-36">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SIDEBAR_POSITIONS.map((position) => (
+              <SelectItem key={position} value={position}>
+                {position[0]!.toUpperCase() + position.slice(1)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </SettingRow>
+      <SettingRow
         label="Project-based layout"
         description="Editor layouts are separated across projects."
         htmlFor="project-based-layout"
@@ -127,7 +155,7 @@ export function AppearanceSection() {
       </SettingRow>
       <SettingRow
         label="All projects in the session list"
-        description="Right sidebar displays sessions from all projects."
+        description="Show sessions from every project in the session list."
         htmlFor="show-all-project-sessions"
       >
         <Switch

@@ -34,6 +34,9 @@ try {
   const sessions = page.getByRole('region', { name: 'Sessions tool' });
   if (!(await sessions.isVisible()))
     await tools.getByRole('button', { name: 'Show sessions' }).click();
+  await page.waitForFunction(
+    () => !document.documentElement.classList.contains('sidebar-transition'),
+  );
   const editor = page.locator('[data-sidebar-main]');
   const [railBounds, editorBounds, toolBounds] = await Promise.all(
     [tools, editor, sessions].map((part) => part.boundingBox()),
@@ -73,13 +76,27 @@ try {
       'rgba(0, 0, 0, 0)',
     );
   }
+  await actionTray.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Sidebar position' }).click();
+  await page.getByRole('option', { name: 'Right', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Settings' })
+    .getByRole('button', { name: 'Close' })
+    .click();
+  const [rightRail, rightTool, leftEditor] = await Promise.all(
+    [tools, sessions, editor].map((part) => part.boundingBox()),
+  );
+  assert.ok(leftEditor.x + leftEditor.width <= rightTool.x + 1);
+  assert.ok(rightTool.x + rightTool.width <= rightRail.x + 1);
   await tools.getByRole('button', { name: 'Show sessions' }).click({ button: 'right' });
-  await page.getByRole('menuitem', { name: 'Move tool below editor' }).click();
+  await page.getByRole('menuitem', { name: 'Move sidebar to bottom' }).click();
   const lower = await sessions.boundingBox();
   const upper = await editor.boundingBox();
   assert.ok(upper.y + upper.height <= lower.y + 1);
+  assert.ok(lower.y + lower.height <= (await tools.boundingBox()).y + 1);
   await tools.getByRole('button', { name: 'Show sessions' }).click({ button: 'right' });
-  await page.getByRole('menuitem', { name: 'Move tool beside editor' }).click();
+  await page.getByRole('menuitem', { name: 'Move sidebar to left' }).click();
   await tools.getByRole('button', { name: 'Show files' }).click();
   await page.locator('[data-path="README.md"]').dblclick();
   await page.waitForSelector('.puddle-hidden-diff-controller', { state: 'attached' });
@@ -156,7 +173,8 @@ try {
   await page.getByTitle('All projects', { exact: true }).click();
   await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
   assert.equal(await page.locator('header.host-header').count(), 0);
-  const homeControls = page.getByRole('group', { name: 'Settings and profile' });
+  await page.getByText('UI preview · sample data', { exact: true }).waitFor();
+  const homeControls = page.getByRole('group', { name: 'Project actions' });
   await homeControls.getByRole('button', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await settings.getByRole('button', { name: 'Close', exact: true }).click();

@@ -1,9 +1,12 @@
+import { Button } from '../../components/ui/button';
 import { useState } from 'react';
 import { supportsApplicationFeature } from '@puddle/shared';
-import { useDaemonVersion } from '../../lib/queries/queries';
+import { HostIdentity } from '../host/host-appearance';
 import { useProjectCatalogue } from '../../lib/queries/project-catalogue-queries';
 import { Archive, ChevronRight, FolderOpen } from 'lucide-react';
 import {
+  useDaemonVersion,
+  useHostInfo,
   useProfileSettings,
   usePatchProfileSettings,
   useProjects,
@@ -25,6 +28,7 @@ export function Dashboard() {
   const profileId = useCurrentProfileId();
   useArrangementReady(profileId, true);
   const version = useDaemonVersion();
+  const hostname = useHostInfo().data?.hostname;
   const compact = supportsApplicationFeature(version.data?.protocol, { major: 28, minor: 35 });
   const catalogue = useProjectCatalogue(profileId ?? undefined, compact);
   const projects = useProjects(profileId ?? undefined, !compact);
@@ -61,20 +65,20 @@ export function Dashboard() {
   };
 
   return (
-    <div className="desk-desktop flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="desk-canvas">
           <header className="desk-toolbar">
-            <h1>Projects</h1>
-            <div className="desk-header-tools">
-              <div className="desk-project-actions">
-                <button type="button" onClick={() => setCreating(true)}>
-                  <FolderOpen /> Open project
-                </button>
-                <HomeTerminal />
-              </div>
-              <ShellControls home />
+            <div className="desk-projects-title">
+              <h1>Projects</h1>
+              {hostname && <HostIdentity name={hostname} />}
             </div>
+            <ShellControls home>
+              <Button variant="ghost" size="sm" onClick={() => setCreating(true)}>
+                <FolderOpen /> Open project
+              </Button>
+              <HomeTerminal />
+            </ShellControls>
           </header>
           {all.length === 0 && (
             <p className="text-sm text-fg-muted">Open a project or press {paletteKey}.</p>
