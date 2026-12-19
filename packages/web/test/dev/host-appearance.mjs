@@ -8,6 +8,30 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(process.env.PREVIEW_URL ?? 'http://localhost:5174/');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
+  const sessions = page.getByRole('region', { name: 'Sessions tool' });
+  if (!(await sessions.isVisible()))
+    await page.getByRole('button', { name: 'Show sessions' }).click();
+  await sessions.getByText('Explore the interface', { exact: true }).dblclick();
+  const transparent = 'rgba(0, 0, 0, 0)';
+  const fill = (locator) => locator.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const pane = page.locator('.workspace-pane').first();
+  const scroll = pane.locator('.xterm-scrollable-element').first();
+  await scroll.waitFor();
+  assert.equal(await fill(scroll), transparent);
+  assert.equal(await fill(pane), await fill(sessions));
+  const backdrop = (locator) =>
+    locator.evaluate((el) => getComputedStyle(el, '::before').backdropFilter);
+  assert.equal(await backdrop(pane), 'blur(4px)');
+  assert.equal(await backdrop(sessions), 'blur(4px)');
+  assert.equal(
+    await sessions
+      .locator('.workspace-panel')
+      .first()
+      .evaluate((el) => getComputedStyle(el, '::before').content),
+    'none',
+  );
+  const translucentFill = await fill(pane);
+  assert.match(translucentFill, / \/ 0\.\d+\)/);
   await page.getByRole('button', { name: 'Show files' }).click();
   await page.locator('[data-path="pnpm-workspace.yaml"]').dblclick();
   await page.locator('[data-path="package.json"]').dblclick();
@@ -43,6 +67,13 @@ try {
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const nav = page.getByRole('group', { name: 'Settings sections' });
   await nav.getByRole('button', { name: 'Appearance', exact: true }).click();
+  const panels = page.getByRole('switch', { name: 'Translucent panels' });
+  assert.equal(await panels.isChecked(), true);
+  assert.equal(await fill(pane.locator('.monaco-editor-background').first()), transparent);
+  await panels.click();
+  assert.equal(await panels.isChecked(), false);
+  assert.notEqual(await fill(pane), translucentFill);
+  assert.equal(await backdrop(pane), 'none');
   await page.getByRole('button', { name: 'Choose a host icon' }).click();
   assert.equal(await page.locator('[data-radix-popper-content-wrapper] button').count(), 64);
   await page.getByRole('button', { name: 'origami', exact: true }).click();
@@ -587,6 +618,7 @@ try {
   });
   await page.reload();
   await imageApplied();
+  assert.equal(await page.locator('html').getAttribute('data-translucent-panels'), 'false');
   const dismiss = page.getByRole('button', { name: 'Close', exact: true });
   if (await dismiss.isVisible()) await dismiss.click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
@@ -605,6 +637,7 @@ try {
   await swatches.getByRole('button', { name: 'violet', exact: true }).click();
   await page.waitForFunction(() => document.documentElement.dataset.hostColour === 'violet');
   await page.getByRole('button', { name: 'Restore to defaults' }).click();
+  assert.equal(await panels.isChecked(), true);
   await imageApplied();
   assert.equal(await page.evaluate(() => document.documentElement.dataset.hostColour), 'violet');
   await page.locator('header .lucide-origami').waitFor();

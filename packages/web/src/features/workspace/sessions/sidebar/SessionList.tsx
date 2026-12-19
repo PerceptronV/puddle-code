@@ -160,7 +160,7 @@ export function SessionListBody({
 
   return (
     <>
-      <div className="workspace-surface grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] bg-[var(--bg-pane)]">
+      <div className="workspace-surface grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] workspace-panel">
         {header}
         {/* body */}
         {/* No horizontal padding: the active/hover fill-shift bleeds to both
@@ -316,7 +316,7 @@ export function SessionListBody({
           <div
             data-session-archive-island
             className={cn(
-              'workspace-surface flex shrink-0 flex-col bg-[var(--bg-pane)] transition-[height] duration-200 ease-out',
+              'workspace-surface flex shrink-0 flex-col workspace-panel transition-[height] duration-200 ease-out',
               handle.dragging && 'transition-none',
             )}
             // A concrete header height lets CSS reverse interrupted transitions.

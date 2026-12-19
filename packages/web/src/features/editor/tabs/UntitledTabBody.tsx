@@ -73,7 +73,7 @@ export function UntitledTabBody({ name }: { name: string }) {
   const windowContent = desktopWindowContext() ? desktopContentState(profileId) : null;
   if (file.error) {
     return (
-      <div className="flex h-full items-center justify-center bg-ground text-sm text-fg-muted">
+      <div className="flex h-full items-center justify-center text-sm text-fg-muted">
         {file.error instanceof Error ? file.error.message : 'Failed to load the draft'}
       </div>
     );
@@ -90,7 +90,7 @@ export function UntitledTabBody({ name }: { name: string }) {
   };
 
   return (
-    <div className="flex h-full flex-col bg-ground">
+    <div className="flex h-full flex-col">
       <div className="bg-surface px-3 py-1 text-xs text-fg-muted">
         Draft — not in any worktree; {saveKey} saves it into one
       </div>

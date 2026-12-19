@@ -33,7 +33,7 @@ function Fallback({
   download?: boolean;
 }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 bg-ground text-sm text-fg-muted">
+    <div className="flex h-full flex-col items-center justify-center gap-3 text-sm text-fg-muted">
       <span>{message}</span>
       {download && (
         <button
@@ -201,7 +201,7 @@ export function CodeEditor({
         : null;
 
   return (
-    <div className="flex h-full flex-col bg-ground">
+    <div className="flex h-full flex-col">
       {buffer.restoredNotice && (
         <div className="flex items-center gap-3 bg-elevated px-3 py-1.5 text-xs text-fg-secondary">
           <span>Restored unsaved changes</span>

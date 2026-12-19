@@ -45,7 +45,6 @@ html.sidebar-transition .canvas-tool {
   height: 100%;
   min-height: 0;
   border-radius: var(--ui-surface-radius);
-  background: var(--bg-pane);
   overflow: hidden;
 }
 .canvas-tool-body {
@@ -56,6 +55,10 @@ html.sidebar-transition .canvas-tool {
 .canvas-tool-body .workspace-surface {
   background: transparent;
   border-radius: 0;
+}
+/* The outer tool panel already blurs the workspace behind the whole sidebar. */
+.canvas-tool-body .workspace-panel::before {
+  content: none;
 }
 .canvas-tools {
   display: flex;

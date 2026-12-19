@@ -112,6 +112,11 @@
   --violet-600: #6d4fc4; /* derived: deep step */
 }
 
+/* Workspace panels paint the tint once, behind their editor or terminal. */
+[data-translucent-panels='true'] {
+  --workspace-panel-fill: color-mix(in srgb, var(--bg-pane) 76%, transparent);
+}
+
 /*
  * Dark (default): storm-navy ground, the pastel family as light.
  */

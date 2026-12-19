@@ -11,6 +11,10 @@ Past releases: see docs/changelogs/.
 
 ### Frontend
 
+#### Added
+
+- Add “Translucent panels” in Settings → Appearance. Sidebar, text editor and session panels show a softly blurred workspace background by default. Turn it off for solid panels.
+
 #### Changed
 
 - Show projects as folders with session activity. Open the home terminal in a centred modal that reattaches to the shell when reopened.

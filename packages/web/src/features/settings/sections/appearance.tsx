@@ -47,6 +47,7 @@ export function AppearanceSection() {
       sidebarPosition: 'left',
       projectBasedLayout: defaults.projectBasedLayout,
       showAllProjectSessions: defaults.showAllProjectSessions,
+      translucentPanels: defaults.translucentPanels,
       reduceMotion: defaults.reduceMotion,
       showHostOnFocus: defaults.showHostOnFocus,
     });
@@ -72,6 +73,17 @@ export function AppearanceSection() {
             <SelectItem value="system">System</SelectItem>
           </SelectContent>
         </Select>
+      </SettingRow>
+      <SettingRow
+        label="Translucent panels"
+        description="Show a softly blurred workspace background through the sidebar, editors and terminals."
+        htmlFor="translucent-panels"
+      >
+        <Switch
+          id="translucent-panels"
+          checked={settings.translucentPanels}
+          onCheckedChange={(translucentPanels) => updateClientSettings({ translucentPanels })}
+        />
       </SettingRow>
       <SettingRow label="Cursor style">
         <Select

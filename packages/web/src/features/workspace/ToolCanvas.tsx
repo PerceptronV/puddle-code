@@ -69,7 +69,10 @@ export function ToolCanvas({
       minSize={below ? 140 : 205}
       maxSize="60%"
     >
-      <section className="canvas-tool workspace-surface" aria-label={selected.name + ' tool'}>
+      <section
+        className="canvas-tool workspace-surface workspace-panel"
+        aria-label={selected.name + ' tool'}
+      >
         <ContentMotion className="canvas-tool-body" motionKey={selected.name}>
           {children}
         </ContentMotion>

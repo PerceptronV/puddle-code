@@ -26,6 +26,7 @@ export function isSidebarPosition(value: unknown): value is SidebarPosition {
 export interface ClientSettings {
   uiFontSize: number;
   uiFont: UiFont;
+  translucentPanels: boolean;
   reduceMotion: boolean;
   /** Briefly identify the host when returning to this window or browser tab. */
   showHostOnFocus: boolean;
@@ -64,6 +65,7 @@ export const DEFAULT_CLIENT_SETTINGS: ClientSettings = {
   // 1.1× the browser default (16px) — the whole rem-based scale follows.
   uiFontSize: 16,
   uiFont: 'Ubuntu Sans',
+  translucentPanels: true,
   reduceMotion: false,
   showHostOnFocus: false,
   cursorPackage: DEFAULT_CURSOR_PACKAGE,
@@ -144,6 +146,7 @@ function load(): ClientSettings {
 function normaliseClientAppearance(settings: ClientSettings): ClientSettings {
   return {
     ...settings,
+    translucentPanels: settings.translucentPanels !== false,
     uiFont: UI_FONTS.includes(settings.uiFont) ? settings.uiFont : DEFAULT_CLIENT_SETTINGS.uiFont,
     terminalFont: CODE_FONTS.includes(settings.terminalFont)
       ? settings.terminalFont
@@ -172,6 +175,7 @@ function applyToDocument(settings: ClientSettings): void {
   );
   // Drives the `compact:` utilities (app.css @custom-variant).
   document.documentElement.dataset['density'] = settings.density;
+  document.documentElement.dataset['translucentPanels'] = String(settings.translucentPanels);
   document.documentElement.dataset['reduceMotion'] = String(
     settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches,
   );

@@ -267,7 +267,7 @@ export function PaneLeaf({
 
   return (
     <div
-      className="workspace-pane workspace-surface relative isolate flex h-full min-w-0 flex-col bg-[var(--bg-pane)]"
+      className="workspace-pane workspace-surface relative isolate flex h-full min-w-0 flex-col workspace-panel"
       data-workspace-pane={leaf.id}
       data-single-tab={leaf.tabs.length === 1 || undefined}
       onMouseDownCapture={() => interact('press')}
@@ -306,7 +306,7 @@ export function PaneLeaf({
         data-editor-surface={activeRef?.type === 'editor' || undefined}
         data-pane-drop-target={leaf.id}
         data-pane-view={activeRef ? tabRefKey(activeRef) : undefined}
-        className={cn('relative isolate min-h-0 flex-1', activeRef && 'overflow-hidden bg-ground')}
+        className={cn('relative isolate min-h-0 flex-1', activeRef && 'overflow-hidden')}
       >
         <ContentMotion
           className="absolute inset-0"

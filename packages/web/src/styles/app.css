@@ -437,6 +437,26 @@
   overflow: hidden;
 }
 
+@utility workspace-panel {
+  background-color: var(--workspace-panel-fill, var(--panel-base, var(--bg-pane)));
+
+  [data-translucent-panels='true'] & {
+    position: relative;
+    isolation: isolate;
+
+    /* A separate backdrop keeps fixed editor widgets positioned to the viewport. */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: inherit;
+      backdrop-filter: blur(4px);
+    }
+  }
+}
+
 /* Keep the gutter quiet until its resize handle is in use. */
 .workspace-divider-vertical,
 .workspace-divider-horizontal {
@@ -500,6 +520,18 @@ html[data-reduce-motion='true'] *::after {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Keep renderer colour queries on the solid theme palette. Only their default
+   backing layers reveal the pane; xterm sets its scroll background inline. */
+[data-translucent-panels='true'] .workspace-pane :is(.xterm-viewport, .xterm-scrollable-element) {
+  background-color: transparent !important;
+}
+
+[data-translucent-panels='true']
+  .workspace-pane
+  :is(.monaco-editor, .monaco-editor-background, .monaco-editor .margin) {
+  background-color: transparent;
 }
 
 /* Let each notebook cell's island surface continue through its source editor. */

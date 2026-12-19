@@ -71,7 +71,7 @@ export function ConflictView({
   useEffect(() => () => detachRef.current(), []);
 
   return (
-    <div className="flex h-full flex-col bg-ground">
+    <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 bg-elevated px-3 py-1.5 text-xs text-fg-secondary">
         <span>
           {conflict.repair

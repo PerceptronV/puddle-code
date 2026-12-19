@@ -46,6 +46,7 @@ export const SYNC_GROUPS: SyncGroup[] = [
     label: 'Appearance',
     fields: [
       { key: 'theme', store: 'theme' },
+      { key: 'translucentPanels', store: 'client' },
       { key: 'cursorPackage', store: 'client' },
       { key: 'uiFont', store: 'client' },
       { key: 'terminalFont', store: 'client' },
