@@ -134,17 +134,19 @@ export function SessionCreateActions({
   onNewTerminal,
   onNewHuddle,
   tooltipSide,
+  wallpaperInk = true,
 }: {
   onNewSession: () => void;
   onNewTerminal: () => void;
   onNewHuddle?: () => void;
-  tooltipSide: 'left' | 'right' | 'top';
+  tooltipSide: 'left' | 'right' | 'top' | 'bottom';
+  wallpaperInk?: boolean;
 }) {
   return (
     <div
       role="group"
       aria-label="Create sessions"
-      data-wallpaper-ink=""
+      data-wallpaper-ink={wallpaperInk ? '' : undefined}
       className="session-create-actions flex shrink-0 flex-col items-center gap-1"
     >
       <IconButton icon={Bot} label="New agent" onClick={onNewSession} tooltipSide={tooltipSide} />

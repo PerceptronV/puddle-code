@@ -13,6 +13,8 @@ import { Switch } from '../../../components/ui/switch';
 import {
   DEFAULT_CLIENT_SETTINGS,
   isSidebarPosition,
+  isSidebarAlignment,
+  SIDEBAR_ALIGNMENTS,
   SIDEBAR_POSITIONS,
   updateClientSettings,
   useClientSettings,
@@ -45,6 +47,9 @@ export function AppearanceSection() {
       cursorPackage: defaults.cursorPackage,
       density: defaults.density,
       sidebarPosition: 'left',
+      sidebarAlignment: defaults.sidebarAlignment,
+      sessionStatusBar: defaults.sessionStatusBar,
+      sessionStatusBarPosition: defaults.sessionStatusBarPosition,
       projectBasedLayout: defaults.projectBasedLayout,
       showAllProjectSessions: defaults.showAllProjectSessions,
       translucentPanels: defaults.translucentPanels,
@@ -112,23 +117,71 @@ export function AppearanceSection() {
         </Select>
       </SettingRow>
       <SettingRow label="Sidebar position" htmlFor="sidebar-position">
-        <Select
-          value={settings.sidebarPosition ?? 'left'}
-          onValueChange={(value) => {
-            if (isSidebarPosition(value)) updateClientSettings({ sidebarPosition: value });
-          }}
-        >
-          <SelectTrigger id="sidebar-position" aria-label="Sidebar position" className="w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {SIDEBAR_POSITIONS.map((position) => (
-              <SelectItem key={position} value={position}>
-                {position[0]!.toUpperCase() + position.slice(1)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Select
+            value={settings.sidebarPosition ?? 'left'}
+            onValueChange={(value) => {
+              if (isSidebarPosition(value)) updateClientSettings({ sidebarPosition: value });
+            }}
+          >
+            <SelectTrigger id="sidebar-position" aria-label="Sidebar position" className="w-28">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SIDEBAR_POSITIONS.map((position) => (
+                <SelectItem key={position} value={position}>
+                  {position[0]!.toUpperCase() + position.slice(1)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={settings.sidebarAlignment}
+            onValueChange={(sidebarAlignment) => {
+              if (isSidebarAlignment(sidebarAlignment)) updateClientSettings({ sidebarAlignment });
+            }}
+          >
+            <SelectTrigger aria-label="Sidebar alignment" className="w-28">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SIDEBAR_ALIGNMENTS.map((alignment) => (
+                <SelectItem key={alignment} value={alignment}>
+                  {alignment[0]!.toUpperCase() + alignment.slice(1)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </SettingRow>
+      <SettingRow label="Session status bar" htmlFor="session-status-bar">
+        <div className="flex items-center gap-2">
+          <Switch
+            id="session-status-bar"
+            checked={settings.sessionStatusBar}
+            onCheckedChange={(sessionStatusBar) => updateClientSettings({ sessionStatusBar })}
+          />
+          {settings.sessionStatusBar && (
+            <Select
+              value={settings.sessionStatusBarPosition}
+              onValueChange={(sessionStatusBarPosition) => {
+                if (isSidebarPosition(sessionStatusBarPosition))
+                  updateClientSettings({ sessionStatusBarPosition });
+              }}
+            >
+              <SelectTrigger aria-label="Session status bar position" className="w-28">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SIDEBAR_POSITIONS.map((position) => (
+                  <SelectItem key={position} value={position}>
+                    {position[0]!.toUpperCase() + position.slice(1)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
       </SettingRow>
       <SettingRow label="Project-based layout" htmlFor="project-based-layout">
         <Switch

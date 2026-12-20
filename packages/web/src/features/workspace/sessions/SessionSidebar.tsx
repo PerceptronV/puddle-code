@@ -1,6 +1,6 @@
 import type { Account, Session } from '@puddle/shared';
 import { Search, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ControlTray } from '../../../components/ui/control-tray';
 import './session-sidebar.css';
 import { SessionListBody } from './sidebar/SessionList';
@@ -20,6 +20,8 @@ export function SessionSidebar({
   collapsedProjects,
   onToggleProject,
   searching,
+  query,
+  setQuery,
   setSearching,
   showArchived,
   onShowArchivedChange,
@@ -41,6 +43,8 @@ export function SessionSidebar({
   collapsedProjects: ReadonlySet<string>;
   onToggleProject: (key: string) => void;
   searching: boolean;
+  query: string;
+  setQuery: (value: string) => void;
   setSearching: (value: boolean) => void;
   showArchived: boolean;
   onShowArchivedChange: (expanded: boolean) => void;
@@ -59,7 +63,6 @@ export function SessionSidebar({
   selection: SidebarSessionSelection;
   projectActions: ProjectHeaderActions;
 }) {
-  const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (searching) inputRef.current?.focus();

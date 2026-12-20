@@ -315,6 +315,111 @@ try {
   const lastAction = await createActions.getByRole('button').last().boundingBox();
   assert.ok(Math.abs(firstTool.x - bottomRail.x) <= 2);
   assert.ok(Math.abs(lastAction.x + lastAction.width - bottomRail.x - bottomRail.width) <= 2);
+  await sessionTool.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Move sidebar to top' }).click();
+  const [topRail, topPanel, belowEditor] = await Promise.all(
+    [tools, sessions, editor].map((part) => part.boundingBox()),
+  );
+  assert.ok(topRail.y + topRail.height <= topPanel.y + 1);
+  assert.ok(topPanel.y + topPanel.height <= belowEditor.y + 1);
+
+  const openAppearance = async () => {
+    await actionTray.getByRole('button', { name: 'Settings', exact: true }).click();
+    await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  };
+  const closeAppearance = () =>
+    page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close' }).click();
+  const pick = async (control, choice) => {
+    await page.getByRole('combobox', { name: control, exact: true }).click();
+    await page.getByRole('option', { name: choice, exact: true }).click();
+  };
+  await openAppearance();
+  await page.getByRole('switch', { name: 'Session status bar', exact: true }).click();
+  await page.getByRole('switch', { name: 'Session activity groups' }).click();
+  await pick('Session status bar position', 'Top');
+  await closeAppearance();
+  const status = page.getByRole('group', { name: 'Session status bar', exact: true });
+  await status.waitFor();
+  assert.equal(await tools.locator('[data-status-slot="middle"]').count(), 1);
+  const statusLinks = status.locator('[data-session-status-slot]');
+  assert.match(await statusLinks.first().innerText(), /Review a long session title/);
+  assert.equal(await status.locator('.session-status-project').count(), 0);
+  const terminalShape = status.locator('[data-kind="terminal"].session-status-indicator').first();
+  assert.ok(
+    parseFloat(await terminalShape.evaluate((el) => getComputedStyle(el).borderRadius)) < 2,
+  );
+  await statusLinks.first().hover();
+  await page.getByRole('tooltip').filter({ hasText: 'Review a long session title' }).waitFor();
+  await statusLinks.first().click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Rename', exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+
+  await openAppearance();
+  await pick('Sidebar alignment', 'Start');
+  await closeAppearance();
+  await expect(tools).toHaveAttribute('data-alignment', 'start');
+  await expect(tools.locator('[data-status-slot="after"]')).toHaveCount(1);
+  const rule = tools.locator('.canvas-tool-rule');
+  assert.equal((await rule.boundingBox()).width, 2.5);
+  assert.equal(
+    await rule.evaluate((el) => getComputedStyle(el).backgroundColor),
+    await filesTool.evaluate((el) => getComputedStyle(el).color),
+  );
+  const startTools = await tools.locator('.canvas-tool-cluster').boundingBox();
+  const startStatus = await status.boundingBox();
+  assert.ok(
+    startStatus.x - startTools.x - startTools.width >= 1.5 * (await filesTool.boundingBox()).width,
+  );
+  await openAppearance();
+  await pick('Sidebar alignment', 'End');
+  await closeAppearance();
+  await expect(tools).toHaveAttribute('data-alignment', 'end');
+  await expect(tools.locator('[data-status-slot="before"]')).toHaveCount(1);
+  await openAppearance();
+  await pick('Sidebar alignment', 'Centre');
+  await closeAppearance();
+  await expect(tools).toHaveAttribute('data-alignment', 'centre');
+  assert.equal(await tools.getAttribute('data-status-split'), null);
+  await page.evaluate(async () => {
+    const { queryClient } = await import('/src/lib/queries/client.ts');
+    const { sessions } = await import('/src/dev/preview/data.ts');
+    queryClient.setQueryData(
+      ['sessions', 'all'],
+      [
+        ...sessions,
+        ...Array.from({ length: 65 }, (_, i) => ({
+          ...sessions[0],
+          id: `00000000-0000-4000-8000-${String(100 + i).padStart(12, '0')}`,
+          title: `Status session ${i + 1}`,
+        })),
+      ],
+    );
+  });
+  await expect(tools).toHaveAttribute('data-status-split', 'true');
+  assert.equal(
+    await tools.getByRole('group', { name: 'Session status bar', exact: true }).count(),
+    2,
+  );
+  const overflow = tools.locator('[data-status-slot="after"] .session-status-bar');
+  assert.ok(await overflow.evaluate((node) => node.scrollWidth > node.clientWidth));
+  assert.ok(await tools.evaluate((node) => node.scrollWidth <= node.clientWidth + 1));
+  await page.evaluate(async () => {
+    const { queryClient } = await import('/src/lib/queries/client.ts');
+    const { sessions } = await import('/src/dev/preview/data.ts');
+    queryClient.setQueryData(['sessions', 'all'], sessions);
+  });
+  await openAppearance();
+  await pick('Session status bar position', 'Right');
+  await closeAppearance();
+  await expect(page.locator('[data-status-position="right"] .session-status-bar')).toBeVisible();
+  assert.equal(
+    await tools.getByRole('group', { name: 'Session status bar', exact: true }).count(),
+    0,
+  );
+  await openAppearance();
+  await page.getByRole('switch', { name: 'Session status bar', exact: true }).click();
+  await pick('Sidebar alignment', 'Stretch');
+  await closeAppearance();
   await tools.getByRole('button', { name: 'Show sessions' }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Move sidebar to left' }).click();
   await tools.getByRole('button', { name: 'Show files' }).click();

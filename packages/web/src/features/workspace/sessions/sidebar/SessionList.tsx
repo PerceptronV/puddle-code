@@ -19,7 +19,6 @@ import { useHotkeyLabel } from '../../../../lib/navigation/hotkeys';
 import { usePatchProject } from '../../../../lib/queries/queries';
 import { toastError } from '../../../../lib/transport/errors';
 import { cn } from '../../../../lib/utils';
-import { relativeTime } from '../../../history/history-logic';
 import { useSessionTitleRenderer } from '../../../profile/use-session-title';
 import { useActiveDragRef } from '../../layout/TilingDnd';
 import { encodeTabTransfer, TAB_MIME } from '../../tabs/tab-transfer';
@@ -29,6 +28,11 @@ import { SessionHoverList } from '../SessionHoverList';
 import { CollapsibleSessions, ProjectSessionsToggle, SessionIslandToggle } from './controls';
 import { setCountDragImage, useArchiveDrop } from './drag';
 import { PROJECT_MIME, ProjectMenuBody } from './project-controls';
+import {
+  filterSessionGroups,
+  sessionActivitySections,
+  sessionSearchTerms,
+} from './session-presentation';
 import { SessionRow } from './SessionRow';
 import type { ProjectHeaderActions, SessionGroup, SidebarSessionSelection } from './types';
 import { beginProjectWindowDrag, canDragProjectWindow } from '../../../windows/drag/project-drag';
@@ -93,45 +97,9 @@ export function SessionListBody({
   const paletteKey = useHotkeyLabel('palette.toggle');
   const accountLabel = new Map(accounts.map((a) => [a.id, a.label]));
   const renderTitle = useSessionTitleRenderer();
-  const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-  const filterGroups = (source: SessionGroup[], isArchived = false) => {
-    if (terms.length === 0) return source;
-    return source
-      .map((group) => ({
-        ...group,
-        sessions: group.sessions.filter((session) => {
-          const details = [
-            group.name,
-            renderTitle(session),
-            session.branch,
-            session.kind === 'agent' ? (session.agent_type ?? 'agent') : session.kind,
-            isArchived
-              ? session.last_activity_at === null
-                ? ''
-                : relativeTime(session.last_activity_at, undefined, { alwaysRelative: true })
-              : session.account_id === null
-                ? ''
-                : accountLabel.get(session.account_id),
-          ]
-            .join(' ')
-            .toLocaleLowerCase();
-          return terms.every((term) => details.includes(term));
-        }),
-      }))
-      .filter((group) => group.sessions.length > 0);
-  };
-  const filteredGroups = filterGroups(groups);
-  const waiting = activityGroups
-    ? filteredGroups.flatMap(({ sessions }) =>
-        sessions.filter(({ status }) => status === 'waiting_input'),
-      )
-    : [];
-  const displayedGroups = activityGroups
-    ? filteredGroups.map((group) => ({
-        ...group,
-        sessions: group.sessions.filter(({ status }) => status !== 'waiting_input'),
-      }))
-    : filteredGroups;
+  const terms = sessionSearchTerms(query);
+  const filteredGroups = filterSessionGroups(groups, terms, renderTitle, accountLabel);
+  const { waiting, displayedGroups } = sessionActivitySections(filteredGroups, activityGroups);
   const liveCollapsed = (id: string) => showProjectNames && collapsedProjects.has(id);
   const archiveCollapsed = (id: string) =>
     showProjectNames && id !== '' && collapsedProjects.has(`archived-${id}`);
@@ -168,7 +136,13 @@ export function SessionListBody({
     ];
   }, [groups, archived]);
 
-  const displayedArchivedGroups = filterGroups(archivedGroups, true);
+  const displayedArchivedGroups = filterSessionGroups(
+    archivedGroups,
+    terms,
+    renderTitle,
+    accountLabel,
+    true,
+  );
   const noMatches =
     terms.length > 0 &&
     filteredGroups.length === 0 &&

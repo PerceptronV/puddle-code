@@ -12,11 +12,28 @@ import {
   type CursorPackageId,
 } from '../appearance/cursor-packages';
 
-export const SIDEBAR_POSITIONS = ['left', 'right', 'bottom'] as const;
+export const SIDEBAR_POSITIONS = ['left', 'right', 'top', 'bottom'] as const;
 export type SidebarPosition = (typeof SIDEBAR_POSITIONS)[number];
 
 export function isSidebarPosition(value: unknown): value is SidebarPosition {
   return SIDEBAR_POSITIONS.some((position) => position === value);
+}
+
+export const SIDEBAR_ALIGNMENTS = ['stretch', 'start', 'centre', 'end'] as const;
+export type SidebarAlignment = (typeof SIDEBAR_ALIGNMENTS)[number];
+
+export function isSidebarAlignment(value: unknown): value is SidebarAlignment {
+  return SIDEBAR_ALIGNMENTS.some((alignment) => alignment === value);
+}
+
+export function isHorizontalDock(position: SidebarPosition) {
+  return position === 'top' || position === 'bottom';
+}
+
+export function dockTooltipSide(position: SidebarPosition): SidebarPosition {
+  return { left: 'right', right: 'left', top: 'bottom', bottom: 'top' }[
+    position
+  ] as SidebarPosition;
 }
 
 /**
@@ -39,6 +56,9 @@ export interface ClientSettings {
   editorFontSize: number;
   density: 'compact' | 'comfortable';
   sidebarPosition?: SidebarPosition;
+  sidebarAlignment: SidebarAlignment;
+  sessionStatusBar: boolean;
+  sessionStatusBarPosition: SidebarPosition;
   terminalScrollback: number;
   /** Editor keys are stored now, consumed when the editor lands in Phase 3. */
   editorTabSize: number;
@@ -75,6 +95,9 @@ export const DEFAULT_CLIENT_SETTINGS: ClientSettings = {
   editorFont: 'Ubuntu Sans Mono',
   editorFontSize: 14,
   density: 'compact',
+  sidebarAlignment: 'stretch',
+  sessionStatusBar: false,
+  sessionStatusBarPosition: 'left',
   terminalScrollback: 20000,
   editorTabSize: 2,
   editorWordWrap: false,
@@ -149,6 +172,13 @@ function normaliseClientAppearance(settings: ClientSettings): ClientSettings {
   return {
     ...settings,
     translucentPanels: settings.translucentPanels !== false,
+    sidebarAlignment: isSidebarAlignment(settings.sidebarAlignment)
+      ? settings.sidebarAlignment
+      : DEFAULT_CLIENT_SETTINGS.sidebarAlignment,
+    sessionStatusBar: settings.sessionStatusBar === true,
+    sessionStatusBarPosition: isSidebarPosition(settings.sessionStatusBarPosition)
+      ? settings.sessionStatusBarPosition
+      : DEFAULT_CLIENT_SETTINGS.sessionStatusBarPosition,
     uiFont: UI_FONTS.includes(settings.uiFont) ? settings.uiFont : DEFAULT_CLIENT_SETTINGS.uiFont,
     terminalFont: CODE_FONTS.includes(settings.terminalFont)
       ? settings.terminalFont
