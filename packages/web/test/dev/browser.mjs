@@ -16,6 +16,21 @@ try {
   await page.getByRole('group', { name: 'Workspace controls' }).waitFor();
   await page.waitForFunction(() => document.title === 'puddle — UI preview · sample data');
   const actionTray = page.getByRole('group', { name: 'Workspace controls' });
+  await actionTray.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  const statusSwitch = page.getByRole('switch', { name: 'Session status bar', exact: true });
+  const projectScope = page.getByRole('switch', { name: 'All projects in the session list' });
+  await expect(statusSwitch).toBeChecked();
+  await expect(page.getByRole('combobox', { name: 'Session status bar position' })).toHaveText(
+    'Left',
+  );
+  await expect(projectScope).not.toBeChecked();
+  await statusSwitch.click();
+  await projectScope.click();
+  await page
+    .getByRole('dialog', { name: 'Settings' })
+    .getByRole('button', { name: 'Close' })
+    .click();
   assert.equal(
     await actionTray.evaluate((el) => getComputedStyle(el).backgroundColor),
     'rgba(0, 0, 0, 0)',

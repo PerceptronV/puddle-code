@@ -189,6 +189,9 @@ test('mobile session picker replaces the sidebar across projects including empty
   const menu = page.getByRole('dialog', { name: 'Sessions', exact: true });
   await expect(selector).toHaveText('Conversation 1');
   await expect(page.getByRole('complementary', { name: 'Sessions' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Settings', exact: true }).tap();
+  await page.getByRole('switch', { name: 'All projects in the session list' }).tap();
+  await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close' }).tap();
   await selector.tap();
   const attention = menu.getByRole('region', { name: 'Attention', exact: true });
   await expect(attention.getByRole('button', { name: 'Attention 2' })).toHaveAttribute(

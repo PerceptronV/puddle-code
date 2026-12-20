@@ -287,6 +287,10 @@ async function openPage(record) {
   });
   await page.addInitScript(
     ({ mode, effectsCheck, huddles }) => {
+      window.localStorage.setItem(
+        'puddle.client-settings',
+        JSON.stringify({ showAllProjectSessions: true, sessionStatusBar: false }),
+      );
       window.notificationDeliveries = [];
       window.notificationSounds = 0;
       const Audio = window.AudioContext;

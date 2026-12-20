@@ -52,7 +52,10 @@ export async function checkMobileHeader(page: Page, testInfo: TestInfo) {
   ).toBeVisible();
   await selector.tap();
   const menu = page.getByRole('dialog', { name: 'Sessions', exact: true });
-  const projectSessions = menu.getByRole('region', { name: 'fixture', exact: true });
+  const projectSessions = menu.getByRole('region', { name: 'Project sessions', exact: true });
+  await expect(
+    menu.getByRole('button', { name: 'Other project terminal', exact: true }),
+  ).toHaveCount(0);
   await expect(
     projectSessions.getByRole('button', { name: 'Project terminal', exact: true }),
   ).toBeVisible();

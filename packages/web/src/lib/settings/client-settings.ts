@@ -96,14 +96,14 @@ export const DEFAULT_CLIENT_SETTINGS: ClientSettings = {
   editorFontSize: 14,
   density: 'compact',
   sidebarAlignment: 'stretch',
-  sessionStatusBar: false,
+  sessionStatusBar: true,
   sessionStatusBarPosition: 'left',
   terminalScrollback: 20000,
   editorTabSize: 2,
   editorWordWrap: false,
   editorLinkSshHost: '',
   projectBasedLayout: true,
-  showAllProjectSessions: true,
+  showAllProjectSessions: false,
   sessionActivityGroups: true,
 };
 
@@ -175,7 +175,7 @@ function normaliseClientAppearance(settings: ClientSettings): ClientSettings {
     sidebarAlignment: isSidebarAlignment(settings.sidebarAlignment)
       ? settings.sidebarAlignment
       : DEFAULT_CLIENT_SETTINGS.sidebarAlignment,
-    sessionStatusBar: settings.sessionStatusBar === true,
+    sessionStatusBar: settings.sessionStatusBar !== false,
     sessionStatusBarPosition: isSidebarPosition(settings.sessionStatusBarPosition)
       ? settings.sessionStatusBarPosition
       : DEFAULT_CLIENT_SETTINGS.sessionStatusBarPosition,

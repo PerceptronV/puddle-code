@@ -7,6 +7,10 @@ try {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.addInitScript(() => {
+    window.localStorage.setItem(
+      'puddle.client-settings',
+      JSON.stringify({ showAllProjectSessions: true, sessionStatusBar: false }),
+    );
     window.motionRecords = [];
     window.tabEntries = [];
     const animate = Element.prototype.animate;
