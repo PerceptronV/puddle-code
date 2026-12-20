@@ -673,6 +673,9 @@ try {
     window.puddleDesktop = {
       raiseWindow() {},
       isFullScreen: async () => false,
+      setWorkspaceHeaderHeight: async (height) => {
+        window.previewHeaderHeight = height;
+      },
       onFullScreenChange(callback) {
         window.setPreviewFullScreen = callback;
         return () => {};
@@ -682,7 +685,27 @@ try {
   await mac.goto(process.env.PREVIEW_URL ?? 'http://localhost:5174/');
   await mac.getByRole('button', { name: 'Close', exact: true }).click();
   const macHeader = mac.locator('header.host-header');
-  assert.equal((await macHeader.boundingBox()).height, 30);
+  const checkMacHeaderCentre = async () => {
+    const header = await macHeader.boundingBox();
+    const workspace = await mac.locator('.workspace-layout').boundingBox();
+    assert.equal(header.height, 36);
+    assert.equal(workspace.y, header.y + header.height);
+    assert.equal(
+      await mac.locator('.workspace-layout').evaluate((el) => getComputedStyle(el).paddingTop),
+      '0px',
+    );
+    for (const selector of [
+      '.host-identity svg',
+      '.shell-project-mark',
+      '.shell-command',
+      '.shell-header-actions button',
+    ]) {
+      const box = await macHeader.locator(selector).first().boundingBox();
+      assert.ok(Math.abs(box.y + box.height / 2 - (header.y + header.height / 2)) <= 1);
+    }
+  };
+  await checkMacHeaderCentre();
+  await mac.waitForFunction(() => window.previewHeaderHeight === 36);
   assert.equal(await macHeader.evaluate((el) => getComputedStyle(el).paddingLeft), '84px');
   assert.ok(await macHeader.locator('.lucide-server').isVisible());
   await mac.getByRole('button', { name: 'Settings', exact: true }).click();
@@ -690,6 +713,12 @@ try {
     .getByRole('group', { name: 'Settings sections' })
     .getByRole('button', { name: 'Appearance', exact: true })
     .click();
+  await mac.getByRole('combobox').filter({ hasText: 'Compact' }).click();
+  await mac.getByRole('option', { name: 'Comfortable', exact: true }).click();
+  await mac.waitForFunction(() => window.previewHeaderHeight === 40);
+  await mac.getByRole('combobox').filter({ hasText: 'Comfortable' }).click();
+  await mac.getByRole('option', { name: 'Compact', exact: true }).click();
+  await mac.waitForFunction(() => window.previewHeaderHeight === 36);
   await mac.getByRole('button', { name: 'Choose a host icon' }).click();
   await mac.getByRole('button', { name: 'origami', exact: true }).click();
   await mac.getByRole('button', { name: 'Close', exact: true }).click();
@@ -699,6 +728,7 @@ try {
     () => getComputedStyle(document.querySelector('header.host-header')).paddingLeft === '0px',
   );
   assert.ok(await macHeader.locator('.lucide-origami').isVisible());
+  await checkMacHeaderCentre();
   await mac.close();
   assert.deepEqual(errors, []);
   console.log(

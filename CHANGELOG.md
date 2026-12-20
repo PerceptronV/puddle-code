@@ -8,3 +8,9 @@ Past releases: see docs/changelogs/.
 # Changelog
 
 ## [Unreleased]
+
+### Frontend
+
+#### Changed
+
+- Centre the macOS toolbar and traffic lights vertically between the window edge and the workspace.

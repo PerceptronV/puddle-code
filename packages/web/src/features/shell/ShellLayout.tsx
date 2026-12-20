@@ -257,11 +257,26 @@ function TopBar() {
   const appearance = useHostAppearance();
   // macOS hides the traffic lights in full-screen. Keep the header height
   // stable and animate only the inset. The native button offset in main.ts
-  // aligns the traffic lights with the default compact row.
+  // centres the traffic lights in the header.
   const { fullScreen, animate } = useDesktopFullScreen();
   const inlaidLights = shellTitleBar && !fullScreen;
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = header.current;
+    const bridge = desktopBridge();
+    if (!inlaidLights || !element || !bridge?.setWorkspaceHeaderHeight) return;
+    const report = () => {
+      const height = element.getBoundingClientRect().height;
+      if (height > 0) void bridge.setWorkspaceHeaderHeight?.(height).catch(() => {});
+    };
+    const observer = new ResizeObserver(report);
+    observer.observe(element);
+    report();
+    return () => observer.disconnect();
+  }, [inlaidLights]);
   return (
     <header
+      ref={header}
       data-host-colour={appearance.colour ?? undefined}
       onClick={(event) => {
         const target = event.target as HTMLElement;
@@ -276,8 +291,7 @@ function TopBar() {
       }}
       className={cn(
         'host-header workspace-header relative grid shrink-0 cursor-pointer items-center bg-transparent',
-        'h-[var(--ui-workspace-header-height)]',
-        !shellTitleBar && 'browser-workspace-header mx-1.5 mt-0.5',
+        shellTitleBar ? 'mac-workspace-header' : 'browser-workspace-header mx-1.5 mt-0.5',
         inlaidLights && 'pl-[84px] [-webkit-app-region:drag]',
         // Only a real enter/leave animates: the padding IS the name's position,
         // so easing it slides the name between the two edges instead of

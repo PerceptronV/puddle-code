@@ -21,9 +21,18 @@
 }
 
 .workspace-header {
+  height: var(--ui-workspace-header-height);
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   column-gap: 0.5rem;
+}
+/* Include the gap above the panes in the macOS drag region so its controls
+   sit halfway between the window edge and the workspace. */
+.mac-workspace-header {
+  height: calc(var(--ui-workspace-header-height) + var(--ui-surface-gap));
+}
+.mac-workspace-header + main .workspace-layout {
+  padding-block-start: 0;
 }
 .browser-workspace-header + main .workspace-layout {
   padding-top: 0.125rem;
