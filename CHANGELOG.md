@@ -13,7 +13,7 @@ Past releases: see docs/changelogs/.
 
 #### Added
 
-- Add “Translucent panels” in Settings → Appearance. Sidebar, text editor and session panels show a softly blurred workspace background by default. Turn it off for solid panels.
+- Add “Translucent panels” in Settings → Appearance. Sidebar, text editor and session panels show a softly blurred workspace background by default. The active editor line and sidebar worktree actions also let the background show through. Turn it off for solid panels.
 
 #### Changed
 

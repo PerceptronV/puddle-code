@@ -538,6 +538,21 @@ try {
       document.documentElement.dataset.theme = 'light';
     });
   }
+  const currentLine = pane.locator('.view-overlays .current-line').first();
+  const headerActions = page.locator('.canvas-tool .sidebar-target-actions');
+  const solidLine = await fill(currentLine);
+  const solidActions = await fill(headerActions);
+  await panels.click();
+  for (const element of [currentLine, headerActions]) {
+    assert.match(await fill(element), / \/ 0\.\d+\)/);
+  }
+  assert.equal(
+    await headerActions.evaluate((el) => getComputedStyle(el).backdropFilter),
+    'blur(4px)',
+  );
+  await panels.click();
+  assert.equal(await fill(currentLine), solidLine);
+  assert.equal(await fill(headerActions), solidActions);
   await patterns.getByRole('button', { name: 'Prism', exact: true }).click();
   await page.waitForFunction(
     () => document.querySelector('[data-workspace-chrome]').dataset.hostBackground === 'diagonal',

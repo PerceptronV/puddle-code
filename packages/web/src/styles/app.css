@@ -534,6 +534,14 @@ html[data-reduce-motion='true'] *::after {
   background-color: transparent;
 }
 
+/* Monaco generates separate rules for the active text line and its optional gutter. */
+[data-translucent-panels='true']
+  .workspace-pane
+  .monaco-editor
+  :is(.view-overlays .current-line, .margin-view-overlays .current-line-margin) {
+  background-color: var(--workspace-line-highlight);
+}
+
 /* Let each notebook cell's island surface continue through its source editor. */
 [data-notebook-cell] .monaco-editor,
 [data-notebook-cell] .monaco-editor-background,

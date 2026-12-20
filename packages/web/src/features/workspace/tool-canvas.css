@@ -60,6 +60,17 @@ html.sidebar-transition .canvas-tool {
 .canvas-tool-body .workspace-panel::before {
   content: none;
 }
+.sidebar-target-actions {
+  background-color: var(--workspace-action-fill, var(--bg-pane));
+}
+[data-translucent-panels='true'] .sidebar-target-actions {
+  /* The controls overlap the path. Soften its letters beneath the buttons. */
+  backdrop-filter: blur(4px);
+  border-radius: var(--ui-radius);
+}
+[data-translucent-panels='true'] .sidebar-target-actions button:enabled:hover {
+  background-color: var(--explorer-hover);
+}
 .canvas-tools {
   display: flex;
   flex-direction: column;
