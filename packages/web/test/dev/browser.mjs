@@ -14,7 +14,7 @@ try {
   await page.goto(process.env.PREVIEW_URL ?? 'http://localhost:5174/');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await page.getByRole('group', { name: 'Workspace controls' }).waitFor();
-  await page.waitForFunction(() => document.title === 'puddle - Puddle Editor');
+  await page.waitForFunction(() => document.title === 'puddle — UI preview · sample data');
   const actionTray = page.getByRole('group', { name: 'Workspace controls' });
   assert.equal(
     await actionTray.evaluate((el) => getComputedStyle(el).backgroundColor),
@@ -66,8 +66,8 @@ try {
         outline: getComputedStyle(frame).outlineStyle,
       };
     });
-    assert.equal(surface.topInset, 0);
-    assert.equal(surface.inset, 0);
+    assert.equal(surface.topInset, 1);
+    assert.equal(surface.inset, 1);
     assert.equal(surface.fill, 'rgba(0, 0, 0, 0)');
     assert.equal(surface.listFill, surface.fill);
     assert.notEqual(surface.frame, surface.fill);
@@ -79,6 +79,7 @@ try {
   }
   await actionTray.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  assert.equal(await page.title(), 'Settings — UI preview · sample data');
   const header = page.locator('.workspace-header');
   const densityRail = page.locator('.canvas-tools');
   const compactHeader = await header.boundingBox();
@@ -159,14 +160,22 @@ try {
       const surface = body.closest('.workspace-surface');
       const bounds = surface.getBoundingClientRect();
       return {
+        stripHeight: tab.parentElement.getBoundingClientRect().height,
+        paneBorder: getComputedStyle(pane).borderTop,
+        sidebarBorder: getComputedStyle(document.querySelector('.canvas-tool')).borderTop,
+        divider: getComputedStyle(tab.parentElement).boxShadow,
         inset: body.getBoundingClientRect().left - pane.getBoundingClientRect().left,
         tabGap: body.getBoundingClientRect().top - tab.getBoundingClientRect().bottom,
         radius: parseFloat(getComputedStyle(surface).borderTopLeftRadius),
         squareCorner: surface.contains(document.elementFromPoint(bounds.left + 1, bounds.top + 1)),
       };
     });
-  assert.equal(geometry.inset, 0);
-  assert.equal(geometry.tabGap, 4);
+  assert.equal(geometry.inset, 1);
+  assert.equal(geometry.tabGap, 2);
+  assert.equal(geometry.stripHeight, 30);
+  assert.equal(geometry.paneBorder, geometry.sidebarBorder);
+  const borderColour = geometry.paneBorder.replace(/^1px solid /, '');
+  assert.ok(geometry.divider.includes(borderColour));
   assert.ok(geometry.radius > 0);
   assert.equal(geometry.squareCorner, false);
   await page.getByRole('group', { name: 'Add notebook cells' }).waitFor();
@@ -186,18 +195,51 @@ try {
   );
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
 
+  await page.evaluate(async () => {
+    const { currentProfileId } = await import('/src/features/profile/profile-store.ts');
+    const { updateClientSettings } = await import('/src/lib/settings/client-settings.ts');
+    const { queryClient } = await import('/src/lib/queries/client.ts');
+    updateClientSettings({ projectBasedLayout: false });
+    const profile = currentProfileId();
+    queryClient.setQueryData(
+      ['layouts', profile, 'none'],
+      [
+        {
+          id: 41,
+          name: 'Review layout',
+          scope: 'profile',
+          profile_id: profile,
+          project_id: null,
+          layout_tree: null,
+          active_session: null,
+        },
+      ],
+    );
+  });
+  await page.waitForFunction(() => document.title === 'Editor — UI preview · sample data');
+  await actionTray.getByRole('button', { name: 'Layouts' }).click();
+  await page.getByText('Review layout', { exact: true }).click();
+  await page.getByRole('button', { name: 'Load', exact: true }).click();
+  await page.waitForFunction(() => document.title === 'Review layout — UI preview · sample data');
   await page.getByRole('link', { name: /all projects/i }).click();
   await page.getByRole('heading', { name: 'Projects', exact: true }).waitFor();
   assert.equal(await page.locator('header.host-header').count(), 0);
   await page.getByText('UI preview · sample data', { exact: true }).waitFor();
-  await page.waitForFunction(() => document.title === 'UI preview · sample data - Puddle Editor');
+  await page.waitForFunction(() => document.title === 'Home — UI preview · sample data');
   const homeControls = page.getByRole('group', { name: 'Project actions' });
   await homeControls.getByRole('button', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
+  assert.equal(await page.title(), 'Settings — UI preview · sample data');
   await settings.getByRole('button', { name: 'Close', exact: true }).click();
+  assert.equal(await page.title(), 'Home — UI preview · sample data');
   await homeControls.locator('.profile-trigger').click();
   await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');
+  await page.evaluate(async () => {
+    const { profileStore } = await import('/src/features/profile/profile-store.ts');
+    profileStore.set(null);
+  });
+  await page.waitForFunction(() => document.title === 'Choose Profile — UI preview · sample data');
   assert.deepEqual(errors, []);
   console.log(
     'Search/Changes icons, worktree rows, notebook add-cell tray and PDF zoom tray pass.',

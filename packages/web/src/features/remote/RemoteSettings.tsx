@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../shell/title/document-title';
 import { pushEnabled, setPushEnabled, testPushNotifications } from './push-notifications';
 import { Switch } from '../../components/ui/switch';
 import { useState } from 'react';
@@ -52,6 +53,7 @@ export function RemoteSettings({
   pair(): void;
 }) {
   const [notifications, setNotifications] = useState(() => pushEnabled(account));
+  useDocumentTitle('settings', open ? 'Settings' : undefined);
   const [theme, setTheme] = useState(storedPreference);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');

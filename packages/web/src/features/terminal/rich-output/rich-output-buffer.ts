@@ -192,6 +192,17 @@ export function terminalRichBlocks(
       }
       const match = matchMathAt(line.text, offset);
       if (match) {
+        // In a shell path such as "$HOME/bin:$PATH", the second dollar starts
+        // another variable. Leave the path cells available to the terminal.
+        if (
+          line.text[offset] === '$' &&
+          !match.display &&
+          /^(?:[A-Za-z_]\w*|\{[A-Za-z_]\w*\})\/[^$]*:$/.test(match.tex) &&
+          /[A-Za-z_{]/.test(line.text[offset + match.length] ?? '')
+        ) {
+          offset += match.length - 1;
+          continue;
+        }
         const cells = line.cells.slice(offset, offset + match.length);
         // A multiline rectangle must own its whole logical line; otherwise
         // it would hide unrelated prose on the first/last wrapped row.

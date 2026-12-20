@@ -74,17 +74,6 @@ export function AppearanceSection() {
           </SelectContent>
         </Select>
       </SettingRow>
-      <SettingRow
-        label="Translucent panels"
-        description="Show a softly blurred workspace background through the sidebar, editors and terminals."
-        htmlFor="translucent-panels"
-      >
-        <Switch
-          id="translucent-panels"
-          checked={settings.translucentPanels}
-          onCheckedChange={(translucentPanels) => updateClientSettings({ translucentPanels })}
-        />
-      </SettingRow>
       <SettingRow label="Cursor style">
         <Select
           value={settings.cursorPackage}
@@ -121,11 +110,7 @@ export function AppearanceSection() {
           </SelectContent>
         </Select>
       </SettingRow>
-      <SettingRow
-        label="Sidebar position"
-        htmlFor="sidebar-position"
-        description="Place the desktop tool rail and its open panel together."
-      >
+      <SettingRow label="Sidebar position" htmlFor="sidebar-position">
         <Select
           value={settings.sidebarPosition ?? 'left'}
           onValueChange={(value) => {
@@ -144,11 +129,7 @@ export function AppearanceSection() {
           </SelectContent>
         </Select>
       </SettingRow>
-      <SettingRow
-        label="Project-based layout"
-        description="Editor layouts are separated across projects."
-        htmlFor="project-based-layout"
-      >
+      <SettingRow label="Project-based layout" htmlFor="project-based-layout">
         <Switch
           id="project-based-layout"
           checked={
@@ -160,15 +141,18 @@ export function AppearanceSection() {
           }}
         />
       </SettingRow>
-      <SettingRow
-        label="All projects in the session list"
-        description="Show sessions from every project in the session list."
-        htmlFor="show-all-project-sessions"
-      >
+      <SettingRow label="All projects in the session list" htmlFor="show-all-project-sessions">
         <Switch
           id="show-all-project-sessions"
           checked={settings.showAllProjectSessions}
           onCheckedChange={(checked) => updateClientSettings({ showAllProjectSessions: checked })}
+        />
+      </SettingRow>
+      <SettingRow label="Translucent panels" htmlFor="translucent-panels">
+        <Switch
+          id="translucent-panels"
+          checked={settings.translucentPanels}
+          onCheckedChange={(translucentPanels) => updateClientSettings({ translucentPanels })}
         />
       </SettingRow>
       <SettingRow label="Reduced animation and motion" htmlFor="reduce-motion">
@@ -178,11 +162,7 @@ export function AppearanceSection() {
           onCheckedChange={(reduceMotion) => updateClientSettings({ reduceMotion })}
         />
       </SettingRow>
-      <SettingRow
-        label="Show host when returning to the window"
-        description="Briefly show the host icon and name when this window or browser tab regains focus."
-        htmlFor="show-host-on-focus"
-      >
+      <SettingRow label="Show host when returning to the window" htmlFor="show-host-on-focus">
         <Switch
           id="show-host-on-focus"
           checked={settings.showHostOnFocus}

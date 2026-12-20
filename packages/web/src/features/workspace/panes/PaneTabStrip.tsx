@@ -323,7 +323,7 @@ function TabControls({ children }: { children: ReactNode }) {
   return (
     <span
       ref={trayRef}
-      className="pane-tab-controls sliding-hover-tray pointer-events-none absolute right-1 top-1/2 z-10 flex -translate-y-1/2 items-center gap-1 rounded-full bg-elevated px-1 py-1 shadow-sm opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-visible:pointer-events-auto group-has-[:focus-visible]:pointer-events-auto group-focus-visible:opacity-100 group-has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100 [&_button]:size-5 [&_button]:items-center [&_button]:justify-center [&_button]:rounded-full"
+      className="pane-tab-controls sliding-hover-tray pointer-events-none absolute right-1 top-1/2 z-10 flex -translate-y-1/2 items-center gap-1 rounded-full bg-elevated px-1 py-1 compact:py-0.5 shadow-sm opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-visible:pointer-events-auto group-has-[:focus-visible]:pointer-events-auto group-focus-visible:opacity-100 group-has-[:focus-visible]:opacity-100 has-[:focus-visible]:pointer-events-auto has-[:focus-visible]:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100 [&_button]:size-5 [&_button]:items-center [&_button]:justify-center [&_button]:rounded-full"
     >
       <span ref={hoverRef} aria-hidden className="tray-hover-surface" />
       {children}

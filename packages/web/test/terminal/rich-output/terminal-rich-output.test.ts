@@ -77,6 +77,11 @@ describe('terminal rich output', () => {
     });
   });
 
+  it('leaves shell path expansions literal alongside real equations', () => {
+    const blocks = scan('export PATH="$HOME/.nvm/bin:$PATH" then $a/b$');
+    expect(blocks.map((block) => block.source)).toEqual(['a/b']);
+  });
+
   it('joins soft-wrapped TeX without inserting whitespace', () => {
     const buffer = bufferWithLines(
       [{ text: '$$abcdefgh' }, { text: 'ijk$$', isWrapped: true }],

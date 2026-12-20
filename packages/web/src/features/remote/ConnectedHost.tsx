@@ -25,8 +25,8 @@ import { HostReleaseNotes } from '../release-notes/HostReleaseNotes';
 
 function ConnectedHostTitle({ projectName }: { projectName: string }) {
   const host = useHostInfo();
-  useDocumentTitle('shell', host.data?.hostname);
-  useDocumentTitle('workspace', projectName);
+  useDocumentTitle('hostname', host.data?.hostname);
+  useDocumentTitle('page', projectName);
   return null;
 }
 

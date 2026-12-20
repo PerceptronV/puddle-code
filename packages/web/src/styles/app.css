@@ -438,6 +438,7 @@
 }
 
 @utility workspace-panel {
+  border: 1px solid var(--workspace-divider-colour);
   background-color: var(--workspace-panel-fill, var(--panel-base, var(--bg-pane)));
 
   [data-translucent-panels='true'] & {

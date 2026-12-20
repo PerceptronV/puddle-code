@@ -34,7 +34,6 @@ html.sidebar-transition .canvas-tool {
 }
 .canvas-source [data-pane-drag-handle]:not([data-pane-single-edge]) {
   gap: 0.3rem;
-  padding: 0.25rem;
 }
 .canvas-source [data-pane-tab] {
   border-radius: 0.7rem;
@@ -53,6 +52,7 @@ html.sidebar-transition .canvas-tool {
   overflow: hidden;
 }
 .canvas-tool-body .workspace-surface {
+  border: 0;
   background: transparent;
   border-radius: 0;
 }

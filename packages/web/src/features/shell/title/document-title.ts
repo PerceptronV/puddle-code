@@ -1,18 +1,22 @@
 import { useEffect } from 'react';
 
-type TitleScope = 'shell' | 'workspace';
+type TitleScope = 'hostname' | 'page' | 'settings';
 const titles = new Map<TitleScope, { name: string }>();
 
-export function editorDocumentTitle(name = globalThis.location?.hostname || 'localhost'): string {
-  return name + ' - Puddle Editor';
+export function editorDocumentTitle(
+  page = 'Home',
+  hostname = globalThis.location?.hostname || 'localhost',
+): string {
+  return `${page} — ${hostname}`;
 }
 
-/** A workspace owns its title until it unmounts; the host title stays a fallback. */
+/** Settings can cover any page while both the underlying page and host continue to change. */
 export function registerDocumentTitle(scope: TitleScope, name: string): () => void {
   const owner = { name };
   const publish = () => {
     document.title = editorDocumentTitle(
-      titles.get('workspace')?.name ?? titles.get('shell')?.name,
+      titles.get('settings')?.name ?? titles.get('page')?.name,
+      titles.get('hostname')?.name,
     );
   };
   titles.set(scope, owner);

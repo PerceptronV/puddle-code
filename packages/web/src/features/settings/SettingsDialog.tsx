@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../shell/title/document-title';
 import './settings-navigation.css';
 import { ControlTray } from '../../components/ui/control-tray';
 import {
@@ -76,6 +77,7 @@ const LEGACY_SECTIONS: Record<string, string> = {
 /** Route-addressable settings dialog: `#settings/<section>` (SPEC §11). */
 export function SettingsDialog() {
   const sectionId = useSettingsSection();
+  useDocumentTitle('settings', sectionId !== null ? 'Settings' : undefined);
   const resolvedId = sectionId !== null ? (LEGACY_SECTIONS[sectionId] ?? sectionId) : null;
   const section = SECTIONS.find((s) => s.id === resolvedId) ?? SECTIONS[0]!;
 

@@ -12,7 +12,7 @@ Overall, emphasise the following elements in your frontend design:
 - Emphases components as floating islands.
 - Obsessive minimalism.
 - Aligned texts and large spacing.
-- Keep islands borderless.
+- Keep islands borderless except for sidebar panels and editor/session panes, which share the tab strip divider’s thin edge.
 - Always be responsive: cursors should change upon hover over componenets.
 - Responsiveness should never employ borders: e.g. make buttons or entry boxes dim or change colour upon hover and clicking, but their borders should not change. In fact, ideal if no borders shown at all.
 

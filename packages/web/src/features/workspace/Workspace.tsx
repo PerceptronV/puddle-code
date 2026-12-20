@@ -40,6 +40,7 @@ import {
   useAllSessions,
   useCreateSession,
   useDaemonVersion,
+  useLayouts,
   usePatchProfileSettings,
   useProfileSettings,
   useProjectDetail,
@@ -296,6 +297,14 @@ function WorkspaceInner() {
   // a phone visit must not clobber them (ui_state is shared per profile).
   const narrowViewport = useMediaQuery(NARROW_VIEWPORT);
   const isNarrow = !paneWindow && narrowViewport;
+  const allProjectsView = !projectMode && !detachedWindow && !isNarrow;
+  const namedLayoutId = allProjectsView ? uiState.snapshot.layout_ref : null;
+  const savedLayouts = useLayouts(namedLayoutId != null ? profileId : undefined, undefined);
+  const workspaceName = allProjectsView
+    ? savedLayouts.data?.find((saved) => saved.id === namedLayoutId && saved.scope === 'profile')
+        ?.name
+    : project?.name;
+  useDocumentTitle('page', workspaceName ?? 'Editor');
   const isNarrowRef = useRef(isNarrow);
   isNarrowRef.current = isNarrow;
   const [narrowNav, setNarrowNav] = useState(false);
@@ -418,7 +427,6 @@ function WorkspaceInner() {
   // tabs and profile-wide pins bind while you visit another project.
   const focusedRef =
     layout.focusedLeaf.tabs.find((t) => tabRefKey(t) === layout.focusedLeaf.activeKey) ?? null;
-  useDocumentTitle('workspace', project?.name);
   const rawFocusedSession =
     focusedRef === null
       ? null

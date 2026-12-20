@@ -229,7 +229,7 @@ try {
     profileStore.set(null);
   });
   await page.getByText('Who is working?', { exact: true }).waitFor();
-  await page.waitForFunction(() => document.title === 'UI preview · sample data - Puddle Editor');
+  await page.waitForFunction(() => document.title === 'Choose Profile — UI preview · sample data');
   assert.ok(
     await page.evaluate(() => window.motionRecords.some((record) => record.snapshot)),
     'profile picker cross-fades in',

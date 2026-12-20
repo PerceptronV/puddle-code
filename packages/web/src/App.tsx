@@ -30,7 +30,7 @@ function Gated() {
   const profileId = useCurrentProfileId();
   const profiles = useProfiles();
   const host = useHostInfo();
-  useDocumentTitle('shell', host.data?.hostname);
+  useDocumentTitle('hostname', host.data?.hostname);
   const nativeIdentity = desktopWindowContext()?.identity;
   const fixedNativeProfile = nativeIdentity !== undefined && nativeIdentity.kind !== 'host';
   // A stored profile id that merely LOOKS valid (10-hex) but is no longer a real
