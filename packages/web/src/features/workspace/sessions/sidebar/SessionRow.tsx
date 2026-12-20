@@ -88,67 +88,67 @@ export function SessionRow({
           data-session-active={session.id === activeSessionId || undefined}
           aria-selected={selection ? selected : undefined}
           className={cn(
-            'session-hover-row sidebar-row group relative flex items-center gap-[var(--ui-item-gap)] px-2 py-2 transition-colors compact:py-1.5',
+            'session-hover-row sidebar-row group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center px-2 py-2 transition-colors compact:py-1.5',
             (selected || session.id === activeSessionId) && 'bg-explorer-selection',
           )}
         >
           <SessionGlyph
+            className="col-start-1 row-span-3 row-start-1 mr-[var(--ui-item-gap)]"
             status={session.status}
             kind={session.kind}
             agentType={session.agent_type}
             detectedAgentType={session.detected_agent_type}
             stale={session.stale_running}
           />
-          {/* All three lines ease leftwards on the row's hover, at the app's one
-              marquee speed — an agent names its own sessions, so the title is
-              the label most likely to be clipped, and it is exactly the one you
-              hover the row to read. */}
-          <span className="min-w-0 flex-1">
-            <HoverMarquee
-              text={renderTitle(session)}
-              className="font-sans text-xs text-fg"
-              hoverClass={ROW_MARQUEE}
-            />
-            <span className="flex items-center gap-1 text-2xs text-fg-muted">
-              <GitBranch className="size-3 shrink-0 text-fg-gold" />
-              <HoverMarquee text={session.branch} hoverClass={ROW_MARQUEE} />
-            </span>
-            <span className="flex items-center gap-1 text-2xs text-fg-muted">
-              <HoverMarquee text={`${kindLabel}${suffix}`} hoverClass={ROW_MARQUEE} />
-            </span>
+          {/* Clip the scrolling title at the row edges. Its starting column
+              still lines up with the branch and session kind. */}
+          <HoverMarquee
+            text={renderTitle(session)}
+            containerClassName="col-span-3 col-start-1 row-start-1 grid grid-cols-subgrid"
+            className="col-span-2 col-start-2 min-w-0 font-sans text-xs text-fg"
+            hoverClass={ROW_MARQUEE}
+          />
+          <span className="col-start-2 row-start-2 flex items-center gap-1 text-2xs text-fg-muted">
+            <GitBranch className="size-3 shrink-0 text-fg-gold" />
+            <HoverMarquee text={session.branch} hoverClass={ROW_MARQUEE} />
           </span>
-          {session.skip_permissions && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <ShieldOff className="size-3.5 shrink-0 text-warning" />
-              </TooltipTrigger>
-              <TooltipContent>Running with permission prompts skipped</TooltipContent>
-            </Tooltip>
-          )}
-          {session.worktree_missing && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <FolderX className="size-3.5 shrink-0 text-interrupted" />
-              </TooltipTrigger>
-              <TooltipContent>Worktree directory is gone — archive only</TooltipContent>
-            </Tooltip>
-          )}
-          {session.conversation_missing && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <MessageCircleX className="size-3.5 shrink-0 text-interrupted" />
-              </TooltipTrigger>
-              <TooltipContent>Native conversation is missing — resume unavailable</TooltipContent>
-            </Tooltip>
-          )}
-          {session.native_sync === 'fallback' && session.status !== 'archived' && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <TriangleAlert className="size-3.5 shrink-0 text-fg-muted" />
-              </TooltipTrigger>
-              <TooltipContent>In-agent conversation switches are not synchronised</TooltipContent>
-            </Tooltip>
-          )}
+          <span className="col-start-2 row-start-3 flex items-center gap-1 text-2xs text-fg-muted">
+            <HoverMarquee text={`${kindLabel}${suffix}`} hoverClass={ROW_MARQUEE} />
+          </span>
+          <span className="col-start-3 row-span-3 row-start-1 flex items-center gap-[var(--ui-item-gap)] pl-[var(--ui-item-gap)] empty:hidden">
+            {session.skip_permissions && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <ShieldOff className="size-3.5 shrink-0 text-warning" />
+                </TooltipTrigger>
+                <TooltipContent>Running with permission prompts skipped</TooltipContent>
+              </Tooltip>
+            )}
+            {session.worktree_missing && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <FolderX className="size-3.5 shrink-0 text-interrupted" />
+                </TooltipTrigger>
+                <TooltipContent>Worktree directory is gone — archive only</TooltipContent>
+              </Tooltip>
+            )}
+            {session.conversation_missing && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <MessageCircleX className="size-3.5 shrink-0 text-interrupted" />
+                </TooltipTrigger>
+                <TooltipContent>Native conversation is missing — resume unavailable</TooltipContent>
+              </Tooltip>
+            )}
+            {session.native_sync === 'fallback' && session.status !== 'archived' && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <TriangleAlert className="size-3.5 shrink-0 text-fg-muted" />
+                </TooltipTrigger>
+                <TooltipContent>In-agent conversation switches are not synchronised</TooltipContent>
+              </Tooltip>
+            )}
+          </span>
           {/* Float over the row without changing title width. Keep the island
               visible while focused or while its menu is open. */}
           {ellipsis && (

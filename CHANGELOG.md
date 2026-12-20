@@ -22,6 +22,7 @@ Past releases: see docs/changelogs/.
 
 - Show projects as folders with session activity. Open the home terminal in a centred modal that reattaches to the shell when reopened.
 - Group host and project identity beside a wider, centred command palette button on a grey workspace background with a soft accent gradient behind the project name. The project switcher shows each folder in its project colour and keeps its trigger transparent. The command button is transparent at rest. The host link stays transparent and shows its hostname without a tooltip.
+- Let long session titles scroll across the full row, including the session icon and warning columns.
 - Move New agent, New terminal, and New huddle to the foot of the workspace rail. The actions leave the active sidebar as it is. Start Sessions directly with its list, search from the Sessions icon’s context menu, and omit project labels in the single-project view and dividers in the archived list.
 - Right-click a project in the project switcher to create a session, rename the project, change its colour, or open it in a new window. Project context menus in the sidebar and on Home also offer the window action.
 - Draw the focused Monaco line with a half-pixel outline.

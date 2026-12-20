@@ -1,7 +1,7 @@
 /* global document, getComputedStyle -- evaluated in the isolated browser */
 // Run with the daemon-free preview server already listening on localhost:5174.
 import assert from 'node:assert/strict';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -82,6 +82,18 @@ try {
       project,
       { ...project, id: '0000000003', name: 'Second project' },
     ]);
+    queryClient.setQueryData(
+      ['sessions', 'all'],
+      [
+        ...sessions,
+        {
+          ...sessions[0],
+          id: '00000000-0000-4000-8000-000000000004',
+          title: 'Review a long session title across the icon and warning columns in the sidebar',
+          native_sync: 'fallback',
+        },
+      ],
+    );
     queryClient.setQueryData(['project', project.id], {
       project,
       sessions: [
@@ -95,6 +107,28 @@ try {
       ],
     });
   });
+  const longTitle = sessions.getByText(/^Review a long session title/);
+  const resting = await longTitle.evaluate((label) => {
+    const row = label.closest('[data-session-hover]');
+    const clip = label.parentElement.getBoundingClientRect();
+    return {
+      titleLeft: label.getBoundingClientRect().left,
+      branchLeft: row.querySelector('.lucide-git-branch').getBoundingClientRect().left,
+      glyphLeft: row.querySelector('.status-glyph').getBoundingClientRect().left,
+      warningRight: row.querySelector('.lucide-triangle-alert').getBoundingClientRect().right,
+      clipLeft: clip.left,
+      clipRight: clip.right,
+      labelWidth: label.scrollWidth,
+    };
+  });
+  assert.equal(resting.titleLeft, resting.branchLeft);
+  assert.ok(resting.clipLeft <= resting.glyphLeft);
+  assert.ok(resting.clipRight >= resting.warningRight);
+  await longTitle.hover();
+  await expect
+    .poll(async () => (await longTitle.boundingBox()).x + resting.labelWidth)
+    .toBeLessThanOrEqual(resting.clipRight + 1);
+  assert.ok((await longTitle.boundingBox()).x < resting.glyphLeft);
   const switcher = page.getByRole('button', { name: /Switch project, current project/ });
   const projectMenu = async () => {
     await switcher.click();
