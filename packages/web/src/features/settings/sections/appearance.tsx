@@ -48,6 +48,7 @@ export function AppearanceSection() {
       projectBasedLayout: defaults.projectBasedLayout,
       showAllProjectSessions: defaults.showAllProjectSessions,
       translucentPanels: defaults.translucentPanels,
+      sessionActivityGroups: defaults.sessionActivityGroups,
       reduceMotion: defaults.reduceMotion,
       showHostOnFocus: defaults.showHostOnFocus,
     });

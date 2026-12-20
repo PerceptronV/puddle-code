@@ -64,11 +64,11 @@ async function accessBackground(
   }
 }
 
-export function useHostBackground() {
-  const host = useHostInfo();
+export function useHostBackground(enabled = true) {
+  const host = useHostInfo(enabled);
   const profile = useCurrentProfileId();
   const key =
-    host.data?.hostname && profile
+    enabled && host.data?.hostname && profile
       ? browserScope(JSON.stringify([host.data.hostname, profile]))
       : null;
   const client = useQueryClient();

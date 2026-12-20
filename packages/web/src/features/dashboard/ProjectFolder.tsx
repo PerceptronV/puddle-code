@@ -1,3 +1,4 @@
+import './project-folder.css';
 import type { Project } from '@puddle/shared';
 import { projectAbbrev } from '../../lib/project-abbrev';
 import {

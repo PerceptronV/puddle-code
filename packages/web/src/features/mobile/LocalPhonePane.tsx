@@ -51,7 +51,7 @@ export function LocalPhonePane({
         </Button>
       </nav>
       {!connected && <p role="status">Reconnecting… Your draft will stay here.</p>}
-      <div className="phone-view">
+      <div className="phone-view workspace-pane workspace-surface workspace-panel">
         {huddle ? (
           <LazyHuddlePane key={huddle.id} session={huddle} />
         ) : review && selected ? (
