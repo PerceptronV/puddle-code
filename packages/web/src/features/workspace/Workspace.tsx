@@ -72,6 +72,7 @@ import {
 } from './sidebar/NavigatorSidebar';
 import { NewSessionDialog } from './sessions/NewSessionDialog';
 import { SessionSidebar } from './sessions/SessionSidebar';
+import { SessionCreateActions } from './sessions/sidebar/controls';
 import { CollapsedSessionsRail } from './sessions/sidebar/CollapsedSessionsRail';
 import type { SessionGroup } from './sessions/sidebar/types';
 import { useSidebarSessionSelection } from './sessions/use-sidebar-session-selection';
@@ -411,12 +412,16 @@ function WorkspaceInner() {
   // id seeds the picker (profile panel → session on a chosen account).
   useEffect(() => {
     setHandler((opts) => {
+      if (opts?.kind === 'huddle') {
+        if (huddleSupported && opts.target)
+          setHuddleTarget({ project: opts.target.projectId, repo: opts.target.repoId });
+        return;
+      }
+      openCreate(opts?.kind, opts?.target);
       setSeedAccountId(opts?.accountId);
-      setCreateKind(opts?.kind ?? 'agent');
-      setCreating(true);
     });
     return () => setHandler(null);
-  }, [setHandler]);
+  }, [setHandler, huddleSupported, openCreate]);
 
   // The whole left sidebar binds to one worktree: the pinned session if any,
   // otherwise the FOCUSED pane's active tab — every tab carries the worktree
@@ -794,9 +799,23 @@ function WorkspaceInner() {
     onNewTerminalIn: (pid: string) => openCreateIn('terminal', pid),
     onMoveProject: moveProject,
   };
-  const sessionsPanel = (onCollapse: () => void) => (
+  const sessionActions = (
+    <SessionCreateActions
+      tooltipSide={
+        isNarrow || sidebarPosition === 'right'
+          ? 'left'
+          : sidebarPosition === 'bottom'
+            ? 'top'
+            : 'right'
+      }
+      onNewSession={() => openCreate('agent')}
+      onNewTerminal={() => openCreate('terminal')}
+      onNewHuddle={huddleSupported ? () => openHuddle(projectId) : undefined}
+    />
+  );
+  const sessionsPanel = (
     <SessionSidebar
-      externalCollapse={!isNarrow}
+      showProjectNames={showAllSessions}
       searching={searchingSessions}
       setSearching={setSearchingSessions}
       showArchived={showArchivedSessions}
@@ -810,10 +829,6 @@ function WorkspaceInner() {
         if (session) layout.ensureSession(session);
       }}
       archived={archivedSessions}
-      onNewSession={() => openCreate('agent')}
-      onNewHuddle={huddleSupported ? () => openHuddle(projectId) : undefined}
-      onNewTerminal={() => openCreate('terminal')}
-      onCollapse={onCollapse}
       onArchived={closeTab}
       onArchiveDrop={sidebarSessionSelection.onArchive}
       selection={sidebarSessionSelection}
@@ -937,7 +952,9 @@ function WorkspaceInner() {
                   const session = tabSessions.find((s) => s.id === id);
                   if (session) layout.ensureSession(session);
                 }}
-                onExpand={() => animateSidebar(() => setNarrowSessions(true))}
+                expanded={narrowSessions}
+                showProjectNames={showAllSessions}
+                onToggle={() => animateSidebar(() => setNarrowSessions((open) => !open))}
                 onShowArchived={() =>
                   animateSidebar(() => {
                     setShowArchivedSessions(true);
@@ -948,9 +965,7 @@ function WorkspaceInner() {
                   setSearchingSessions(true);
                   animateSidebar(() => setNarrowSessions(true));
                 }}
-                onNewTerminal={() => openCreate('terminal')}
-                onNewSession={() => openCreate('agent')}
-                onNewHuddle={huddleSupported ? () => openHuddle(projectId) : undefined}
+                sessionActions={sessionActions}
                 onArchived={closeTab}
                 onArchiveDrop={sidebarSessionSelection.onArchive}
                 selection={sidebarSessionSelection}
@@ -977,14 +992,14 @@ function WorkspaceInner() {
                   <button
                     type="button"
                     aria-label="Close the session list"
-                    className="absolute inset-0 z-30 bg-ground/60"
+                    className="absolute inset-y-0 left-0 right-11 z-30 bg-ground/60"
                     onClick={() => animateSidebar(() => setNarrowSessions(false))}
                   />
                   <div
                     style={{ viewTransitionName: 'workspace-sessions' }}
                     className="absolute inset-y-1.5 right-11 z-40 w-[min(20rem,calc(100%-4.5rem))] shadow-xl"
                   >
-                    {sessionsPanel(() => animateSidebar(() => setNarrowSessions(false)))}
+                    {sessionsPanel}
                   </div>
                 </>
               )}
@@ -995,12 +1010,14 @@ function WorkspaceInner() {
               position={sidebarPosition}
               onMove={(position) => updateClientSettings({ sidebarPosition: position })}
               onSelect={selectTool}
+              sessionActions={sessionActions}
+              onSearchSessions={() => setSearchingSessions(true)}
               defaultLayout={canvasLayout}
               onResize={mergeLayout}
               editor={mainArea}
             >
               {canvasTool === 'sessions'
-                ? sessionsPanel(() => selectTool(null))
+                ? sessionsPanel
                 : canvasTool && navigatorPanel(() => selectTool(null))}
             </ToolCanvas>
           )}

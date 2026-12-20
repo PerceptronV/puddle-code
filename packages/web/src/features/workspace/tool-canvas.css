@@ -14,7 +14,6 @@
 }
 .tool-canvas[data-dock='bottom'] .canvas-tools {
   flex-direction: row;
-  justify-content: safe center;
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -108,4 +107,13 @@ html.sidebar-transition .canvas-tool {
     width: 2.75rem;
     height: 2.75rem;
   }
+}
+
+.canvas-tools .session-create-actions {
+  margin-block-start: auto;
+}
+.tool-canvas[data-dock='bottom'] .session-create-actions {
+  flex-direction: row;
+  margin-block-start: 0;
+  margin-inline-start: auto;
 }

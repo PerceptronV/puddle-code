@@ -29,25 +29,126 @@ try {
   );
   const tools = page.getByRole('navigation', { name: 'Canvas tools' });
   assert.equal((await tools.innerText()).trim(), '');
-  const focusTool = tools.getByRole('button', { name: 'Focus editor' });
-  await focusTool.hover();
-  await page.getByRole('tooltip', { name: 'Focus editor' }).waitFor();
+  assert.equal(await tools.getByRole('button', { name: 'Focus editor' }).count(), 0);
+  const filesTool = tools.getByRole('button', { name: 'Show files' });
+  await filesTool.hover();
+  await page.getByRole('tooltip', { name: 'Files' }).waitFor();
   const sessions = page.getByRole('region', { name: 'Sessions tool' });
   if (!(await sessions.isVisible()))
     await tools.getByRole('button', { name: 'Show sessions' }).click();
   await page.waitForFunction(
     () => !document.documentElement.classList.contains('sidebar-transition'),
   );
+  const sessionTool = tools.getByRole('button', { name: 'Show sessions' });
+  const createActions = tools.getByRole('group', { name: 'Create sessions' });
+  for (const expanded of [true, false]) {
+    if (!expanded) await sessionTool.click();
+    for (const name of ['New agent', 'New terminal']) {
+      const button = createActions.getByRole('button', { name, exact: true });
+      assert.equal(await button.getAttribute('aria-pressed'), null);
+      await button.click();
+      const dialog = page.getByRole('dialog', { name, exact: true });
+      await dialog.waitFor();
+      await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+      assert.equal(await sessionTool.getAttribute('aria-pressed'), String(expanded));
+    }
+  }
+  await sessionTool.click();
+  await sessionTool.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Search sessions' }).click();
+  const filter = page.getByRole('searchbox', { name: 'Search displayed sessions' });
+  await filter.fill('Review the layout');
+  assert.equal(await sessions.getByText('Explore the interface', { exact: true }).count(), 0);
+  await filter.press('Escape');
+  await sessions.getByText('Explore the interface', { exact: true }).waitFor();
   const editor = page.locator('[data-sidebar-main]');
   const [railBounds, editorBounds, toolBounds] = await Promise.all(
     [tools, editor, sessions].map((part) => part.boundingBox()),
   );
+  const actionBounds = await createActions.boundingBox();
+  assert.ok(Math.abs(actionBounds.y + actionBounds.height - railBounds.y - railBounds.height) <= 3);
   assert.ok(railBounds.x + railBounds.width <= toolBounds.x + 1);
   assert.ok(toolBounds.x + toolBounds.width <= editorBounds.x + 1);
   assert.equal(
     await tools.evaluate((el) => getComputedStyle(el).backgroundColor),
     'rgba(0, 0, 0, 0)',
   );
+  // Add a second project to the preview cache to distinguish the clicked project
+  // from the current route. Include an archived session in the current project.
+  await page.evaluate(async () => {
+    const { queryClient } = await import('/src/lib/queries/client.ts');
+    const { project, sessions } = await import('/src/dev/preview/data.ts');
+    queryClient.setQueriesData({ queryKey: ['projects', project.profile_id] }, () => [
+      project,
+      { ...project, id: '0000000003', name: 'Second project' },
+    ]);
+    queryClient.setQueryData(['project', project.id], {
+      project,
+      sessions: [
+        ...sessions,
+        {
+          ...sessions[0],
+          id: '00000000-0000-4000-8000-000000000003',
+          status: 'archived',
+          title: 'Archived test session',
+        },
+      ],
+    });
+  });
+  const switcher = page.getByRole('button', { name: /Switch project, current project/ });
+  const projectMenu = async () => {
+    await switcher.click();
+    await page
+      .getByRole('menuitem', { name: 'Second project', exact: true })
+      .click({ button: 'right' });
+  };
+  await projectMenu();
+  for (const name of [
+    'New agent',
+    'New terminal',
+    'Change project name',
+    'Change project colour',
+    'Open project in new window',
+  ]) {
+    await page.getByRole('menuitem', { name, exact: true }).waitFor();
+  }
+  await page.getByRole('menuitem', { name: 'New terminal', exact: true }).click();
+  const newTerminal = page.getByRole('dialog', { name: 'New terminal' });
+  await newTerminal.getByText('Second project', { exact: true }).waitFor();
+  await newTerminal.getByRole('button', { name: 'Close', exact: true }).click();
+  await projectMenu();
+  await page.getByRole('menuitem', { name: 'Change project name' }).click();
+  const rename = page.getByRole('dialog', { name: 'Change project name' });
+  assert.equal(await rename.getByRole('textbox').inputValue(), 'Second project');
+  await rename.getByRole('button', { name: 'Close' }).click();
+  await projectMenu();
+  await page.getByRole('menuitem', { name: 'Change project colour' }).click();
+  const colour = page.getByRole('dialog', { name: 'Project colour' });
+  await colour.getByText('Second project', { exact: true }).waitFor();
+  await colour.getByRole('button', { name: 'Close' }).click();
+  await projectMenu();
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.getByRole('menuitem', { name: 'Open project in new window' }).click(),
+  ]);
+  await popup.waitForURL('**/project/0000000003');
+  await popup.close();
+  const archive = sessions.locator('[data-session-archive-island]');
+  await archive.getByRole('button', { name: /Archived/ }).click();
+  await archive.getByText('puddle', { exact: true }).waitFor();
+  assert.equal(
+    await archive
+      .locator('[data-session-project]')
+      .evaluate((el) => getComputedStyle(el).borderTopWidth),
+    '0px',
+  );
+  await page.evaluate(async () => {
+    const { updateClientSettings } = await import('/src/lib/settings/client-settings.ts');
+    updateClientSettings({ showAllProjectSessions: false });
+  });
+  await sessions.getByRole('link', { name: 'puddle', exact: true }).waitFor({ state: 'detached' });
+  assert.equal(await archive.getByText('puddle', { exact: true }).count(), 0);
+  await archive.getByText('Archived test session', { exact: true }).waitFor();
   for (const colorScheme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme });
     const backdrop = page.locator('[data-workspace-chrome]');
@@ -108,15 +209,20 @@ try {
   assert.ok(upper.y + upper.height <= lower.y + 1);
   const bottomRail = await tools.boundingBox();
   assert.ok(lower.y + lower.height <= bottomRail.y + 1);
-  const firstTool = await focusTool.boundingBox();
-  const lastTool = await tools.getByRole('button', { name: 'Show sessions' }).boundingBox();
-  const iconGroupCenter = (firstTool.x + lastTool.x + lastTool.width) / 2;
-  assert.ok(Math.abs(iconGroupCenter - (bottomRail.x + bottomRail.width / 2)) <= 1);
+  const firstTool = await filesTool.boundingBox();
+  const lastAction = await createActions.getByRole('button').last().boundingBox();
+  assert.ok(Math.abs(firstTool.x - bottomRail.x) <= 2);
+  assert.ok(Math.abs(lastAction.x + lastAction.width - bottomRail.x - bottomRail.width) <= 2);
   await tools.getByRole('button', { name: 'Show sessions' }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Move sidebar to left' }).click();
   await tools.getByRole('button', { name: 'Show files' }).click();
   await page.locator('[data-path="README.md"]').dblclick();
   await page.waitForSelector('.puddle-hidden-diff-controller', { state: 'attached' });
+  const sourceLine = editor.locator('.monaco-editor.focused .view-lines .view-line');
+  await editor.locator('.monaco-editor .view-lines .view-line').first().click();
+  await sourceLine.first().waitFor();
+  const focusLine = editor.locator('.monaco-editor.focused .view-overlays .current-line-exact');
+  assert.match(await focusLine.first().evaluate((el) => getComputedStyle(el).boxShadow), /0\.5px/);
   for (const width of [760, 1440, 760, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForFunction(

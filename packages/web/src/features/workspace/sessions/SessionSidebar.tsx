@@ -1,6 +1,5 @@
-import { PuddleGlyph } from '../../../components/puddle-glyph';
 import type { Account, Session } from '@puddle/shared';
-import { Bot, PanelRightClose, Search, SquareTerminal, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ControlTray } from '../../../components/ui/control-tray';
 import './session-sidebar.css';
@@ -17,7 +16,7 @@ import type { ProjectHeaderActions, SessionGroup, SidebarSessionSelection } from
  * the bottom so they stay reachable (SPEC §4, §12).
  */
 export function SessionSidebar({
-  externalCollapse = false,
+  showProjectNames,
   searching,
   setSearching,
   showArchived,
@@ -28,16 +27,12 @@ export function SessionSidebar({
   onReorder,
   onPromote,
   archived,
-  onNewSession,
-  onNewHuddle,
-  onNewTerminal,
-  onCollapse,
   onArchived,
   onArchiveDrop,
   selection,
   projectActions,
 }: {
-  externalCollapse?: boolean;
+  showProjectNames: boolean;
   searching: boolean;
   setSearching: (value: boolean) => void;
   showArchived: boolean;
@@ -51,10 +46,6 @@ export function SessionSidebar({
   onPromote: (id: string) => void;
   /** Current project's archived sessions. */
   archived: Session[];
-  onNewSession: () => void;
-  onNewHuddle?: () => void;
-  onNewTerminal: () => void;
-  onCollapse: () => void;
   onArchived: (id: string) => void;
   /** A session dropped on the Archived header: archive it (SPEC §12). */
   onArchiveDrop: (sessions: readonly string[]) => void;
@@ -62,7 +53,6 @@ export function SessionSidebar({
   projectActions: ProjectHeaderActions;
 }) {
   const [query, setQuery] = useState('');
-  const controlsRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (searching) inputRef.current?.focus();
@@ -70,66 +60,38 @@ export function SessionSidebar({
   const closeSearch = () => {
     setSearching(false);
     setQuery('');
-    requestAnimationFrame(() => {
-      controlsRef.current
-        ?.querySelector<HTMLButtonElement>('[aria-label="New sessions"] > button:last-child')
-        ?.focus();
-    });
+    document
+      .querySelector<HTMLButtonElement>(
+        '[aria-label="Show sessions"], [aria-label="Hide sessions"]',
+      )
+      ?.focus();
   };
-  const controls = (
-    <div
-      ref={controlsRef}
-      className="session-sidebar-controls pointer-events-none z-10 col-start-1 row-start-1 self-start"
-      data-searching={searching}
-    >
-      {!searching && !externalCollapse && (
-        <div className="pointer-events-auto flex items-center">
-          <IconButton icon={PanelRightClose} label="Hide sessions" onClick={onCollapse} />
-        </div>
-      )}
-      <ControlTray
-        label={searching ? 'Search sessions' : 'New sessions'}
-        variant="selection"
-        className="session-sidebar-search-tray pointer-events-auto"
-      >
-        {searching ? (
-          <>
-            <Search className="ml-1 size-4 shrink-0 text-fg-muted" />
-            <input
-              ref={inputRef}
-              type="search"
-              aria-label="Search displayed sessions"
-              placeholder="Search sessions…"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  closeSearch();
-                }
-              }}
-              className="h-[var(--ui-control-height)] min-w-0 flex-1 bg-transparent text-xs text-fg outline-none"
-            />
-            <IconButton icon={X} label="Close session search" onClick={closeSearch} />
-          </>
-        ) : (
-          <>
-            <IconButton icon={Bot} label="New agent" onClick={onNewSession} />
-            <IconButton icon={SquareTerminal} label="New terminal" onClick={onNewTerminal} />
-            {onNewHuddle && (
-              <IconButton icon={PuddleGlyph} label="New huddle" onClick={onNewHuddle} />
-            )}
-            <IconButton icon={Search} label="Search sessions" onClick={() => setSearching(true)} />
-          </>
-        )}
-      </ControlTray>
-    </div>
-  );
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {searching && (
+        <ControlTray label="Search sessions" className="m-1.5 flex shrink-0">
+          <Search className="ml-1 size-4 shrink-0 text-fg-muted" />
+          <input
+            ref={inputRef}
+            type="search"
+            aria-label="Search displayed sessions"
+            placeholder="Search sessions…"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                closeSearch();
+              }
+            }}
+            className="h-[var(--ui-control-height)] min-w-0 flex-1 bg-transparent text-xs text-fg outline-none"
+          />
+          <IconButton icon={X} label="Close session search" onClick={closeSearch} />
+        </ControlTray>
+      )}
       <SessionListBody
-        header={controls}
+        showProjectNames={showProjectNames}
         query={query}
         showArchived={showArchived}
         onShowArchivedChange={onShowArchivedChange}

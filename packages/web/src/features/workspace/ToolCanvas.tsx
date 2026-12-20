@@ -1,11 +1,4 @@
-import {
-  Files,
-  FolderGit2,
-  GitCompareArrows,
-  Search,
-  SquareDashedMousePointer,
-  SquareTerminal,
-} from 'lucide-react';
+import { Files, FolderGit2, GitCompareArrows, Search, SquareTerminal } from 'lucide-react';
 import {
   ContextMenu,
   ContextMenuContent,
@@ -21,7 +14,6 @@ import type { SidebarMode } from './sidebar/NavigatorSidebar';
 import './tool-canvas.css';
 
 const tools = [
-  { key: null, name: 'Focus editor', icon: SquareDashedMousePointer },
   { key: 'files', name: 'Files', icon: Files },
   { key: 'search', name: 'Search', icon: Search },
   { key: 'changes', name: 'Changes', icon: GitCompareArrows },
@@ -34,6 +26,8 @@ export function ToolCanvas({
   position,
   onMove,
   onSelect,
+  onSearchSessions,
+  sessionActions,
   onResize,
   defaultLayout,
   editor,
@@ -43,6 +37,8 @@ export function ToolCanvas({
   position: SidebarPosition;
   onMove: (position: SidebarPosition) => void;
   onSelect: (tool: SidebarMode | 'sessions' | null) => void;
+  onSearchSessions: () => void;
+  sessionActions: ReactNode;
   defaultLayout?: Layout;
   onResize: (layout: Layout) => void;
   editor: ReactNode;
@@ -91,11 +87,11 @@ export function ToolCanvas({
         {tools.map(({ key, name, icon: Icon }) => (
           <Tooltip key={name}>
             <ContextMenu>
-              <ContextMenuTrigger asChild disabled={!key || key !== tool}>
+              <ContextMenuTrigger asChild disabled={key !== tool}>
                 <TooltipTrigger asChild>
                   <button
                     type="button"
-                    aria-label={key ? 'Show ' + name.toLowerCase() : name}
+                    aria-label={'Show ' + name.toLowerCase()}
                     aria-pressed={key === tool}
                     onClick={() => onSelect(key === tool ? null : key)}
                   >
@@ -104,6 +100,9 @@ export function ToolCanvas({
                 </TooltipTrigger>
               </ContextMenuTrigger>
               <ContextMenuContent>
+                {key === 'sessions' && (
+                  <ContextMenuItem onSelect={onSearchSessions}>Search sessions</ContextMenuItem>
+                )}
                 {SIDEBAR_POSITIONS.filter((side) => side !== position).map((side) => (
                   <ContextMenuItem key={side} onSelect={() => onMove(side)}>
                     Move sidebar to {side}
@@ -116,6 +115,7 @@ export function ToolCanvas({
             </TooltipContent>
           </Tooltip>
         ))}
+        {sessionActions}
       </nav>
       <Group
         className="canvas-group"

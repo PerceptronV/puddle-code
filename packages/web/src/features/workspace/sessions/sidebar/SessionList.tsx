@@ -1,7 +1,7 @@
 import { sessionTabRef } from '@puddle/shared';
 import type { Account, Session } from '@puddle/shared';
 import { Archive, ChevronRight } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { InlineLabelEdit } from '../../../../components/inline-label-edit';
 import { ContentMotion } from '../../../../components/ui/content-motion';
@@ -35,7 +35,7 @@ import { beginProjectWindowDrag, canDragProjectWindow } from '../../../windows/d
 
 /** The session-list body (extracted so the sidebar shell can swap in Scratchpad). */
 export function SessionListBody({
-  header,
+  showProjectNames,
   query,
   showArchived,
   onShowArchivedChange,
@@ -50,7 +50,7 @@ export function SessionListBody({
   selection,
   projectActions,
 }: {
-  header: ReactNode;
+  showProjectNames: boolean;
   query: string;
   showArchived: boolean;
   onShowArchivedChange: (expanded: boolean) => void;
@@ -161,14 +161,11 @@ export function SessionListBody({
   return (
     <>
       <div className="workspace-surface grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] workspace-panel">
-        {header}
         {/* body */}
         {/* No horizontal padding: the active/hover fill-shift bleeds to both
           sidebar edges (each row carries its own px-3). Scrolls without a
           visible scrollbar so a long cross-project list still works. */}
-        {/* Initial clearance scrolls away with the list, leaving only the two
-            control islands above the content. Include tray and header padding. */}
-        <SessionHoverList className="no-scrollbar col-start-1 row-start-1 min-h-0 overflow-y-auto overscroll-contain pb-1.5 pt-[calc(var(--ui-control-height)+1.5rem)]">
+        <SessionHoverList className="no-scrollbar min-h-0 overflow-y-auto overscroll-contain pb-1.5">
           {terms.length === 0 && total === 0 && archived.length === 0 && (
             <p className="px-3 py-3 text-xs text-fg-muted">
               No sessions yet — press {paletteKey} to start one.
@@ -183,7 +180,7 @@ export function SessionListBody({
             <div
               key={group.projectId}
               data-session-project={group.projectId}
-              className="mx-2 border-t border-border py-1 first:border-t-0"
+              className="mx-2 py-1 [&+[data-session-project]]:border-t [&+[data-session-project]]:border-border"
               onDragOver={(e) => {
                 if (!dragProject) return;
                 e.preventDefault();
@@ -198,59 +195,60 @@ export function SessionListBody({
                 (any project); a DOUBLE-click opens the same menu, where Change
                 project name sits among the other actions (decision
                 2026-08-05 — see the collapsed rail's abbreviation). */}
-              {editingName === group.projectId ? (
-                <InlineLabelEdit
-                  initial={group.name}
-                  maxLength={100}
-                  className="block w-full px-3 pb-1 pt-2 text-2xs font-medium tracking-wide text-fg"
-                  onCommit={(v) => commitName(group, v)}
-                  onCancel={() => setEditingName(null)}
-                />
-              ) : (
-                <ContextMenu>
-                  <ContextMenuTrigger asChild>
-                    <Link
-                      to={`/project/${group.projectId}`}
-                      data-sidebar-motion={`sessions-project-${group.projectId}`}
-                      style={appearanceColourStyle(group.colour)}
-                      {...menuOnDoubleClick()}
-                      draggable
-                      title={
-                        canDragProjectWindow(group.projectId)
-                          ? 'Drag project back to its host window'
-                          : undefined
-                      }
-                      onDragStart={(e) => {
-                        if (beginProjectWindowDrag(e.dataTransfer, group.projectId)) return;
-                        e.dataTransfer.setData(PROJECT_MIME, group.projectId);
-                        setDragProject(group.projectId);
-                      }}
-                      onDragEnd={() => setDragProject(null)}
-                      className={cn(
-                        'block truncate px-3 pb-1 pt-2 text-2xs font-medium uppercase tracking-wide transition-colors compact:pb-0.5 compact:pt-1.5',
-                        canDragProjectWindow(group.projectId) &&
-                          'cursor-grab active:cursor-grabbing',
-                        group.colour
-                          ? cn(appearanceColourClass(group.colour), 'hover:opacity-75')
-                          : 'text-fg-gold hover:text-fg',
-                        dragProject === group.projectId && 'opacity-50',
-                      )}
-                    >
-                      {group.name}
-                    </Link>
-                  </ContextMenuTrigger>
-                  <ProjectMenuBody
-                    projectId={group.projectId}
-                    name={group.name}
-                    colour={group.colour}
-                    actions={projectActions}
-                    editLabel={{
-                      label: 'Change project name',
-                      onSelect: () => setEditingName(group.projectId),
-                    }}
+              {showProjectNames &&
+                (editingName === group.projectId ? (
+                  <InlineLabelEdit
+                    initial={group.name}
+                    maxLength={100}
+                    className="block w-full px-3 pb-1 pt-2 text-2xs font-medium tracking-wide text-fg"
+                    onCommit={(v) => commitName(group, v)}
+                    onCancel={() => setEditingName(null)}
                   />
-                </ContextMenu>
-              )}
+                ) : (
+                  <ContextMenu>
+                    <ContextMenuTrigger asChild>
+                      <Link
+                        to={`/project/${group.projectId}`}
+                        data-sidebar-motion={`sessions-project-${group.projectId}`}
+                        style={appearanceColourStyle(group.colour)}
+                        {...menuOnDoubleClick()}
+                        draggable
+                        title={
+                          canDragProjectWindow(group.projectId)
+                            ? 'Drag project back to its host window'
+                            : undefined
+                        }
+                        onDragStart={(e) => {
+                          if (beginProjectWindowDrag(e.dataTransfer, group.projectId)) return;
+                          e.dataTransfer.setData(PROJECT_MIME, group.projectId);
+                          setDragProject(group.projectId);
+                        }}
+                        onDragEnd={() => setDragProject(null)}
+                        className={cn(
+                          'block truncate px-3 pb-1 pt-2 text-2xs font-medium uppercase tracking-wide transition-colors compact:pb-0.5 compact:pt-1.5',
+                          canDragProjectWindow(group.projectId) &&
+                            'cursor-grab active:cursor-grabbing',
+                          group.colour
+                            ? cn(appearanceColourClass(group.colour), 'hover:opacity-75')
+                            : 'text-fg-gold hover:text-fg',
+                          dragProject === group.projectId && 'opacity-50',
+                        )}
+                      >
+                        {group.name}
+                      </Link>
+                    </ContextMenuTrigger>
+                    <ProjectMenuBody
+                      projectId={group.projectId}
+                      name={group.name}
+                      colour={group.colour}
+                      actions={projectActions}
+                      editLabel={{
+                        label: 'Change project name',
+                        onSelect: () => setEditingName(group.projectId),
+                      }}
+                    />
+                  </ContextMenu>
+                ))}
               <CollapsibleSessions collapsed={dragProject !== null}>
                 <ul className="flex flex-col gap-0.5 overflow-hidden compact:gap-0">
                   {group.sessions.map((session) => (
@@ -361,12 +359,12 @@ export function SessionListBody({
                     <div
                       key={group.projectId}
                       data-session-project={group.projectId}
-                      className="mx-2 border-t border-border py-1 first:border-t-0"
+                      className="mx-2 py-1"
                     >
                       {/* Dimmer than a live group's header and inert: archived rows
                         are for finding one session again, not for navigating
                         projects (that is the live list's header, right above). */}
-                      {group.name !== '' && (
+                      {showProjectNames && group.name !== '' && (
                         <div
                           style={appearanceColourStyle(group.colour)}
                           className={cn(

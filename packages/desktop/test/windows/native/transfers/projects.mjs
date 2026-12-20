@@ -20,7 +20,7 @@ export async function checkProjectReturns({
     .dispatchEvent('contextmenu', { button: 2 });
   const [project] = await Promise.all([
     application.waitForEvent('window'),
-    host.getByRole('menuitem', { name: 'Open project in window', exact: true }).click(),
+    host.getByRole('menuitem', { name: 'Open project in new window', exact: true }).click(),
   ]);
   await expect.poll(() => draft(project)).toBe(text);
   await expect.poll(async () => Object.keys((await state()).pending).length).toBe(0);

@@ -1,8 +1,7 @@
-import { PuddleGlyph } from '../../../../components/puddle-glyph';
 import { sessionTabRef } from '@puddle/shared';
 import type { Account, Session } from '@puddle/shared';
-import { Archive, Bot, PanelRightOpen, Search, SquareTerminal } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Archive, PanelRightClose, PanelRightOpen, Search, SquareTerminal } from 'lucide-react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AgentIcon } from '../../../../components/agent-icon';
 import { InlineLabelEdit } from '../../../../components/inline-label-edit';
@@ -213,12 +212,12 @@ export function CollapsedSessionsRail({
   activeSessionId,
   onReorder,
   onPromote,
-  onExpand,
+  expanded,
+  onToggle,
+  showProjectNames,
   onShowArchived,
   onSearch,
-  onNewTerminal,
-  onNewSession,
-  onNewHuddle,
+  sessionActions,
   onArchived,
   onArchiveDrop,
   selection,
@@ -230,12 +229,12 @@ export function CollapsedSessionsRail({
   onReorder: (ids: string[]) => void;
   /** Double-click: pin the session's (preview) terminal tab. */
   onPromote: (id: string) => void;
-  onExpand: () => void;
+  expanded: boolean;
+  onToggle: () => void;
+  showProjectNames: boolean;
   onShowArchived: () => void;
   onSearch: () => void;
-  onNewTerminal: () => void;
-  onNewSession: () => void;
-  onNewHuddle?: () => void;
+  sessionActions: ReactNode;
   onArchived: (id: string) => void;
   /** A session dropped on the rail's archive icon: archive it (SPEC §12). */
   onArchiveDrop: (sessions: readonly string[]) => void;
@@ -249,7 +248,11 @@ export function CollapsedSessionsRail({
   const [dragProject, setDragProject] = useState<string | null>(null);
   const [editingAbbrev, setEditingAbbrev] = useState<string | null>(null);
   const abbreviationRail = useProjectAbbreviationSize(
-    JSON.stringify([groups.map(({ projectId, abbrev }) => [projectId, abbrev]), editingAbbrev]),
+    JSON.stringify([
+      showProjectNames,
+      groups.map(({ projectId, abbrev }) => [projectId, abbrev]),
+      editingAbbrev,
+    ]),
   );
   const patchProject = usePatchProject();
   const accountLabel = new Map(accounts.map((a) => [a.id, a.label]));
@@ -274,29 +277,13 @@ export function CollapsedSessionsRail({
       className="flex h-full min-h-0 w-9 shrink-0 flex-col items-center gap-[var(--ui-surface-gap)] overflow-hidden"
     >
       <div className="relative flex w-full shrink-0 flex-col items-center gap-1 compact:gap-0.5">
-        <ControlTray label="New sessions" variant="island" vertical>
+        <ControlTray label="Session controls" variant="island" vertical>
           <IconButton
-            icon={PanelRightOpen}
-            label="Show sessions"
-            onClick={onExpand}
+            icon={expanded ? PanelRightClose : PanelRightOpen}
+            label={expanded ? 'Hide sessions' : 'Show sessions'}
+            onClick={onToggle}
             tooltipSide="left"
           />
-          <div aria-hidden="true" className="mx-1 h-px self-stretch bg-border" />
-          <IconButton icon={Bot} label="New agent" onClick={onNewSession} tooltipSide="left" />
-          <IconButton
-            icon={SquareTerminal}
-            label="New terminal"
-            onClick={onNewTerminal}
-            tooltipSide="left"
-          />
-          {onNewHuddle && (
-            <IconButton
-              icon={PuddleGlyph}
-              label="New huddle"
-              onClick={onNewHuddle}
-              tooltipSide="left"
-            />
-          )}
           <IconButton icon={Search} label="Search sessions" onClick={onSearch} tooltipSide="left" />
         </ControlTray>
       </div>
@@ -322,62 +309,63 @@ export function CollapsedSessionsRail({
                 to go straight into the abbreviation editor, which picks one of
                 the menu's actions on the user's behalf; Change project
                 abbreviation is still one click away inside it). */}
-            {editingAbbrev === group.projectId ? (
-              <InlineLabelEdit
-                initial={group.abbrev}
-                maxLength={ABBREV_MAX}
-                className="w-full px-1 text-center text-2xs uppercase text-fg"
-                onCommit={(v) => commitAbbrev(group, v)}
-                onCancel={() => setEditingAbbrev(null)}
-              />
-            ) : (
-              <ContextMenu>
-                <Tooltip>
-                  <ContextMenuTrigger asChild>
-                    <TooltipTrigger asChild>
-                      <Link
-                        to={`/project/${group.projectId}`}
-                        data-sidebar-motion={`sessions-project-${group.projectId}`}
-                        style={appearanceColourStyle(group.colour)}
-                        {...menuOnDoubleClick()}
-                        draggable
-                        onDragStart={(e) => {
-                          if (beginProjectWindowDrag(e.dataTransfer, group.projectId)) return;
-                          e.dataTransfer.setData(PROJECT_MIME, group.projectId);
-                          setDragProject(group.projectId);
-                        }}
-                        onDragEnd={() => setDragProject(null)}
-                        className={cn(
-                          'w-full px-1 text-center text-2xs uppercase transition-colors',
-                          canDragProjectWindow(group.projectId) &&
-                            'cursor-grab active:cursor-grabbing',
-                          group.colour
-                            ? cn(appearanceColourClass(group.colour), 'hover:opacity-75')
-                            : 'text-fg-muted hover:text-fg',
-                          dragProject === group.projectId && 'opacity-50',
-                        )}
-                      >
-                        <ProjectAbbreviation text={group.abbrev} />
-                      </Link>
-                    </TooltipTrigger>
-                  </ContextMenuTrigger>
-                  <TooltipContent side="left">
-                    {group.name}
-                    {canDragProjectWindow(group.projectId) ? ' · Drag back to host' : ''}
-                  </TooltipContent>
-                </Tooltip>
-                <ProjectMenuBody
-                  projectId={group.projectId}
-                  name={group.name}
-                  colour={group.colour}
-                  actions={projectActions}
-                  editLabel={{
-                    label: 'Change project abbreviation',
-                    onSelect: () => setEditingAbbrev(group.projectId),
-                  }}
+            {showProjectNames &&
+              (editingAbbrev === group.projectId ? (
+                <InlineLabelEdit
+                  initial={group.abbrev}
+                  maxLength={ABBREV_MAX}
+                  className="w-full px-1 text-center text-2xs uppercase text-fg"
+                  onCommit={(v) => commitAbbrev(group, v)}
+                  onCancel={() => setEditingAbbrev(null)}
                 />
-              </ContextMenu>
-            )}
+              ) : (
+                <ContextMenu>
+                  <Tooltip>
+                    <ContextMenuTrigger asChild>
+                      <TooltipTrigger asChild>
+                        <Link
+                          to={`/project/${group.projectId}`}
+                          data-sidebar-motion={`sessions-project-${group.projectId}`}
+                          style={appearanceColourStyle(group.colour)}
+                          {...menuOnDoubleClick()}
+                          draggable
+                          onDragStart={(e) => {
+                            if (beginProjectWindowDrag(e.dataTransfer, group.projectId)) return;
+                            e.dataTransfer.setData(PROJECT_MIME, group.projectId);
+                            setDragProject(group.projectId);
+                          }}
+                          onDragEnd={() => setDragProject(null)}
+                          className={cn(
+                            'w-full px-1 text-center text-2xs uppercase transition-colors',
+                            canDragProjectWindow(group.projectId) &&
+                              'cursor-grab active:cursor-grabbing',
+                            group.colour
+                              ? cn(appearanceColourClass(group.colour), 'hover:opacity-75')
+                              : 'text-fg-muted hover:text-fg',
+                            dragProject === group.projectId && 'opacity-50',
+                          )}
+                        >
+                          <ProjectAbbreviation text={group.abbrev} />
+                        </Link>
+                      </TooltipTrigger>
+                    </ContextMenuTrigger>
+                    <TooltipContent side="left">
+                      {group.name}
+                      {canDragProjectWindow(group.projectId) ? ' · Drag back to host' : ''}
+                    </TooltipContent>
+                  </Tooltip>
+                  <ProjectMenuBody
+                    projectId={group.projectId}
+                    name={group.name}
+                    colour={group.colour}
+                    actions={projectActions}
+                    editLabel={{
+                      label: 'Change project abbreviation',
+                      onSelect: () => setEditingAbbrev(group.projectId),
+                    }}
+                  />
+                </ContextMenu>
+              ))}
             {group.sessions.length > 0 && (
               <CollapsibleSessions collapsed={dragProject !== null}>
                 <div className="flex flex-col items-center gap-1 overflow-hidden compact:gap-0.5">
@@ -438,6 +426,7 @@ export function CollapsedSessionsRail({
       {/* The rail's foot: sessions dragged here — glyphs above or centre tab
           chips — archive; a click opens the sidebar and its archived island. */}
       <RailArchiveTarget onArchiveDrop={onArchiveDrop} onShowArchived={onShowArchived} />
+      {sessionActions}
     </div>
   );
 }
