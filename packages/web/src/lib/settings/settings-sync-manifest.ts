@@ -61,6 +61,7 @@ export const SYNC_GROUPS: SyncGroup[] = [
       { key: 'terminalScrollback', store: 'client' },
       { key: 'projectBasedLayout', store: 'client' },
       { key: 'showAllProjectSessions', store: 'client' },
+      { key: 'sessionActivityGroups', store: 'client' },
     ],
   },
   {

@@ -59,6 +59,7 @@ export interface ClientSettings {
    * focused session list, and vice versa (see the load() migration).
    */
   showAllProjectSessions: boolean;
+  sessionActivityGroups: boolean;
 }
 
 export const DEFAULT_CLIENT_SETTINGS: ClientSettings = {
@@ -80,6 +81,7 @@ export const DEFAULT_CLIENT_SETTINGS: ClientSettings = {
   editorLinkSshHost: '',
   projectBasedLayout: true,
   showAllProjectSessions: true,
+  sessionActivityGroups: true,
 };
 
 const KEY = 'puddle.client-settings';

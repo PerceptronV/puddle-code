@@ -8,15 +8,17 @@ import { IconButton } from './sidebar/controls';
 import type { ProjectHeaderActions, SessionGroup, SidebarSessionSelection } from './sidebar/types';
 
 /**
- * Session list: a display-font title over the mono branch (git-branch icon) and
- * account (agent-brand icon) lines, live status glyphs, badges, lifecycle menu.
- * Sessions are grouped by project (a header per project in the cross-project
- * view); the list scrolls with no visible scrollbar while the controls stay
- * fixed. Archived sessions are not deleted — they collapse into a disclosure at
+ * The session list groups live rows by project and can surface waiting sessions
+ * ahead of them. Branch and account details stay available in each row’s tooltip. Archived sessions are not deleted — they collapse into a disclosure at
  * the bottom so they stay reachable (SPEC §4, §12).
  */
 export function SessionSidebar({
   showProjectNames,
+  activityGroups,
+  attentionExpanded,
+  onAttentionExpandedChange,
+  collapsedProjects,
+  onToggleProject,
   searching,
   setSearching,
   showArchived,
@@ -33,6 +35,11 @@ export function SessionSidebar({
   projectActions,
 }: {
   showProjectNames: boolean;
+  activityGroups: boolean;
+  attentionExpanded: boolean;
+  onAttentionExpandedChange: (expanded: boolean) => void;
+  collapsedProjects: ReadonlySet<string>;
+  onToggleProject: (key: string) => void;
   searching: boolean;
   setSearching: (value: boolean) => void;
   showArchived: boolean;
@@ -92,6 +99,11 @@ export function SessionSidebar({
       )}
       <SessionListBody
         showProjectNames={showProjectNames}
+        activityGroups={activityGroups}
+        attentionExpanded={attentionExpanded}
+        onAttentionExpandedChange={onAttentionExpandedChange}
+        collapsedProjects={collapsedProjects}
+        onToggleProject={onToggleProject}
         query={query}
         showArchived={showArchived}
         onShowArchivedChange={onShowArchivedChange}

@@ -1,9 +1,8 @@
 import { sessionTabRef } from '@puddle/shared';
 import type { Account, Session } from '@puddle/shared';
-import { Archive, PanelRightClose, PanelRightOpen, Search, SquareTerminal } from 'lucide-react';
+import { Archive, PanelRightClose, PanelRightOpen, Search } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { AgentIcon } from '../../../../components/agent-icon';
 import { InlineLabelEdit } from '../../../../components/inline-label-edit';
 import {
   ContextMenu,
@@ -25,6 +24,7 @@ import { SessionGlyph } from '../../../status/SessionGlyph';
 import { encodeTabTransfer, TAB_MIME } from '../../tabs/tab-transfer';
 import { ProjectAbbreviation, useProjectAbbreviationSize } from '../ProjectAbbreviation';
 import { SessionContextMenuBody, useSessionMenu } from '../SessionActions';
+import { SessionLabel } from './SessionLabel';
 import { SessionHoverList } from '../SessionHoverList';
 import { moveWithinGroups } from '../session-order';
 import { encodeSessionDrag, SESSION_DRAG_MIME, sessionsForDrag } from '../session-selection';
@@ -66,41 +66,6 @@ function RailArchiveTarget({
         Show archived sessions, or drop selected sessions here to archive them
       </TooltipContent>
     </Tooltip>
-  );
-}
-
-/** Name over branch over agent · account — the tooltip for a collapsed dot. */
-function SessionLabel({ session, accountLabel }: { session: Session; accountLabel?: string }) {
-  const renderTitle = useSessionTitleRenderer();
-  return (
-    <span className="flex flex-col">
-      <span>{renderTitle(session)}</span>
-      <span className="text-2xs text-fg-muted">{session.branch}</span>
-      <span className="mt-0.5 flex items-center gap-1 text-2xs text-fg-muted">
-        {session.kind === 'huddle' ? (
-          <span>huddle</span>
-        ) : session.kind === 'terminal' ? (
-          <>
-            {session.detected_agent_type ? (
-              <AgentIcon type={session.detected_agent_type} className="size-3 shrink-0" />
-            ) : (
-              <SquareTerminal className="size-3 shrink-0" />
-            )}
-            <span>
-              {session.detected_agent_type
-                ? `${session.detected_agent_type} · terminal`
-                : 'terminal'}
-            </span>
-          </>
-        ) : (
-          <>
-            <AgentIcon type={session.agent_type ?? ''} className="size-3 shrink-0" />
-            <span>{session.agent_type}</span>
-            {accountLabel && <span> · {accountLabel}</span>}
-          </>
-        )}
-      </span>
-    </span>
   );
 }
 

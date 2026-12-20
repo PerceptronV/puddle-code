@@ -114,6 +114,10 @@
   --violet-600: #6d4fc4; /* derived: deep step */
 }
 
+:root {
+  --chrome-hover-fill: color-mix(in srgb, var(--bg-pane) 68%, transparent);
+}
+
 /* Workspace panels paint the tint once, behind their editor or terminal. */
 [data-translucent-panels='true'] {
   --workspace-panel-fill: color-mix(in srgb, var(--bg-pane) 81%, transparent);

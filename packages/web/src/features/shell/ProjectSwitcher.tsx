@@ -53,6 +53,7 @@ export function ProjectSwitcher() {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
+                data-wallpaper-ink=""
                 className="shell-project [-webkit-app-region:no-drag]"
                 onPointerDownCapture={() => setTargetId(current.id)}
                 onContextMenu={() => setTargetId(current.id)}

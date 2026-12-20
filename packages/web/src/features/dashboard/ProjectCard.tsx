@@ -30,6 +30,7 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { ABBREV_MAX, normaliseAbbrev, projectAbbrev } from '../../lib/project-abbrev';
 import { useDaemonVersion, usePatchProject, useSessions } from '../../lib/queries/queries';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../components/ui/tooltip';
 import { cn } from '../../lib/utils';
 
 import { ProjectCardContent, projectCardSurface } from './ProjectCardContent';
@@ -47,19 +48,23 @@ function CardIconButton({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onClick();
-      }}
-      className="flex items-center rounded-md p-1.5 text-fg-muted transition-colors hover:bg-ground hover:text-fg"
-    >
-      <Icon className="size-4" />
-    </button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onClick();
+          }}
+          className="flex items-center rounded-md p-1.5 text-fg-muted transition-colors hover:bg-[var(--chrome-hover-fill)] hover:text-fg"
+        >
+          <Icon className="size-4" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   );
 }
 

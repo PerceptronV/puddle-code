@@ -1,6 +1,6 @@
-import { type ReactNode, type ComponentType } from 'react';
+import { type ReactNode, type ComponentType, type ComponentPropsWithRef } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../../components/ui/tooltip';
-import { Bot, SquareTerminal } from 'lucide-react';
+import { Bot, ChevronRight, SquareTerminal } from 'lucide-react';
 import { PuddleGlyph } from '../../../../components/puddle-glyph';
 import { cn } from '../../../../lib/utils';
 
@@ -11,13 +11,16 @@ import { cn } from '../../../../lib/utils';
  */
 export function CollapsibleSessions({
   collapsed,
+  id,
   children,
 }: {
   collapsed: boolean;
+  id?: string;
   children: ReactNode;
 }) {
   return (
     <div
+      id={id}
       data-session-accordion
       data-collapsed={collapsed}
       inert={collapsed}
@@ -29,6 +32,68 @@ export function CollapsibleSessions({
     >
       <div className="min-h-0 overflow-hidden">{children}</div>
     </div>
+  );
+}
+
+export function ProjectSessionsToggle({
+  name,
+  collapsed,
+  controls,
+  onClick,
+}: {
+  name: string;
+  collapsed: boolean;
+  controls: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${name}`}
+      aria-expanded={!collapsed}
+      aria-controls={controls}
+      onClick={onClick}
+      className="grid size-5 shrink-0 cursor-pointer place-items-center rounded-md text-fg-muted hover:bg-explorer-hover hover:text-fg"
+    >
+      <ChevronRight
+        className={cn('size-3 transition-transform', !collapsed && 'rotate-90')}
+        aria-hidden
+      />
+    </button>
+  );
+}
+
+export function SessionIslandToggle({
+  icon: Icon,
+  label,
+  count,
+  expanded,
+  className,
+  ...props
+}: ComponentPropsWithRef<'button'> & {
+  icon: ComponentType<{ className?: string }>;
+  label: string;
+  count: number;
+  expanded: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={expanded}
+      className={cn(
+        'flex w-full shrink-0 cursor-pointer items-center gap-1.5 px-3 py-1.5 text-2xs uppercase tracking-wide text-fg-gold transition-colors hover:text-fg',
+        className,
+      )}
+      {...props}
+    >
+      <ChevronRight
+        className={cn('size-3 transition-transform', expanded && 'rotate-90')}
+        aria-hidden
+      />
+      <Icon className="size-3" />
+      <span>{label}</span>
+      <span className="ml-auto tabular-nums">{count}</span>
+    </button>
   );
 }
 
@@ -79,6 +144,7 @@ export function SessionCreateActions({
     <div
       role="group"
       aria-label="Create sessions"
+      data-wallpaper-ink=""
       className="session-create-actions flex shrink-0 flex-col items-center gap-1"
     >
       <IconButton icon={Bot} label="New agent" onClick={onNewSession} tooltipSide={tooltipSide} />

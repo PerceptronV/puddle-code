@@ -91,6 +91,7 @@ try {
           id: '00000000-0000-4000-8000-000000000004',
           title: 'Review a long session title across the icon and warning columns in the sidebar',
           native_sync: 'fallback',
+          status: 'waiting_input',
         },
       ],
     );
@@ -113,15 +114,23 @@ try {
     const clip = label.parentElement.getBoundingClientRect();
     return {
       titleLeft: label.getBoundingClientRect().left,
-      branchLeft: row.querySelector('.lucide-git-branch').getBoundingClientRect().left,
-      glyphLeft: row.querySelector('.status-glyph').getBoundingClientRect().left,
+      glyphLeft: row.parentElement.querySelector('.status-glyph').getBoundingClientRect().left,
       warningRight: row.querySelector('.lucide-triangle-alert').getBoundingClientRect().right,
       clipLeft: clip.left,
       clipRight: clip.right,
       labelWidth: label.scrollWidth,
+      textOverflow: getComputedStyle(label).overflowX,
     };
   });
-  assert.equal(resting.titleLeft, resting.branchLeft);
+  assert.equal(resting.textOverflow, 'visible');
+  assert.ok(resting.titleLeft > resting.glyphLeft);
+  const timestamp = sessions
+    .locator('[data-session-hover]')
+    .filter({ hasText: 'Review a long session title' })
+    .locator('time');
+  assert.match(await timestamp.innerText(), /\d+d ago/);
+  const timeBounds = await timestamp.boundingBox();
+  assert.ok(Math.abs(timeBounds.x + timeBounds.width - resting.clipRight) <= 1);
   assert.ok(resting.clipLeft <= resting.glyphLeft);
   assert.ok(resting.clipRight >= resting.warningRight);
   await longTitle.hover();
@@ -129,6 +138,60 @@ try {
     .poll(async () => (await longTitle.boundingBox()).x + resting.labelWidth)
     .toBeLessThanOrEqual(resting.clipRight + 1);
   assert.ok((await longTitle.boundingBox()).x < resting.glyphLeft);
+  const attention = sessions.getByRole('region', { name: 'Attention' });
+  await attention.getByText(/^Review a long session title/).waitFor();
+  const attentionToggle = attention.getByRole('button', { name: 'Attention 1' });
+  await attentionToggle.click();
+  assert.equal(await attentionToggle.getAttribute('aria-expanded'), 'false');
+  await attentionToggle.click();
+  await attention.getByText(/^Review a long session title/).waitFor();
+
+  await actionTray.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await page.getByRole('switch', { name: 'Session activity groups' }).click();
+  await page
+    .getByRole('dialog', { name: 'Settings' })
+    .getByRole('button', { name: 'Close' })
+    .click();
+  await attention.waitFor({ state: 'detached' });
+  const selectionIcon = sessions.getByRole('button', {
+    name: /^Select sessions starting with Review a long session/,
+  });
+  await page.mouse.move(0, 0);
+  assert.equal(
+    await selectionIcon.evaluate((icon) => getComputedStyle(icon).backdropFilter),
+    'blur(3px)',
+  );
+  await selectionIcon.click();
+  const selectionMenu = page.getByRole('dialog', { name: 'Select sessions' });
+  assert.equal(await selectionMenu.getByRole('checkbox', { checked: true }).count(), 1);
+  await selectionMenu.getByRole('button', { name: 'Select all', exact: true }).click();
+  assert.equal(await selectionMenu.getByRole('checkbox', { checked: true }).count(), 3);
+  await page.keyboard.press('Escape');
+  await selectionIcon.click({ button: 'right' });
+  const batch = page.locator('[role="menu"][data-state="open"]');
+  await batch
+    .getByText('In-agent conversation switches are not synchronised', { exact: true })
+    .waitFor();
+  await batch.getByRole('menuitem', { name: /Archive all/ }).waitFor();
+  await batch.getByRole('menuitem', { name: /Stop running sessions/ }).waitFor();
+  await batch.getByRole('menuitem', { name: /Resume stopped sessions/ }).waitFor();
+  await page.keyboard.press('Escape');
+  await selectionIcon.click();
+  await selectionMenu.getByRole('button', { name: 'Select none', exact: true }).click();
+  assert.equal(await selectionMenu.getByRole('checkbox', { checked: true }).count(), 0);
+  await page.keyboard.press('Escape');
+  const collapsePuddle = sessions.getByRole('button', {
+    name: 'Collapse puddle sessions',
+    exact: true,
+  });
+  await collapsePuddle.click();
+  assert.equal(
+    await sessions.getByRole('link', { name: /Review a long session title/ }).count(),
+    0,
+  );
+  await sessions.getByRole('button', { name: 'Expand puddle sessions', exact: true }).click();
+  await sessions.getByRole('link', { name: /Review a long session title/ }).waitFor();
   const switcher = page.getByRole('button', { name: /Switch project, current project/ });
   const projectMenu = async () => {
     await switcher.click();
@@ -176,10 +239,13 @@ try {
       .evaluate((el) => getComputedStyle(el).borderTopWidth),
     '0px',
   );
-  await page.evaluate(async () => {
-    const { updateClientSettings } = await import('/src/lib/settings/client-settings.ts');
-    updateClientSettings({ showAllProjectSessions: false });
-  });
+  await actionTray.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await page.getByRole('switch', { name: 'All projects in the session list' }).click();
+  await page
+    .getByRole('dialog', { name: 'Settings' })
+    .getByRole('button', { name: 'Close' })
+    .click();
   await sessions.getByRole('link', { name: 'puddle', exact: true }).waitFor({ state: 'detached' });
   assert.equal(await archive.getByText('puddle', { exact: true }).count(), 0);
   await archive.getByText('Archived test session', { exact: true }).waitFor();
@@ -192,20 +258,22 @@ try {
     );
     const surface = await sessions.locator('.canvas-tool-body').evaluate((el) => {
       const frame = el.closest('.canvas-tool');
+      const list = el.querySelector('.workspace-panel');
+      const archive = el.querySelector('[data-session-archive-island]');
       return {
-        topInset: el.getBoundingClientRect().top - frame.getBoundingClientRect().top,
-        inset: el.getBoundingClientRect().left - frame.getBoundingClientRect().left,
-        listFill: getComputedStyle(el.querySelector('.workspace-surface')).backgroundColor,
-        fill: getComputedStyle(el).backgroundColor,
+        listFill: getComputedStyle(list).backgroundColor,
+        listBorder: getComputedStyle(list).borderTop,
+        listBlur: getComputedStyle(list, '::before').backdropFilter,
+        archiveInList: list.contains(archive),
         frame: getComputedStyle(frame).backgroundColor,
         outline: getComputedStyle(frame).outlineStyle,
       };
     });
-    assert.equal(surface.topInset, 1);
-    assert.equal(surface.inset, 1);
-    assert.equal(surface.fill, 'rgba(0, 0, 0, 0)');
-    assert.equal(surface.listFill, surface.fill);
-    assert.notEqual(surface.frame, surface.fill);
+    assert.equal(surface.frame, 'rgba(0, 0, 0, 0)');
+    assert.notEqual(surface.listFill, surface.frame);
+    assert.ok(surface.archiveInList);
+    assert.equal(surface.listBlur, 'blur(4px)');
+    assert.match(surface.listBorder, /^1px solid/);
     assert.equal(surface.outline, 'none');
     assert.equal(
       await page.locator('.host-header').evaluate((el) => getComputedStyle(el).backgroundColor),
@@ -335,11 +403,16 @@ try {
   );
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
 
+  await actionTray.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  await page.getByRole('switch', { name: 'Project-based layout' }).click();
+  await page
+    .getByRole('dialog', { name: 'Settings' })
+    .getByRole('button', { name: 'Close' })
+    .click();
   await page.evaluate(async () => {
     const { currentProfileId } = await import('/src/features/profile/profile-store.ts');
-    const { updateClientSettings } = await import('/src/lib/settings/client-settings.ts');
     const { queryClient } = await import('/src/lib/queries/client.ts');
-    updateClientSettings({ projectBasedLayout: false });
     const profile = currentProfileId();
     queryClient.setQueryData(
       ['layouts', profile, 'none'],
@@ -366,6 +439,11 @@ try {
   assert.equal(await page.locator('header.host-header').count(), 0);
   await page.getByText('UI preview · sample data', { exact: true }).waitFor();
   await page.waitForFunction(() => document.title === 'Home — UI preview · sample data');
+  const homeCard = page.locator('.desk-folders a').first();
+  assert.equal(
+    await homeCard.evaluate((card) => getComputedStyle(card).backdropFilter),
+    'blur(6px)',
+  );
   const homeControls = page.getByRole('group', { name: 'Project actions' });
   await homeControls.getByRole('button', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
@@ -374,11 +452,7 @@ try {
   assert.equal(await page.title(), 'Home — UI preview · sample data');
   await homeControls.locator('.profile-trigger').click();
   await page.getByRole('dialog').waitFor();
-  await page.keyboard.press('Escape');
-  await page.evaluate(async () => {
-    const { profileStore } = await import('/src/features/profile/profile-store.ts');
-    profileStore.set(null);
-  });
+  await page.getByRole('button', { name: 'Switch profile' }).click();
   await page.waitForFunction(() => document.title === 'Choose Profile — UI preview · sample data');
   assert.deepEqual(errors, []);
   console.log(

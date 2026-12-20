@@ -1,5 +1,4 @@
 import type { Session } from '@puddle/shared';
-import { FolderX, GitBranch, MessageCircleX, ShieldOff, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router';
 import { HoverMarquee } from '../../../../components/hover-marquee';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../../components/ui/tooltip';
@@ -7,6 +6,10 @@ import { cn } from '../../../../lib/utils';
 import { relativeTime } from '../../../history/history-logic';
 import { useSessionTitleRenderer } from '../../../profile/use-session-title';
 import { SessionGlyph } from '../../../status/SessionGlyph';
+import { sessionLifecycle } from '../lifecycle';
+import { SessionLabel } from './SessionLabel';
+import { SessionSelectionMenu } from './SessionSelectionMenu';
+import { sessionAlerts } from '../session-alerts';
 import { SessionActionsEllipsis, SessionContextMenu } from '../SessionActions';
 import type { SidebarSessionSelection } from './types';
 
@@ -21,9 +24,9 @@ export function SessionRow({
   onPromote,
   onArchived,
   selectedIds,
+  visibleSessions,
   selection,
   ellipsis,
-  lastActive = false,
 }: {
   session: Session;
   activeSessionId: string | null;
@@ -32,6 +35,7 @@ export function SessionRow({
   onPromote?: (id: string) => void;
   onArchived: (id: string) => void;
   selectedIds?: readonly string[];
+  visibleSessions?: readonly Session[];
   selection?: SidebarSessionSelection;
   /** Whether to mount the hover ellipsis (archived rows omit it). */
   ellipsis: boolean;
@@ -44,119 +48,125 @@ export function SessionRow({
 }) {
   const renderTitle = useSessionTitleRenderer();
   const selected = selection?.ids.has(session.id) ?? false;
+  const selectedSessions = visibleSessions?.filter(({ id }) => selectedIds?.includes(id)) ?? [];
   const batch =
-    selection && selected && selectedIds && selectedIds.length > 1
-      ? { sessionIds: selectedIds, archiveAll: selection.onArchive }
+    selection && selected && selectedSessions.length > 1
+      ? {
+          sessionIds: selectedSessions.map(({ id }) => id),
+          archiveAll: selection.onArchive,
+          lifecycle: selection.onLifecycle,
+          resumeIds: selectedSessions
+            .filter((item) => sessionLifecycle(item).resumable)
+            .map(({ id }) => id),
+          stopIds: selectedSessions
+            .filter((item) => sessionLifecycle(item).live)
+            .map(({ id }) => id),
+        }
       : undefined;
-  const kindLabel = session.kind === 'agent' ? (session.agent_type ?? 'agent') : session.kind;
-  // An archived row trades its account for its last activity — the account is
-  // fixed for the session's life and interesting while it runs; once archived,
-  // when you last touched it is what tells the list apart.
-  const suffix = lastActive
-    ? session.last_activity_at === null
-      ? ''
-      : ` · ${relativeTime(session.last_activity_at)}`
-    : session.account_id !== null && accountLabel.has(session.account_id)
-      ? ` · ${accountLabel.get(session.account_id)}`
-      : '';
+  const activity = session.last_activity_at ?? session.created_at;
+  const account = session.account_id === null ? undefined : accountLabel.get(session.account_id);
   return (
     <SessionContextMenu session={session} onArchived={onArchived} batch={batch}>
       {(menu) => (
-        <Link
-          // draggable=false: let the <li> own the drag (reorder), not the
-          // anchor's native "drag the URL" behaviour. Click still navigates — to
-          // its own project, so the cross-project list switches projects too.
-          draggable={false}
-          // Single click = preview terminal (via navigation); double click
-          // pins it, matching the file tree's single/double-click semantics.
-          onClick={(e) => {
-            if (!selection) return;
-            const modified = e.shiftKey || e.metaKey || e.ctrlKey;
-            selection.onSelect(session.id, {
-              shift: e.shiftKey,
-              toggle: e.metaKey || e.ctrlKey,
-            });
-            if (modified) e.preventDefault();
-          }}
-          onDoubleClick={onPromote && (() => onPromote(session.id))}
+        <div
+          className="session-list-row relative"
           onContextMenu={() => {
             if (selection && !selected) selection.onSelectOnly(session.id);
           }}
-          to={`/project/${session.project_id}/session/${session.id}`}
-          data-sidebar-motion={`sessions-item-${session.id}`}
-          data-session-hover
-          data-session-active={session.id === activeSessionId || undefined}
-          aria-selected={selection ? selected : undefined}
-          className={cn(
-            'session-hover-row sidebar-row group relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center px-2 py-2 transition-colors compact:py-1.5',
-            (selected || session.id === activeSessionId) && 'bg-explorer-selection',
-          )}
         >
-          <SessionGlyph
-            className="col-start-1 row-span-3 row-start-1 mr-[var(--ui-item-gap)]"
-            status={session.status}
-            kind={session.kind}
-            agentType={session.agent_type}
-            detectedAgentType={session.detected_agent_type}
-            stale={session.stale_running}
-          />
-          {/* Clip the scrolling title at the row edges. Its starting column
-              still lines up with the branch and session kind. */}
-          <HoverMarquee
-            text={renderTitle(session)}
-            containerClassName="col-span-3 col-start-1 row-start-1 grid grid-cols-subgrid"
-            className="col-span-2 col-start-2 min-w-0 font-sans text-xs text-fg"
-            hoverClass={ROW_MARQUEE}
-          />
-          <span className="col-start-2 row-start-2 flex items-center gap-1 text-2xs text-fg-muted">
-            <GitBranch className="size-3 shrink-0 text-fg-gold" />
-            <HoverMarquee text={session.branch} hoverClass={ROW_MARQUEE} />
-          </span>
-          <span className="col-start-2 row-start-3 flex items-center gap-1 text-2xs text-fg-muted">
-            <HoverMarquee text={`${kindLabel}${suffix}`} hoverClass={ROW_MARQUEE} />
-          </span>
-          <span className="col-start-3 row-span-3 row-start-1 flex items-center gap-[var(--ui-item-gap)] pl-[var(--ui-item-gap)] empty:hidden">
-            {session.skip_permissions && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <ShieldOff className="size-3.5 shrink-0 text-warning" />
-                </TooltipTrigger>
-                <TooltipContent>Running with permission prompts skipped</TooltipContent>
-              </Tooltip>
-            )}
-            {session.worktree_missing && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <FolderX className="size-3.5 shrink-0 text-interrupted" />
-                </TooltipTrigger>
-                <TooltipContent>Worktree directory is gone — archive only</TooltipContent>
-              </Tooltip>
-            )}
-            {session.conversation_missing && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <MessageCircleX className="size-3.5 shrink-0 text-interrupted" />
-                </TooltipTrigger>
-                <TooltipContent>Native conversation is missing — resume unavailable</TooltipContent>
-              </Tooltip>
-            )}
-            {session.native_sync === 'fallback' && session.status !== 'archived' && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <TriangleAlert className="size-3.5 shrink-0 text-fg-muted" />
-                </TooltipTrigger>
-                <TooltipContent>In-agent conversation switches are not synchronised</TooltipContent>
-              </Tooltip>
-            )}
-          </span>
-          {/* Float over the row without changing title width. Keep the island
-              visible while focused or while its menu is open. */}
-          {ellipsis && (
-            <span className="absolute right-2 top-1/2 z-10 -translate-y-1/2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto has-[[data-state=open]]:opacity-100 has-[[data-state=open]]:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto">
-              <SessionActionsEllipsis menu={menu} />
-            </span>
+          {selection && visibleSessions && (
+            <SessionSelectionMenu
+              session={session}
+              accountLabel={account}
+              sessions={visibleSessions}
+              selection={selection}
+            />
           )}
-        </Link>
+          <Link
+            // draggable=false: let the <li> own the drag (reorder), not the
+            // anchor's native "drag the URL" behaviour. Click still navigates — to
+            // its own project, so the cross-project list switches projects too.
+            draggable={false}
+            // Single click = preview terminal (via navigation); double click
+            // pins it, matching the file tree's single/double-click semantics.
+            onClick={(e) => {
+              if (!selection) return;
+              const modified = e.shiftKey || e.metaKey || e.ctrlKey;
+              selection.onSelect(
+                session.id,
+                {
+                  shift: e.shiftKey,
+                  toggle: e.metaKey || e.ctrlKey,
+                },
+                e.shiftKey ? visibleSessions?.map(({ id }) => id) : undefined,
+              );
+              if (modified) e.preventDefault();
+            }}
+            onDoubleClick={onPromote && (() => onPromote(session.id))}
+            to={`/project/${session.project_id}/session/${session.id}`}
+            data-sidebar-motion={`sessions-item-${session.id}`}
+            data-session-hover
+            data-session-active={session.id === activeSessionId || undefined}
+            aria-description={`${session.branch}${account ? ` · ${account}` : ''}`}
+            aria-selected={selection ? selected : undefined}
+            className={cn(
+              'session-hover-row sidebar-row group relative grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center px-2 py-1.5 transition-colors',
+              (selected || session.id === activeSessionId) && 'bg-explorer-selection',
+            )}
+          >
+            {!selection && (
+              <SessionGlyph
+                className="session-static-glyph z-[1] col-start-1 row-start-1 size-5 justify-self-start rounded-md"
+                status={session.status}
+                kind={session.kind}
+                agentType={session.agent_type}
+                detectedAgentType={session.detected_agent_type}
+                stale={session.stale_running}
+              />
+            )}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="col-span-3 col-start-1 row-start-1 grid min-w-0 grid-cols-subgrid">
+                  <HoverMarquee
+                    text={renderTitle(session)}
+                    containerClassName="col-span-3 col-start-1 grid grid-cols-subgrid"
+                    className="col-start-2 text-xs text-fg"
+                    hoverClass={ROW_MARQUEE}
+                  />
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                <SessionLabel session={session} accountLabel={account} />
+              </TooltipContent>
+            </Tooltip>
+            <span className="session-row-details pointer-events-none z-[1] col-start-3 row-start-1 flex items-center gap-1 pl-1.5">
+              {sessionAlerts(session).map(({ icon: Icon, label, tone }) => (
+                <Tooltip key={label}>
+                  <TooltipTrigger asChild>
+                    <Icon
+                      className={cn('pointer-events-auto size-3.5 shrink-0', tone)}
+                      aria-label={label}
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent>{label}</TooltipContent>
+                </Tooltip>
+              ))}
+              <time
+                dateTime={activity}
+                className="shrink-0 whitespace-nowrap text-2xs tabular-nums text-fg-muted"
+              >
+                {relativeTime(activity, undefined, { alwaysRelative: true })}
+              </time>
+            </span>
+            {/* Float over the row without changing title width. Keep the island
+              visible while focused or while its menu is open. */}
+            {ellipsis && (
+              <span className="absolute right-2 top-1/2 z-10 -translate-y-1/2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto has-[[data-state=open]]:opacity-100 has-[[data-state=open]]:pointer-events-auto pointer-coarse:opacity-100 pointer-coarse:pointer-events-auto">
+                <SessionActionsEllipsis menu={menu} />
+              </span>
+            )}
+          </Link>
+        </div>
       )}
     </SessionContextMenu>
   );

@@ -1,3 +1,4 @@
+import { useWallpaperInk } from '../host/background/chrome-contrast';
 import { LandscapeWallpaper } from '../host/background/LandscapeWallpaper';
 import { useBackgroundUrl, useHostBackground } from '../host/background/preferences';
 import '../host/background/background.css';
@@ -173,7 +174,7 @@ function HomeButton() {
 
   if (editing && label !== undefined) {
     return (
-      <div className={box}>
+      <div className={box} data-wallpaper-ink="">
         {mark}
         <InlineLabelEdit
           initial={host.data?.displayName ?? label}
@@ -188,7 +189,12 @@ function HomeButton() {
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
-        <Link to="/" className={box} aria-label={label ? label + ', all projects' : 'All projects'}>
+        <Link
+          to="/"
+          className={box}
+          data-wallpaper-ink=""
+          aria-label={label ? label + ', all projects' : 'All projects'}
+        >
           {mark}
           {label !== undefined && (
             <span
@@ -237,6 +243,7 @@ function CommandField() {
       aria-label="Open command palette"
       title="Open command palette"
       onClick={openCommandPalette}
+      data-wallpaper-ink=""
       className="shell-command [-webkit-app-region:no-drag]"
     >
       <Search aria-hidden="true" />
@@ -298,6 +305,7 @@ function ShellBody() {
     background.pattern === 'image' ? background.image?.cropped : undefined,
   );
   const projectDrop = useProjectWindowDrop();
+  useWallpaperInk(projectDrop.ref, background.pattern, image);
   useStatusCacheSync();
   useLocalSyncEngine();
   useWaitingNotifications();

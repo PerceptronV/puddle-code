@@ -533,6 +533,10 @@ function WorkspaceInner() {
   };
   const [searchingSessions, setSearchingSessions] = useState(false);
   const [showArchivedSessions, setShowArchivedSessions] = useState(false);
+  const [attentionExpanded, setAttentionExpanded] = useState(true);
+  const [collapsedSessionProjects, setCollapsedSessionProjects] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
 
   // Insert a Scratchpad entry into the focused terminal's stdin, wrapped in
   // bracketed-paste so a multi-line prompt lands as one paste and the agent
@@ -816,6 +820,18 @@ function WorkspaceInner() {
   const sessionsPanel = (
     <SessionSidebar
       showProjectNames={showAllSessions}
+      activityGroups={clientSettingsNow.sessionActivityGroups}
+      attentionExpanded={attentionExpanded}
+      onAttentionExpandedChange={setAttentionExpanded}
+      collapsedProjects={collapsedSessionProjects}
+      onToggleProject={(key) =>
+        setCollapsedSessionProjects((current) => {
+          const next = new Set(current);
+          if (next.has(key)) next.delete(key);
+          else next.add(key);
+          return next;
+        })
+      }
       searching={searchingSessions}
       setSearching={setSearchingSessions}
       showArchived={showArchivedSessions}

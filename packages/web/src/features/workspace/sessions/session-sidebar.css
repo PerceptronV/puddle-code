@@ -25,3 +25,19 @@
   position: relative;
   z-index: 1;
 }
+
+.session-selection-trigger {
+  left: calc(var(--ui-list-inset) + 0.125rem);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.session-row-details {
+  background: var(--chrome-hover-fill);
+  backdrop-filter: blur(3px);
+  border-radius: var(--ui-radius);
+}
+
+:is(.session-selection-trigger, .session-static-glyph) {
+  background: var(--chrome-hover-fill);
+  backdrop-filter: blur(3px);
+}

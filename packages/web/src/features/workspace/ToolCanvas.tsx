@@ -66,7 +66,11 @@ export function ToolCanvas({
       maxSize="60%"
     >
       <section
-        className="canvas-tool workspace-surface workspace-panel"
+        className={
+          selected.key === 'sessions'
+            ? 'canvas-tool canvas-session-islands'
+            : 'canvas-tool workspace-surface workspace-panel'
+        }
         aria-label={selected.name + ' tool'}
       >
         <ContentMotion className="canvas-tool-body" motionKey={selected.name}>
@@ -84,37 +88,39 @@ export function ToolCanvas({
   return (
     <section className="tool-canvas" aria-label="Editor canvas" data-dock={position}>
       <nav className="canvas-tools" aria-label="Canvas tools">
-        {tools.map(({ key, name, icon: Icon }) => (
-          <Tooltip key={name}>
-            <ContextMenu>
-              <ContextMenuTrigger asChild disabled={key !== tool}>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label={'Show ' + name.toLowerCase()}
-                    aria-pressed={key === tool}
-                    onClick={() => onSelect(key === tool ? null : key)}
-                  >
-                    <Icon aria-hidden="true" />
-                  </button>
-                </TooltipTrigger>
-              </ContextMenuTrigger>
-              <ContextMenuContent>
-                {key === 'sessions' && (
-                  <ContextMenuItem onSelect={onSearchSessions}>Search sessions</ContextMenuItem>
-                )}
-                {SIDEBAR_POSITIONS.filter((side) => side !== position).map((side) => (
-                  <ContextMenuItem key={side} onSelect={() => onMove(side)}>
-                    Move sidebar to {side}
-                  </ContextMenuItem>
-                ))}
-              </ContextMenuContent>
-            </ContextMenu>
-            <TooltipContent side={below ? 'top' : position === 'right' ? 'left' : 'right'}>
-              {name}
-            </TooltipContent>
-          </Tooltip>
-        ))}
+        <div className="canvas-tool-selectors" data-wallpaper-ink="">
+          {tools.map(({ key, name, icon: Icon }) => (
+            <Tooltip key={name}>
+              <ContextMenu>
+                <ContextMenuTrigger asChild disabled={key !== tool}>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={'Show ' + name.toLowerCase()}
+                      aria-pressed={key === tool}
+                      onClick={() => onSelect(key === tool ? null : key)}
+                    >
+                      <Icon aria-hidden="true" />
+                    </button>
+                  </TooltipTrigger>
+                </ContextMenuTrigger>
+                <ContextMenuContent>
+                  {key === 'sessions' && (
+                    <ContextMenuItem onSelect={onSearchSessions}>Search sessions</ContextMenuItem>
+                  )}
+                  {SIDEBAR_POSITIONS.filter((side) => side !== position).map((side) => (
+                    <ContextMenuItem key={side} onSelect={() => onMove(side)}>
+                      Move sidebar to {side}
+                    </ContextMenuItem>
+                  ))}
+                </ContextMenuContent>
+              </ContextMenu>
+              <TooltipContent side={below ? 'top' : position === 'right' ? 'left' : 'right'}>
+                {name}
+              </TooltipContent>
+            </Tooltip>
+          ))}
+        </div>
         {sessionActions}
       </nav>
       <Group

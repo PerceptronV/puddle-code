@@ -7,6 +7,7 @@ import './control-tray.css';
 /** A shared control group, with an optional island surface, in either orientation. */
 export function ControlTray({
   label,
+  wallpaperInk,
   motionId,
   vertical = false,
   variant = 'actions',
@@ -14,6 +15,7 @@ export function ControlTray({
   children,
 }: {
   label: string;
+  wallpaperInk?: boolean;
   /** Stable identity within a TrayMotionProvider; labels are not identities. */
   motionId?: string;
   vertical?: boolean;
@@ -27,6 +29,7 @@ export function ControlTray({
     <div
       ref={trayRef}
       role="group"
+      data-wallpaper-ink={wallpaperInk ? '' : undefined}
       data-variant={variant}
       aria-label={label}
       className={cn(

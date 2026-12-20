@@ -50,13 +50,13 @@ html.sidebar-transition .canvas-tool {
   flex: 1;
   overflow: hidden;
 }
-.canvas-tool-body .workspace-surface {
+.canvas-tool:not(.canvas-session-islands) .canvas-tool-body .workspace-surface {
   border: 0;
   background: transparent;
   border-radius: 0;
 }
 /* The outer tool panel already blurs the workspace behind the whole sidebar. */
-.canvas-tool-body .workspace-panel::before {
+.canvas-tool:not(.canvas-session-islands) .canvas-tool-body .workspace-panel::before {
   content: none;
 }
 .sidebar-target-actions {
@@ -87,7 +87,7 @@ html.sidebar-transition .canvas-tool {
   width: var(--ui-tool-button-size);
   height: var(--ui-tool-button-size);
   cursor: pointer;
-  color: var(--text-secondary);
+  color: var(--wallpaper-ink, var(--text-secondary));
   border-radius: var(--ui-radius);
 }
 .canvas-tools svg {
@@ -95,8 +95,9 @@ html.sidebar-transition .canvas-tool {
   height: 1rem;
 }
 .canvas-tools button:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  background: var(--chrome-hover-fill);
+  backdrop-filter: blur(4px);
+  color: var(--wallpaper-ink, var(--text-primary));
 }
 .canvas-tools button[aria-pressed='true'] {
   color: var(--nav-selection-ink);
@@ -116,4 +117,15 @@ html.sidebar-transition .canvas-tool {
   flex-direction: row;
   margin-block-start: 0;
   margin-inline-start: auto;
+}
+
+.canvas-tool-selectors {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+}
+.tool-canvas[data-dock='bottom'] .canvas-tool-selectors {
+  flex-direction: row;
 }

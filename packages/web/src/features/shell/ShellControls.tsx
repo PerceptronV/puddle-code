@@ -20,6 +20,7 @@ export function ShellControls({
 }) {
   return (
     <ControlTray
+      wallpaperInk
       label={home ? 'Project actions' : 'Workspace controls'}
       className={cn(
         'shell-header-actions h-full justify-self-end rounded-none!',

@@ -148,6 +148,15 @@ export function AppearanceSection() {
           onCheckedChange={(checked) => updateClientSettings({ showAllProjectSessions: checked })}
         />
       </SettingRow>
+      <SettingRow label="Session activity groups" htmlFor="session-activity-groups">
+        <Switch
+          id="session-activity-groups"
+          checked={settings.sessionActivityGroups}
+          onCheckedChange={(sessionActivityGroups) =>
+            updateClientSettings({ sessionActivityGroups })
+          }
+        />
+      </SettingRow>
       <SettingRow label="Translucent panels" htmlFor="translucent-panels">
         <Switch
           id="translucent-panels"

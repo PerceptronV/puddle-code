@@ -447,3 +447,17 @@
   outline: 2px solid var(--host-paper);
   box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--host-shade) 50%, transparent);
 }
+
+[data-wallpaper-ink='dark'] {
+  --wallpaper-ink: var(--navy-800);
+  --chrome-hover-fill: color-mix(in srgb, var(--host-paper) 52%, transparent);
+}
+[data-wallpaper-ink='light'] {
+  --wallpaper-ink: var(--mist-100);
+  --chrome-hover-fill: color-mix(in srgb, var(--host-shade) 50%, transparent);
+}
+[data-wallpaper-backing] {
+  border-radius: var(--ui-radius);
+  background-color: var(--chrome-hover-fill);
+  backdrop-filter: blur(4px);
+}
