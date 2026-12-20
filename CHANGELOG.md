@@ -13,6 +13,7 @@ Past releases: see docs/changelogs/.
 
 #### Added
 
+- Typeset Unicode maths in terminal output and Ripple, including expressions such as `z∈ℝ¹⁶` and `vᵢ=C_{θ}(xᵢ)`. Render squared norms and three-row fractions with aligned summation limits. Click an inline formula to see or copy its original text.
 - Add “Translucent panels” in Settings → Appearance. Sidebar, text editor and session panels show a softly blurred workspace background by default. Use an 81%-opaque panel fill. The active editor line, sidebar worktree actions, and terminal equation and diagram overlays also let the background show through. Turn it off for solid panels.
 
 #### Changed
