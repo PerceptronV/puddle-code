@@ -543,6 +543,19 @@ html[data-reduce-motion='true'] *::after {
   background-color: var(--workspace-line-highlight);
 }
 
+/* Monaco's native input can outline the full selected line. Paint the focus
+   cue on the line overlay at half a CSS pixel, including at 1x display scale. */
+@media (forced-colors: none) {
+  .workspace-pane .monaco-editor .native-edit-context:focus {
+    outline: none;
+  }
+
+  .workspace-pane .monaco-editor.focused .view-overlays .current-line-exact {
+    border: none;
+    box-shadow: inset 0 0 0 0.5px var(--focus-ring);
+  }
+}
+
 /* Let each notebook cell's island surface continue through its source editor. */
 [data-notebook-cell] .monaco-editor,
 [data-notebook-cell] .monaco-editor-background,
