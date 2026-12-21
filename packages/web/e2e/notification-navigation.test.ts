@@ -193,6 +193,11 @@ test('mobile session picker replaces the sidebar across projects including empty
   await page.getByRole('switch', { name: 'All projects in the session list' }).tap();
   await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close' }).tap();
   await selector.tap();
+  const search = menu.getByRole('searchbox');
+  await search.fill('codex project 2 main');
+  await expect(menu.getByRole('button', { name: 'Conversation 2', exact: true })).toBeVisible();
+  await expect(menu.getByRole('button', { name: 'Conversation 1', exact: true })).toHaveCount(0);
+  await menu.getByRole('button', { name: 'Clear session search' }).tap();
   const attention = menu.getByRole('region', { name: 'Attention', exact: true });
   await expect(attention.getByRole('button', { name: 'Attention 2' })).toHaveAttribute(
     'aria-expanded',
@@ -205,19 +210,16 @@ test('mobile session picker replaces the sidebar across projects including empty
   await attention
     .getByRole('button', { name: 'Select sessions starting with Conversation 1' })
     .tap();
-  const select = page.getByRole('dialog', { name: 'Select sessions' });
-  await expect(select.getByRole('checkbox', { checked: true })).toHaveCount(1);
+  const select = menu.getByRole('group', { name: 'Session selection' });
+  await expect(attention.getByRole('checkbox', { name: 'Select Conversation 1' })).toBeChecked();
+  await expect(menu.getByRole('checkbox', { checked: true })).toHaveCount(1);
   await select.getByRole('button', { name: 'Select all', exact: true }).tap();
-  await expect(select.getByRole('checkbox', { checked: true })).toHaveCount(2);
-  await page.keyboard.press('Escape');
+  await expect(menu.getByRole('checkbox', { checked: true })).toHaveCount(2);
   await attention.getByRole('button', { name: 'Actions for 2 selected sessions' }).first().tap();
   await expect(page.getByRole('menuitem', { name: 'Archive all', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
-  await attention
-    .getByRole('button', { name: 'Select sessions starting with Conversation 1' })
-    .tap();
   await select.getByRole('button', { name: 'Select none', exact: true }).tap();
-  await page.keyboard.press('Escape');
+  await expect(menu.getByRole('checkbox')).toHaveCount(0);
   await attention.getByRole('button', { name: 'Details for Conversation 1', exact: true }).tap();
   const details = page.getByRole('dialog', { name: /Conversation 1$/ });
   await expect(details.getByRole('list', { name: 'Session alerts' })).toContainText(

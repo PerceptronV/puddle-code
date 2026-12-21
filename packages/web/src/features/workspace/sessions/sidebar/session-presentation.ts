@@ -1,5 +1,4 @@
 import type { Session } from '@puddle/shared';
-import { relativeTime } from '../../../history/history-logic';
 import type { SessionGroup } from './types';
 
 export function sessionSearchTerms(query: string) {
@@ -11,7 +10,6 @@ export function filterSessionGroups(
   terms: string[],
   renderTitle: (session: Session) => string,
   accountLabel: ReadonlyMap<number, string>,
-  isArchived = false,
 ) {
   if (terms.length === 0) return source;
   return source
@@ -20,16 +18,13 @@ export function filterSessionGroups(
       sessions: group.sessions.filter((session) => {
         const details = [
           group.name,
+          group.abbrev,
           renderTitle(session),
           session.branch,
-          session.kind === 'agent' ? (session.agent_type ?? 'agent') : session.kind,
-          isArchived
-            ? session.last_activity_at === null
-              ? ''
-              : relativeTime(session.last_activity_at, undefined, { alwaysRelative: true })
-            : session.account_id === null
-              ? ''
-              : accountLabel.get(session.account_id),
+          session.kind,
+          session.agent_type,
+          session.detected_agent_type,
+          session.account_id === null ? '' : accountLabel.get(session.account_id),
         ]
           .join(' ')
           .toLocaleLowerCase();

@@ -14,7 +14,7 @@ import {
   type SidebarPosition,
   type SidebarAlignment,
 } from '../../lib/settings/client-settings';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Group, Panel, Separator, type Layout } from 'react-resizable-panels';
 import type { SidebarMode } from './sidebar/NavigatorSidebar';
 import { CanvasRail } from './CanvasRail';
@@ -56,6 +56,7 @@ export function ToolCanvas({
   editor: ReactNode;
   children: ReactNode;
 }) {
+  const focusSessionSearchOnClose = useRef(false);
   const selected = tool && tools.find((item) => item.key === tool);
   const horizontal = isHorizontalDock(position);
   const editorPanel = (
@@ -124,9 +125,18 @@ export function ToolCanvas({
                       </button>
                     </TooltipTrigger>
                   </ContextMenuTrigger>
-                  <ContextMenuContent>
+                  <ContextMenuContent
+                    onCloseAutoFocus={(event) => {
+                      if (key !== 'sessions' || !focusSessionSearchOnClose.current) return;
+                      event.preventDefault();
+                      focusSessionSearchOnClose.current = false;
+                      onSearchSessions();
+                    }}
+                  >
                     {key === 'sessions' && (
-                      <ContextMenuItem onSelect={onSearchSessions}>Search sessions</ContextMenuItem>
+                      <ContextMenuItem onSelect={() => (focusSessionSearchOnClose.current = true)}>
+                        Search sessions
+                      </ContextMenuItem>
                     )}
                     {SIDEBAR_POSITIONS.filter((side) => side !== position).map((side) => (
                       <ContextMenuItem key={side} onSelect={() => onMove(side)}>

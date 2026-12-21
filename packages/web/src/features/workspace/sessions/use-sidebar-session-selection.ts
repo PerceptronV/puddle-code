@@ -20,6 +20,7 @@ export function useSidebarSessionSelection(
   const [selectedSessionIds, setSelectedSessionIds] = useState<ReadonlySet<string>>(
     () => new Set(),
   );
+  const [selecting, setSelecting] = useState(false);
   const sessionSelectionAnchor = useRef<string | null>(null);
   useEffect(() => {
     setSelectedSessionIds((selection) => retainVisibleSessions(selection, visibleSessionIds));
@@ -104,7 +105,17 @@ export function useSidebarSessionSelection(
     [archiveSession, onArchived],
   );
   const sidebarSessionSelection: SidebarSessionSelection = {
+    selecting,
     ids: selectedSessionIds,
+    onStartSelection: (id) => {
+      selectOnlySidebarSession(id);
+      setSelecting(true);
+    },
+    onEndSelection: () => {
+      sessionSelectionAnchor.current = null;
+      setSelectedSessionIds(new Set());
+      setSelecting(false);
+    },
     onSelect: selectSidebarSession,
     onSelectOnly: selectOnlySidebarSession,
     onSetSelection: (ids) => {

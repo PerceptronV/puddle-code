@@ -23,6 +23,8 @@ import { useSessionTitleRenderer } from '../../../profile/use-session-title';
 import { useActiveDragRef } from '../../layout/TilingDnd';
 import { encodeTabTransfer, TAB_MIME } from '../../tabs/tab-transfer';
 import { moveWithinGroups } from '../session-order';
+import { sessionLifecycle } from '../lifecycle';
+import type { SessionBatchMenu } from '../SessionActions';
 import { encodeSessionDrag, SESSION_DRAG_MIME, sessionsForDrag } from '../session-selection';
 import { SessionHoverList } from '../SessionHoverList';
 import { CollapsibleSessions, ProjectSessionsToggle, SessionIslandToggle } from './controls';
@@ -34,6 +36,7 @@ import {
   sessionSearchTerms,
 } from './session-presentation';
 import { SessionRow } from './SessionRow';
+import { SessionSearch, SessionSelectionControls } from './SessionListControls';
 import type { ProjectHeaderActions, SessionGroup, SidebarSessionSelection } from './types';
 import { beginProjectWindowDrag, canDragProjectWindow } from '../../../windows/drag/project-drag';
 
@@ -46,6 +49,8 @@ export function SessionListBody({
   collapsedProjects,
   onToggleProject,
   query,
+  setQuery,
+  searchFocusRequest,
   showArchived,
   onShowArchivedChange,
   groups,
@@ -66,6 +71,8 @@ export function SessionListBody({
   collapsedProjects: ReadonlySet<string>;
   onToggleProject: (key: string) => void;
   query: string;
+  setQuery: (query: string) => void;
+  searchFocusRequest: number;
   showArchived: boolean;
   onShowArchivedChange: (expanded: boolean) => void;
   groups: SessionGroup[];
@@ -110,7 +117,21 @@ export function SessionListBody({
     ),
   ];
   const visibleIds = visibleSessions.map(({ id }) => id);
-  const selectedIds = visibleIds.filter((id) => selection.ids.has(id));
+  const selectedSessions = visibleSessions.filter(({ id }) => selection.ids.has(id));
+  const batch: SessionBatchMenu | undefined =
+    selectedSessions.length > 1
+      ? {
+          sessionIds: selectedSessions.map(({ id }) => id),
+          archiveAll: selection.onArchive,
+          lifecycle: selection.onLifecycle,
+          resumeIds: selectedSessions
+            .filter((entry) => sessionLifecycle(entry).resumable)
+            .map(({ id }) => id),
+          stopIds: selectedSessions
+            .filter((entry) => sessionLifecycle(entry).live)
+            .map(({ id }) => id),
+        }
+      : undefined;
   // The open archived pane's height, dragged by the border above its header.
   const { height: archivedHeight, handle } = useResizableHeight('sessions-archived', 200, {
     sized: 'below',
@@ -141,12 +162,12 @@ export function SessionListBody({
     terms,
     renderTitle,
     accountLabel,
-    true,
   );
-  const noMatches =
-    terms.length > 0 &&
-    filteredGroups.length === 0 &&
-    (!showArchived || displayedArchivedGroups.length === 0);
+  const archiveCount = displayedArchivedGroups.reduce(
+    (count, group) => count + group.sessions.length,
+    0,
+  );
+  const noMatches = terms.length > 0 && filteredGroups.length === 0 && archiveCount === 0;
 
   const move = (id: string, before: string) => {
     const next = moveWithinGroups(groups, id, before);
@@ -180,7 +201,8 @@ export function SessionListBody({
             e.dataTransfer.setData(SESSION_DRAG_MIME, encodeSessionDrag(sessionIds));
             e.dataTransfer.effectAllowed = 'copyMove';
             if (sessionIds.length > 1) setCountDragImage(e, sessionIds.length);
-            if (!selection.ids.has(session.id)) selection.onSelectOnly(session.id);
+            if (!selection.selecting && !selection.ids.has(session.id))
+              selection.onSelectOnly(session.id);
             setDragging({ sourceId: session.id, sessionIds });
           }}
           onDragEnd={() => setDragging(null)}
@@ -200,8 +222,8 @@ export function SessionListBody({
             accountLabel={accountLabel}
             onPromote={onPromote}
             onArchived={onArchived}
-            selectedIds={selectedIds}
-            visibleSessions={visibleSessions}
+            visibleIds={visibleIds}
+            batch={batch}
             selection={selection}
             ellipsis
           />
@@ -212,11 +234,15 @@ export function SessionListBody({
 
   return (
     <>
+      <div className="mb-[var(--ui-surface-gap)] flex shrink-0 flex-col gap-1">
+        <SessionSearch query={query} setQuery={setQuery} focusRequest={searchFocusRequest} />
+        <SessionSelectionControls selection={selection} visibleIds={visibleIds} />
+      </div>
       {waiting.length > 0 && (
         <>
           <section
             aria-label="Attention"
-            className="workspace-surface workspace-panel flex max-h-[40%] shrink-0 flex-col"
+            className="workspace-surface workspace-panel flex max-h-[40%] shrink-0 flex-col p-2"
           >
             <SessionIslandToggle
               icon={Bell}
@@ -236,10 +262,8 @@ export function SessionListBody({
                 className="h-full min-h-0"
               >
                 {attentionExpanded && (
-                  <SessionHoverList className="no-scrollbar h-full overflow-y-auto overscroll-contain pb-1.5">
-                    <ul className="mx-2 flex flex-col gap-0.5 compact:gap-0">
-                      {renderRows(waiting)}
-                    </ul>
+                  <SessionHoverList className="no-scrollbar h-full overflow-y-auto overscroll-contain">
+                    <ul className="flex flex-col gap-1 compact:gap-0.5">{renderRows(waiting)}</ul>
                   </SessionHoverList>
                 )}
               </div>
@@ -248,12 +272,8 @@ export function SessionListBody({
           <div className="h-[var(--ui-surface-gap)] shrink-0" />
         </>
       )}
-      <div className="workspace-surface workspace-panel flex min-h-0 flex-1 flex-col">
-        {/* body */}
-        {/* No horizontal padding: the active/hover fill-shift bleeds to both
-          sidebar edges (each row carries its own px-3). Scrolls without a
-          visible scrollbar so a long cross-project list still works. */}
-        <SessionHoverList className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pb-1.5">
+      <div className="workspace-surface workspace-panel flex min-h-0 flex-1 flex-col p-2">
+        <SessionHoverList className="no-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {terms.length === 0 &&
             groups.every(({ sessions }) => sessions.length === 0) &&
             archived.length === 0 && (
@@ -270,7 +290,7 @@ export function SessionListBody({
             <div
               key={group.projectId}
               data-session-project={group.projectId}
-              className="mx-2 py-1 [&+[data-session-project]]:border-t [&+[data-session-project]]:border-border"
+              className="[&+[data-session-project]]:mt-2 [&+[data-session-project]]:border-t [&+[data-session-project]]:border-border [&+[data-session-project]]:pt-1"
               onDragOver={(e) => {
                 if (!dragProject) return;
                 e.preventDefault();
@@ -352,7 +372,7 @@ export function SessionListBody({
                 id={`${listId}-${group.projectId}`}
                 collapsed={dragProject !== null || liveCollapsed(group.projectId)}
               >
-                <ul className="flex flex-col gap-0.5 overflow-hidden compact:gap-0">
+                <ul className="flex flex-col gap-1 overflow-hidden compact:gap-0.5">
                   {renderRows(group.sessions)}
                 </ul>
               </CollapsibleSessions>
@@ -388,7 +408,7 @@ export function SessionListBody({
                 ref={archiveDrop.setNodeRef}
                 icon={Archive}
                 label="Archived"
-                count={archived.length}
+                count={archiveCount}
                 expanded={showArchived}
                 onClick={() => onShowArchivedChange(!showArchived)}
                 {...archiveDrop.props}
@@ -399,15 +419,19 @@ export function SessionListBody({
                 className="min-h-0 flex-1 overflow-hidden"
               >
                 {showArchived && (
-                  <SessionHoverList className="no-scrollbar h-full min-h-0 overflow-y-auto overscroll-contain pb-1.5">
-                    {archived.length === 0 && (
-                      <p className="px-3 py-3 text-xs text-fg-muted">No archived sessions.</p>
+                  <SessionHoverList className="no-scrollbar h-full min-h-0 overflow-y-auto overscroll-contain">
+                    {archiveCount === 0 && (
+                      <p className="px-3 py-3 text-xs text-fg-muted">
+                        {terms.length > 0
+                          ? 'No matching archived sessions.'
+                          : 'No archived sessions.'}
+                      </p>
                     )}
                     {displayedArchivedGroups.map((group) => (
                       <div
                         key={group.projectId}
                         data-session-project={group.projectId}
-                        className="mx-2 py-1"
+                        className="py-1"
                       >
                         {/* Dimmer than a live group's header and inert: archived rows
                         are for finding one session again, not for navigating
@@ -437,7 +461,7 @@ export function SessionListBody({
                           id={`${listId}-archived-${group.projectId}`}
                           collapsed={archiveCollapsed(group.projectId)}
                         >
-                          <ul className="flex flex-col gap-0.5 compact:gap-0">
+                          <ul className="flex flex-col gap-1 compact:gap-0.5">
                             {group.sessions.map((session) => (
                               <li key={session.id}>
                                 <SessionRow

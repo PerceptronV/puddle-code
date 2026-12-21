@@ -1,10 +1,6 @@
 import type { Account, Session } from '@puddle/shared';
-import { Search, X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import { ControlTray } from '../../../components/ui/control-tray';
 import './session-sidebar.css';
 import { SessionListBody } from './sidebar/SessionList';
-import { IconButton } from './sidebar/controls';
 import type { ProjectHeaderActions, SessionGroup, SidebarSessionSelection } from './sidebar/types';
 
 /**
@@ -19,10 +15,9 @@ export function SessionSidebar({
   onAttentionExpandedChange,
   collapsedProjects,
   onToggleProject,
-  searching,
+  searchFocusRequest,
   query,
   setQuery,
-  setSearching,
   showArchived,
   onShowArchivedChange,
   groups,
@@ -42,10 +37,9 @@ export function SessionSidebar({
   onAttentionExpandedChange: (expanded: boolean) => void;
   collapsedProjects: ReadonlySet<string>;
   onToggleProject: (key: string) => void;
-  searching: boolean;
+  searchFocusRequest: number;
   query: string;
   setQuery: (value: string) => void;
-  setSearching: (value: boolean) => void;
   showArchived: boolean;
   onShowArchivedChange: (expanded: boolean) => void;
   groups: SessionGroup[];
@@ -63,43 +57,8 @@ export function SessionSidebar({
   selection: SidebarSessionSelection;
   projectActions: ProjectHeaderActions;
 }) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (searching) inputRef.current?.focus();
-  }, [searching]);
-  const closeSearch = () => {
-    setSearching(false);
-    setQuery('');
-    document
-      .querySelector<HTMLButtonElement>(
-        '[aria-label="Show sessions"], [aria-label="Hide sessions"]',
-      )
-      ?.focus();
-  };
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {searching && (
-        <ControlTray label="Search sessions" className="m-1.5 flex shrink-0">
-          <Search className="ml-1 size-4 shrink-0 text-fg-muted" />
-          <input
-            ref={inputRef}
-            type="search"
-            aria-label="Search displayed sessions"
-            placeholder="Search sessions…"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.preventDefault();
-                event.stopPropagation();
-                closeSearch();
-              }
-            }}
-            className="h-[var(--ui-control-height)] min-w-0 flex-1 bg-transparent text-xs text-fg outline-none"
-          />
-          <IconButton icon={X} label="Close session search" onClick={closeSearch} />
-        </ControlTray>
-      )}
       <SessionListBody
         showProjectNames={showProjectNames}
         activityGroups={activityGroups}
@@ -108,6 +67,8 @@ export function SessionSidebar({
         collapsedProjects={collapsedProjects}
         onToggleProject={onToggleProject}
         query={query}
+        setQuery={setQuery}
+        searchFocusRequest={searchFocusRequest}
         showArchived={showArchived}
         onShowArchivedChange={onShowArchivedChange}
         groups={groups}

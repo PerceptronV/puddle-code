@@ -27,9 +27,12 @@
 }
 
 .session-selection-trigger {
-  left: calc(var(--ui-list-inset) + 0.125rem);
+  inset-inline-start: 0.375rem;
   top: 50%;
   transform: translateY(-50%);
+}
+.session-search-input::-webkit-search-cancel-button {
+  display: none;
 }
 .session-row-details {
   background: var(--chrome-hover-fill);

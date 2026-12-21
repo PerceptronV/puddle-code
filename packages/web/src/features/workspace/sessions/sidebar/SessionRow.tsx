@@ -6,11 +6,14 @@ import { cn } from '../../../../lib/utils';
 import { relativeTime } from '../../../history/history-logic';
 import { useSessionTitleRenderer } from '../../../profile/use-session-title';
 import { SessionGlyph } from '../../../status/SessionGlyph';
-import { sessionLifecycle } from '../lifecycle';
 import { SessionLabel } from './SessionLabel';
-import { SessionSelectionMenu } from './SessionSelectionMenu';
+import { SessionSelectionToggle } from './SessionSelectionToggle';
 import { sessionAlerts } from '../session-alerts';
-import { SessionActionsEllipsis, SessionContextMenu } from '../SessionActions';
+import {
+  SessionActionsEllipsis,
+  SessionContextMenu,
+  type SessionBatchMenu,
+} from '../SessionActions';
 import type { SidebarSessionSelection } from './types';
 
 /** Which hover drives a session row's marquees: the row itself (`group`). */
@@ -23,8 +26,8 @@ export function SessionRow({
   accountLabel,
   onPromote,
   onArchived,
-  selectedIds,
-  visibleSessions,
+  visibleIds,
+  batch,
   selection,
   ellipsis,
 }: {
@@ -34,8 +37,8 @@ export function SessionRow({
   /** Double-click: pin the session's (preview) terminal tab. */
   onPromote?: (id: string) => void;
   onArchived: (id: string) => void;
-  selectedIds?: readonly string[];
-  visibleSessions?: readonly Session[];
+  visibleIds?: readonly string[];
+  batch?: SessionBatchMenu;
   selection?: SidebarSessionSelection;
   /** Whether to mount the hover ellipsis (archived rows omit it). */
   ellipsis: boolean;
@@ -48,37 +51,26 @@ export function SessionRow({
 }) {
   const renderTitle = useSessionTitleRenderer();
   const selected = selection?.ids.has(session.id) ?? false;
-  const selectedSessions = visibleSessions?.filter(({ id }) => selectedIds?.includes(id)) ?? [];
-  const batch =
-    selection && selected && selectedSessions.length > 1
-      ? {
-          sessionIds: selectedSessions.map(({ id }) => id),
-          archiveAll: selection.onArchive,
-          lifecycle: selection.onLifecycle,
-          resumeIds: selectedSessions
-            .filter((item) => sessionLifecycle(item).resumable)
-            .map(({ id }) => id),
-          stopIds: selectedSessions
-            .filter((item) => sessionLifecycle(item).live)
-            .map(({ id }) => id),
-        }
-      : undefined;
   const activity = session.last_activity_at ?? session.created_at;
   const account = session.account_id === null ? undefined : accountLabel.get(session.account_id);
   return (
-    <SessionContextMenu session={session} onArchived={onArchived} batch={batch}>
+    <SessionContextMenu
+      session={session}
+      onArchived={onArchived}
+      batch={selected ? batch : undefined}
+    >
       {(menu) => (
         <div
           className="session-list-row relative"
           onContextMenu={() => {
-            if (selection && !selected) selection.onSelectOnly(session.id);
+            if (selection && !selection.selecting && !selected) selection.onSelectOnly(session.id);
           }}
         >
-          {selection && visibleSessions && (
-            <SessionSelectionMenu
+          {selection && (
+            <SessionSelectionToggle
               session={session}
               accountLabel={account}
-              sessions={visibleSessions}
+              visibleIds={visibleIds}
               selection={selection}
             />
           )}
@@ -92,13 +84,14 @@ export function SessionRow({
             onClick={(e) => {
               if (!selection) return;
               const modified = e.shiftKey || e.metaKey || e.ctrlKey;
+              if (selection.selecting && !modified) return;
               selection.onSelect(
                 session.id,
                 {
                   shift: e.shiftKey,
                   toggle: e.metaKey || e.ctrlKey,
                 },
-                e.shiftKey ? visibleSessions?.map(({ id }) => id) : undefined,
+                visibleIds,
               );
               if (modified) e.preventDefault();
             }}
@@ -108,9 +101,8 @@ export function SessionRow({
             data-session-hover
             data-session-active={session.id === activeSessionId || undefined}
             aria-description={`${session.branch}${account ? ` · ${account}` : ''}`}
-            aria-selected={selection ? selected : undefined}
             className={cn(
-              'session-hover-row sidebar-row group relative grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center px-2 py-1.5 transition-colors',
+              'session-hover-row group relative grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center rounded-[var(--ui-radius)] px-2 py-2 transition-colors',
               (selected || session.id === activeSessionId) && 'bg-explorer-selection',
             )}
           >

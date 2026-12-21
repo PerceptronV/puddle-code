@@ -29,7 +29,10 @@ export interface ProjectHeaderActions {
 
 /** Selection state shared by the expanded list and collapsed rail. */
 export interface SidebarSessionSelection {
+  selecting: boolean;
   ids: ReadonlySet<string>;
+  onStartSelection: (id: string) => void;
+  onEndSelection: () => void;
   onSelect: (
     id: string,
     modifiers: SessionSelectionModifiers,

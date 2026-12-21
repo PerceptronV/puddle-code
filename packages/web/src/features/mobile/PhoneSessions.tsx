@@ -23,6 +23,7 @@ import {
   appearanceColourStyle,
 } from '../../lib/appearance/appearance-colours';
 import { projectAbbrev } from '../../lib/project-abbrev';
+import { useAccounts } from '../../lib/queries/queries';
 import { useClientSettings } from '../../lib/settings/client-settings';
 import { cn } from '../../lib/utils';
 import { relativeTime } from '../history/history-logic';
@@ -32,7 +33,16 @@ import { sessionLifecycle } from '../workspace/sessions/lifecycle';
 import { sessionAlerts } from '../workspace/sessions/session-alerts';
 import { useSidebarSessionSelection } from '../workspace/sessions/use-sidebar-session-selection';
 import { ProjectSessionsToggle, SessionIslandToggle } from '../workspace/sessions/sidebar/controls';
-import { SessionSelectionMenu } from '../workspace/sessions/sidebar/SessionSelectionMenu';
+import {
+  SessionSearch,
+  SessionSelectionControls,
+} from '../workspace/sessions/sidebar/SessionListControls';
+import { SessionSelectionToggle } from '../workspace/sessions/sidebar/SessionSelectionToggle';
+import {
+  filterSessionGroups,
+  sessionActivitySections,
+  sessionSearchTerms,
+} from '../workspace/sessions/sidebar/session-presentation';
 import type { SessionGroup } from '../workspace/sessions/sidebar/types';
 
 export function PhoneSessions({
@@ -59,10 +69,13 @@ export function PhoneSessions({
   const title = useSessionTitleRenderer();
   const { showAllProjectSessions, sessionActivityGroups } = useClientSettings();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const [attentionOpen, setAttentionOpen] = useState(true);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [collapsedProjects, setCollapsedProjects] = useState<ReadonlySet<string>>(() => new Set());
   const project = projects.find(({ id }) => id === projectId);
+  const accounts = useAccounts(project?.profile_id).data;
+  const accountLabels = new Map(accounts?.map(({ id, label }) => [id, label]));
   const groups = useMemo<SessionGroup[]>(
     () =>
       projects
@@ -84,24 +97,31 @@ export function PhoneSessions({
         })),
     [projects, project?.profile_id, projectId, sessions, showAllProjectSessions],
   );
-  const waiting = sessionActivityGroups
-    ? groups.flatMap(({ sessions }) => sessions.filter(({ status }) => status === 'waiting_input'))
-    : [];
-  const isWaiting = (entry: Session) => sessionActivityGroups && entry.status === 'waiting_input';
-  const archived = sessions
+  const terms = sessionSearchTerms(query);
+  const filtered = filterSessionGroups(groups, terms, title, accountLabels);
+  const { waiting, displayedGroups } = sessionActivitySections(filtered, sessionActivityGroups);
+  const archiveRows = sessions
     .filter((entry) => entry.project_id === projectId && entry.status === 'archived')
     .sort((a, b) =>
       (b.last_activity_at ?? b.created_at).localeCompare(a.last_activity_at ?? a.created_at),
     );
+  const currentGroup = groups.find((group) => group.projectId === projectId);
+  const archived = currentGroup
+    ? (filterSessionGroups(
+        [{ ...currentGroup, sessions: archiveRows }],
+        terms,
+        title,
+        accountLabels,
+      )[0]?.sessions ?? [])
+    : archiveRows;
   const selection = useSidebarSessionSelection(groups, () => {});
   const displayed = [
     ...(attentionOpen ? waiting : []),
-    ...groups.flatMap((group) =>
-      collapsedProjects.has(group.projectId) && showAllProjectSessions
-        ? []
-        : group.sessions.filter((entry) => !isWaiting(entry)),
+    ...displayedGroups.flatMap((group) =>
+      collapsedProjects.has(group.projectId) && showAllProjectSessions ? [] : group.sessions,
     ),
   ];
+  const visibleIds = displayed.map(({ id }) => id);
   const selected = displayed.filter(({ id }) => selection.ids.has(id));
   const resume = selected.filter((entry) => sessionLifecycle(entry).resumable).map(({ id }) => id);
   const stop = selected.filter((entry) => sessionLifecycle(entry).live).map(({ id }) => id);
@@ -134,7 +154,14 @@ export function PhoneSessions({
             />
           </span>
         ) : (
-          <SessionSelectionMenu session={entry} sessions={displayed} selection={selection} />
+          <SessionSelectionToggle
+            session={entry}
+            accountLabel={
+              entry.account_id === null ? undefined : accountLabels.get(entry.account_id)
+            }
+            visibleIds={visibleIds}
+            selection={selection}
+          />
         )}
         <button
           type="button"
@@ -225,6 +252,10 @@ export function PhoneSessions({
           <DialogTitle>Sessions</DialogTitle>
           <DialogDescription>{project?.name}</DialogDescription>
         </DialogHeader>
+        <div className="grid min-w-0 gap-1">
+          <SessionSearch query={query} setQuery={setQuery} />
+          <SessionSelectionControls selection={selection} visibleIds={visibleIds} />
+        </div>
         <div className="phone-sessions-scroll">
           {waiting.length > 0 && (
             <section aria-label="Attention" className="workspace-surface workspace-panel">
@@ -239,7 +270,7 @@ export function PhoneSessions({
             </section>
           )}
           <section aria-label="Project sessions" className="workspace-surface workspace-panel">
-            {groups.map((group) => {
+            {displayedGroups.map((group) => {
               const collapsed = showAllProjectSessions && collapsedProjects.has(group.projectId);
               return (
                 <section key={group.projectId} aria-label={group.name}>
@@ -270,13 +301,20 @@ export function PhoneSessions({
                     </div>
                   )}
                   <ul id={`phone-project-${group.projectId}`} hidden={collapsed}>
-                    {group.sessions.filter((entry) => !isWaiting(entry)).map((entry) => row(entry))}
+                    {group.sessions.map((entry) => row(entry))}
                   </ul>
                 </section>
               );
             })}
-            {groups.every((group) => group.sessions.length === 0) && (
-              <p className="px-3 py-2 text-xs text-fg-muted">No sessions yet.</p>
+            {terms.length > 0 && filtered.length === 0 && archived.length === 0 ? (
+              <p role="status" className="px-3 py-2 text-xs text-fg-muted">
+                No matching sessions.
+              </p>
+            ) : (
+              terms.length === 0 &&
+              groups.every((group) => group.sessions.length === 0) && (
+                <p className="px-3 py-2 text-xs text-fg-muted">No sessions yet.</p>
+              )
             )}
             <SessionIslandToggle
               icon={Archive}
@@ -290,7 +328,9 @@ export function PhoneSessions({
                 <ul>{archived.map((entry) => row(entry, true))}</ul>
               ) : (
                 <p className="px-3 pb-3 text-xs text-fg-muted">
-                  No archived sessions in this project.
+                  {terms.length > 0
+                    ? 'No matching archived sessions.'
+                    : 'No archived sessions in this project.'}
                 </p>
               ))}
           </section>

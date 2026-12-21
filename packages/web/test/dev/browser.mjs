@@ -69,9 +69,11 @@ try {
     }
   }
   await sessionTool.click();
+  const filter = sessions.getByRole('searchbox', { name: 'Search displayed sessions' });
+  await expect(filter).toBeVisible();
   await sessionTool.click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Search sessions' }).click();
-  const filter = page.getByRole('searchbox', { name: 'Search displayed sessions' });
+  await expect(filter).toBeFocused();
   await filter.fill('Review the layout');
   assert.equal(await sessions.getByText('Explore the interface', { exact: true }).count(), 0);
   await filter.press('Escape');
@@ -105,10 +107,18 @@ try {
           ...sessions[0],
           id: '00000000-0000-4000-8000-000000000004',
           title: 'Review a long session title across the icon and warning columns in the sidebar',
+          branch: 'session-search-branch',
+          kind: 'agent',
+          agent_type: 'codex',
+          account_id: 42,
           native_sync: 'fallback',
           status: 'waiting_input',
         },
       ],
+    );
+    queryClient.setQueryData(
+      ['accounts', project.profile_id],
+      [{ id: 42, label: 'Research account', agent_type: 'codex' }],
     );
     queryClient.setQueryData(['project', project.id], {
       project,
@@ -124,6 +134,24 @@ try {
     });
   });
   const longTitle = sessions.getByText(/^Review a long session title/);
+  for (const query of ['codex', 'RESEARCH ACCOUNT', 'session-search-branch', 'puddle codex']) {
+    await filter.fill(query);
+    await expect(longTitle).toBeVisible();
+    await expect(sessions.getByText('Explore the interface', { exact: true })).toHaveCount(0);
+  }
+  await sessions.getByRole('button', { name: 'Clear session search' }).click();
+  assert.ok(
+    await sessions.locator('.workspace-panel').evaluateAll((panels) =>
+      panels.every((panel) => {
+        const { paddingTop, paddingRight, paddingBottom, paddingLeft } = getComputedStyle(panel);
+        return (
+          paddingTop === paddingRight &&
+          paddingRight === paddingBottom &&
+          paddingBottom === paddingLeft
+        );
+      }),
+    ),
+  );
   const resting = await longTitle.evaluate((label) => {
     const row = label.closest('[data-session-hover]');
     const clip = label.parentElement.getBoundingClientRect();
@@ -178,12 +206,16 @@ try {
     'blur(3px)',
   );
   await selectionIcon.click();
-  const selectionMenu = page.getByRole('dialog', { name: 'Select sessions' });
-  assert.equal(await selectionMenu.getByRole('checkbox', { checked: true }).count(), 1);
-  await selectionMenu.getByRole('button', { name: 'Select all', exact: true }).click();
-  assert.equal(await selectionMenu.getByRole('checkbox', { checked: true }).count(), 3);
-  await page.keyboard.press('Escape');
-  await selectionIcon.click({ button: 'right' });
+  const selectionControls = sessions.getByRole('group', { name: 'Session selection' });
+  const checkbox = sessions.getByRole('checkbox', { name: /^Select Review a long session/ });
+  await expect(checkbox).toBeChecked();
+  await expect(checkbox).toBeFocused();
+  await expect(sessions.getByRole('checkbox', { checked: true })).toHaveCount(1);
+  await checkbox.press('Space');
+  await expect(checkbox).not.toBeChecked();
+  await selectionControls.getByRole('button', { name: 'Select all', exact: true }).click();
+  await expect(sessions.getByRole('checkbox', { checked: true })).toHaveCount(3);
+  await checkbox.click({ button: 'right' });
   const batch = page.locator('[role="menu"][data-state="open"]');
   await batch
     .getByText('In-agent conversation switches are not synchronised', { exact: true })
@@ -192,10 +224,9 @@ try {
   await batch.getByRole('menuitem', { name: /Stop running sessions/ }).waitFor();
   await batch.getByRole('menuitem', { name: /Resume stopped sessions/ }).waitFor();
   await page.keyboard.press('Escape');
-  await selectionIcon.click();
-  await selectionMenu.getByRole('button', { name: 'Select none', exact: true }).click();
-  assert.equal(await selectionMenu.getByRole('checkbox', { checked: true }).count(), 0);
-  await page.keyboard.press('Escape');
+  await selectionControls.getByRole('button', { name: 'Select none', exact: true }).click();
+  await expect(sessions.getByRole('checkbox')).toHaveCount(0);
+  await expect(selectionIcon).toBeVisible();
   const collapsePuddle = sessions.getByRole('button', {
     name: 'Collapse puddle sessions',
     exact: true,

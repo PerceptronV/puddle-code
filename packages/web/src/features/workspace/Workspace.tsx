@@ -546,7 +546,7 @@ function WorkspaceInner() {
     if (Boolean(canvasTool) !== Boolean(tool)) animateSidebar(change);
     else change();
   };
-  const [searchingSessions, setSearchingSessions] = useState(false);
+  const [sessionSearchFocusRequest, requestSessionSearchFocus] = useState(0);
   const [sessionQuery, setSessionQuery] = useState('');
   const [showArchivedSessions, setShowArchivedSessions] = useState(false);
   const [attentionExpanded, setAttentionExpanded] = useState(true);
@@ -843,10 +843,9 @@ function WorkspaceInner() {
           return next;
         })
       }
-      searching={searchingSessions}
+      searchFocusRequest={sessionSearchFocusRequest}
       query={sessionQuery}
       setQuery={setSessionQuery}
-      setSearching={setSearchingSessions}
       showArchived={showArchivedSessions}
       onShowArchivedChange={setShowArchivedSessions}
       groups={sessionGroups}
@@ -866,16 +865,13 @@ function WorkspaceInner() {
   );
 
   const statusAccounts = new Map(accounts.map(({ id, label }) => [id, label]));
+  const sessionsPanelOpen = isNarrow ? narrowSessions : canvasTool === 'sessions';
   const statusSections =
     clientSettingsNow.sessionStatusBar && !paneWindow
       ? sessionActivitySections(
           filterSessionGroups(
             sessionGroups,
-            sessionSearchTerms(
-              searchingSessions && (isNarrow ? narrowSessions : canvasTool === 'sessions')
-                ? sessionQuery
-                : '',
-            ),
+            sessionSearchTerms(sessionsPanelOpen ? sessionQuery : ''),
             renderTitle,
             statusAccounts,
           ),
@@ -1050,7 +1046,7 @@ function WorkspaceInner() {
                       })
                     }
                     onSearch={() => {
-                      setSearchingSessions(true);
+                      requestSessionSearchFocus((request) => request + 1);
                       animateSidebar(() => setNarrowSessions(true));
                     }}
                     sessionActions={sessionActions}
@@ -1101,7 +1097,7 @@ function WorkspaceInner() {
                   onMove={(position) => updateClientSettings({ sidebarPosition: position })}
                   onSelect={selectTool}
                   sessionActions={sessionActions}
-                  onSearchSessions={() => setSearchingSessions(true)}
+                  onSearchSessions={() => requestSessionSearchFocus((request) => request + 1)}
                   defaultLayout={canvasLayout}
                   onResize={mergeLayout}
                   editor={mainArea}
