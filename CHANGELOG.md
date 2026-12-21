@@ -8,14 +8,3 @@ Past releases: see docs/changelogs/.
 # Changelog
 
 ## [Unreleased]
-
-### Frontend
-
-#### Added
-
-- Search the session list by title, agent type, account, project, or branch from one field.
-
-#### Changed
-
-- Centre the macOS toolbar and traffic lights vertically between the window edge and the workspace.
-- Select sessions in place with row checkboxes and bulk selection controls. Give session rows more vertical spacing and the sidebar panels even insets.
