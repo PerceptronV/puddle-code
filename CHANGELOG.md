@@ -13,4 +13,4 @@ Past releases: see docs/changelogs/.
 
 #### Added
 
-- Add the Man O' War host wallpaper with a translucent sail and trailing tentacles in an ocean scene that follows the theme and host accent.
+- Add the Man O' War host wallpaper with a translucent sail riding a swell and tentacles trailing into deep water in a scene that follows the theme and host accent.
