@@ -475,7 +475,14 @@ try {
   await editor.locator('.monaco-editor .view-lines .view-line').first().click();
   await sourceLine.first().waitFor();
   const focusLine = editor.locator('.monaco-editor.focused .view-overlays .current-line-exact');
-  assert.match(await focusLine.first().evaluate((el) => getComputedStyle(el).boxShadow), /0\.5px/);
+  await expect(focusLine.first()).toHaveCSS('border-top-width', '0px');
+  await expect(focusLine.first()).toHaveCSS('box-shadow', 'none');
+  const codeEditor = editor.locator('.monaco-editor.focused');
+  const nativeInput = codeEditor.locator('.native-edit-context');
+  if (await nativeInput.count())
+    await expect(nativeInput).toHaveCSS('caret-color', 'rgba(0, 0, 0, 0)');
+  const caret = codeEditor.locator('.cursors-layer');
+  await expect(caret).toHaveClass(/\bcursor-solid\b/);
   for (const width of [760, 1440, 760, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForFunction(

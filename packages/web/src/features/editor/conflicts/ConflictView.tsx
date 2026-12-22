@@ -142,6 +142,7 @@ export function ConflictView({
             onReady?.(conflict.revision);
           }}
           options={{
+            cursorBlinking: 'solid',
             readOnly: conflict.phase !== 'comparing',
             originalEditable: false,
             renderSideBySide: true,

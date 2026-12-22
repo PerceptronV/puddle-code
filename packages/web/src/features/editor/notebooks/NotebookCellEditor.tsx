@@ -226,6 +226,7 @@ export function NotebookCellEditor({
           }}
           options={{
             ariaLabel: label,
+            cursorBlinking: 'solid',
             automaticLayout: false,
             fontFamily: appearanceFont(settings.editorFont, true),
             fontSize: settings.editorFontSize,

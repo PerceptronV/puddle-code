@@ -543,16 +543,18 @@ html[data-reduce-motion='true'] *::after {
   background-color: var(--workspace-line-highlight);
 }
 
-/* Monaco's native input can outline the full selected line. Paint the focus
-   cue on the line overlay at half a CSS pixel, including at 1x display scale. */
+/* Let Monaco paint the editing caret. Its native input can otherwise show
+   a second caret and outline over the editor text. */
 @media (forced-colors: none) {
   .workspace-pane .monaco-editor .native-edit-context:focus {
     outline: none;
+    caret-color: transparent;
   }
 
-  .workspace-pane .monaco-editor.focused .view-overlays .current-line-exact {
+  .workspace-pane
+    .monaco-editor
+    :is(.view-overlays .current-line-exact, .margin-view-overlays .current-line-exact-margin) {
     border: none;
-    box-shadow: inset 0 0 0 0.5px var(--focus-ring);
   }
 }
 

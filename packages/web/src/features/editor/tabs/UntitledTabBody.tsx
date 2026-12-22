@@ -127,6 +127,7 @@ export function UntitledTabBody({ name }: { name: string }) {
             writerRef.current?.(content);
           }}
           options={{
+            cursorBlinking: 'solid',
             automaticLayout: true,
             fontFamily: appearanceFont(settings.editorFont, true),
             fontSize: settings.editorFontSize,

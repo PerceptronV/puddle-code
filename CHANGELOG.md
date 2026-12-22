@@ -8,3 +8,10 @@ Past releases: see docs/changelogs/.
 # Changelog
 
 ## [Unreleased]
+
+### Frontend
+
+#### Fixed
+
+- Remove the background fill from inline file tree edits.
+- Remove the active-line border and flashing caret from Monaco.
