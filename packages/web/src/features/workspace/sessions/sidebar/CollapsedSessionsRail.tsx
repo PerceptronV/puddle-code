@@ -280,7 +280,12 @@ export function CollapsedSessionsRail({
       className="flex h-full min-h-0 w-9 shrink-0 flex-col items-center gap-[var(--ui-surface-gap)] overflow-hidden"
     >
       <div className="relative flex w-full shrink-0 flex-col items-center gap-1 compact:gap-0.5">
-        <ControlTray label="Session controls" variant="island" vertical>
+        <ControlTray
+          label="Session controls"
+          variant="island"
+          className="sidebar-control-island"
+          vertical
+        >
           <IconButton
             icon={expanded ? PanelRightClose : PanelRightOpen}
             label={expanded ? 'Hide sessions' : 'Show sessions'}

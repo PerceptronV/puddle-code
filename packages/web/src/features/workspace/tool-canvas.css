@@ -194,14 +194,7 @@ html.sidebar-transition .canvas-tool {
   border-radius: var(--ui-surface-radius);
   outline: 1px solid var(--border);
   outline-offset: -1px;
-}
-[data-appearance-preset='puddle-4'][data-translucent-panels='true']
-  :is(
-    .canvas-tools[data-alignment='stretch'] > .canvas-tool-selectors,
-    .canvas-tools[data-alignment='stretch'] > .session-create-actions,
-    .canvas-tool-cluster
-  ) {
-  backdrop-filter: blur(4px);
+  backdrop-filter: var(--workspace-panel-blur, none);
 }
 
 .workspace-status-layout {

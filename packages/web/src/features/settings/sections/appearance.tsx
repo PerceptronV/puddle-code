@@ -64,6 +64,41 @@ export function AppearanceSection() {
   return (
     <div>
       <SectionTitle>Appearance</SectionTitle>
+      <SettingRow label="Density" htmlFor="appearance-density">
+        <Select
+          value={settings.density}
+          onValueChange={(value) =>
+            updateClientSettings({ density: value as 'compact' | 'comfortable' })
+          }
+        >
+          <SelectTrigger id="appearance-density" className="w-36">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="compact">Compact</SelectItem>
+            <SelectItem value="comfortable">Comfortable</SelectItem>
+          </SelectContent>
+        </Select>
+      </SettingRow>
+      <SettingRow label="Cursor style" htmlFor="appearance-cursor">
+        <Select
+          value={settings.cursorPackage}
+          onValueChange={(value) =>
+            updateClientSettings({ cursorPackage: value as CursorPackageId })
+          }
+        >
+          <SelectTrigger id="appearance-cursor" className="w-36">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {CURSOR_PACKAGES.map((cursorPackage) => (
+              <SelectItem key={cursorPackage.id} value={cursorPackage.id}>
+                {cursorPackage.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </SettingRow>
       <SettingRow label="Theme" htmlFor="appearance-preset">
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Select
@@ -101,42 +136,7 @@ export function AppearanceSection() {
           </Select>
         </div>
       </SettingRow>
-      <SettingRow label="Cursor style">
-        <Select
-          value={settings.cursorPackage}
-          onValueChange={(value) =>
-            updateClientSettings({ cursorPackage: value as CursorPackageId })
-          }
-        >
-          <SelectTrigger className="w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {CURSOR_PACKAGES.map((cursorPackage) => (
-              <SelectItem key={cursorPackage.id} value={cursorPackage.id}>
-                {cursorPackage.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </SettingRow>
       <FontSettings />
-      <SettingRow label="Density">
-        <Select
-          value={settings.density}
-          onValueChange={(value) =>
-            updateClientSettings({ density: value as 'compact' | 'comfortable' })
-          }
-        >
-          <SelectTrigger className="w-36">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="compact">Compact</SelectItem>
-            <SelectItem value="comfortable">Comfortable</SelectItem>
-          </SelectContent>
-        </Select>
-      </SettingRow>
       <SettingRow label="Sidebar position" htmlFor="sidebar-position">
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Select

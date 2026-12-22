@@ -531,7 +531,7 @@ function createWindow(
     // On macOS the native title bar goes away entirely: the web app's own
     // top bar (host, ⌘K field, settings/scratchpad/profile) doubles as the
     // drag region, with the traffic lights inlaid — ShellLayout detects the
-    // shell and insets 84px for them.
+    // shell and leaves space for them.
     //
     // Centre the 14px buttons in the default Compact header. On macOS its
     // 30px control row includes the 6px gap above the workspace: (36 - 14) / 2.
@@ -681,7 +681,7 @@ function createWindow(
   });
 
   // Full-screen state is a WINDOW fact only the main process knows, and the top
-  // bar needs it: with the native title bar hidden the bar insets 84px for the
+  // bar needs it: with the native title bar hidden the bar leaves space for the
   // inlaid traffic lights, which macOS HIDES in full-screen — leaving the host
   // name indented against nothing. Tell the renderer whenever it changes (it
   // also asks once on mount, below, for a window already full-screen).

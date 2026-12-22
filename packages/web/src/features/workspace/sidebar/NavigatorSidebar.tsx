@@ -70,7 +70,13 @@ export function CollapsedSidebarRail({
 }) {
   return (
     <div className="workspace-surface relative flex w-9 shrink-0 self-start flex-col items-center gap-1">
-      <ControlTray motionId="workspace-navigators" label="Navigators" variant="island" vertical>
+      <ControlTray
+        motionId="workspace-navigators"
+        label="Navigators"
+        variant="island"
+        className="sidebar-control-island"
+        vertical
+      >
         <Tooltip>
           <TooltipTrigger asChild>
             <button

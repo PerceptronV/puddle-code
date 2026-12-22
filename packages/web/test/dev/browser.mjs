@@ -20,6 +20,15 @@ try {
   await page.getByRole('button', { name: 'Appearance', exact: true }).click();
   const preset = page.getByRole('combobox', { name: 'Theme', exact: true });
   const colourMode = page.getByRole('combobox', { name: 'Colour mode', exact: true });
+  const appearanceControls = page.getByRole('dialog', { name: 'Settings' }).getByRole('combobox');
+  for (const [index, name] of [
+    'Density',
+    'Cursor style',
+    'Theme',
+    'Colour mode',
+    'UI font',
+  ].entries())
+    await expect(appearanceControls.nth(index)).toHaveAccessibleName(name);
   const root = page.locator('html');
   await expect(preset).toHaveText('Puddle 6');
   await expect(page.getByRole('combobox', { name: 'UI font', exact: true })).toHaveText('Verdana');
@@ -49,11 +58,15 @@ try {
   const presetHeader = page.locator('.workspace-header');
   await expect(presetHeader).toHaveCSS('outline-width', '1px');
   await expect(presetHeader).toHaveCSS('backdrop-filter', 'blur(4px)');
-  await expect(page.locator('.canvas-tool-selectors')).toHaveCSS('outline-style', 'solid');
+  const presetRail = page.locator('.canvas-tool-selectors');
+  await expect(presetRail).toHaveCSS('outline-style', 'solid');
+  await expect(presetRail).toHaveCSS('backdrop-filter', 'blur(4px)');
   await expect(page.locator('.session-status-bar')).toBeVisible();
   const translucency = page.getByRole('switch', { name: 'Translucent panels', exact: true });
   await translucency.click();
   await expect(presetHeader).toHaveCSS('backdrop-filter', 'none');
+  await expect(presetRail).toHaveCSS('backdrop-filter', 'none');
+  await expect(presetRail).toHaveCSS('outline-style', 'solid');
   await translucency.click();
   await preset.click();
   await page.getByRole('option', { name: 'Puddle 6', exact: true }).click();

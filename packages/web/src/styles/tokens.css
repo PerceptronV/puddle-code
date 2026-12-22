@@ -121,6 +121,7 @@
 /* Workspace panels paint the tint once, behind their editor or terminal. */
 [data-translucent-panels='true'] {
   --workspace-panel-fill: color-mix(in srgb, var(--bg-pane) 81%, transparent);
+  --workspace-panel-blur: blur(4px);
   --workspace-line-highlight: color-mix(in srgb, var(--text-primary) 8%, transparent);
   --workspace-action-fill: color-mix(in srgb, var(--bg-pane) 32%, transparent);
 }

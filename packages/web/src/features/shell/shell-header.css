@@ -30,6 +30,7 @@
    sit halfway between the window edge and the workspace. */
 .mac-workspace-header {
   height: calc(var(--ui-workspace-header-height) + var(--ui-surface-gap));
+  padding-inline-end: var(--ui-surface-gap);
 }
 .mac-workspace-header + main .workspace-layout {
   padding-block-start: 0;
@@ -142,9 +143,7 @@
   outline: 1px solid var(--border);
   outline-offset: -1px;
   background: var(--appearance-island-fill);
-}
-[data-appearance-preset='puddle-4'][data-translucent-panels='true'] .workspace-header {
-  backdrop-filter: blur(4px);
+  backdrop-filter: var(--workspace-panel-blur, none);
 }
 [data-appearance-preset='puddle-4'] .browser-workspace-header {
   margin-block-start: var(--ui-surface-gap);

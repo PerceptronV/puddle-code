@@ -453,7 +453,7 @@
       z-index: -1;
       pointer-events: none;
       border-radius: inherit;
-      backdrop-filter: blur(4px);
+      backdrop-filter: var(--workspace-panel-blur);
     }
   }
 }

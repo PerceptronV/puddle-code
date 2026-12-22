@@ -706,7 +706,8 @@ try {
   };
   await checkMacHeaderCentre();
   await mac.waitForFunction(() => window.previewHeaderHeight === 33.75);
-  assert.equal(await macHeader.evaluate((el) => getComputedStyle(el).paddingLeft), '84px');
+  assert.equal(await macHeader.evaluate((el) => getComputedStyle(el).paddingLeft), '92px');
+  assert.equal(await macHeader.evaluate((el) => getComputedStyle(el).paddingRight), '5.625px');
   assert.ok(await macHeader.locator('.lucide-server').isVisible());
   await mac.getByRole('button', { name: 'Settings', exact: true }).click();
   await mac

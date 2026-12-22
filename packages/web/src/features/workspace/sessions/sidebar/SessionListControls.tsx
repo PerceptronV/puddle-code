@@ -23,7 +23,11 @@ export function SessionSearch({
     inputRef.current?.focus();
   };
   return (
-    <ControlTray label="Search sessions" variant="island" className="flex min-w-0 shrink-0">
+    <ControlTray
+      label="Search sessions"
+      variant="island"
+      className="sidebar-control-island flex min-w-0 shrink-0"
+    >
       <Search aria-hidden className="ml-1 size-4 shrink-0 text-fg-muted" />
       <input
         ref={inputRef}

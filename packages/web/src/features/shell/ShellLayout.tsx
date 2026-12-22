@@ -292,7 +292,7 @@ function TopBar() {
       className={cn(
         'host-header workspace-header relative grid shrink-0 cursor-pointer items-center bg-transparent',
         shellTitleBar ? 'mac-workspace-header' : 'browser-workspace-header mx-1.5 mt-0.5',
-        inlaidLights && 'pl-[84px] [-webkit-app-region:drag]',
+        inlaidLights && 'pl-[92px] [-webkit-app-region:drag]',
         // Only a real enter/leave animates: the padding IS the name's position,
         // so easing it slides the name between the two edges instead of
         // teleporting it. A window restored already full-screen lands with no
