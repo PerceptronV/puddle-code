@@ -466,10 +466,18 @@ try {
       );
   });
   const details = page.locator('.host-background-settings');
-  const summary = details.locator('summary');
-  assert.equal(await details.getAttribute('open'), null);
-  await summary.click();
+  assert.equal(await details.evaluate((element) => element.open), true);
   const patterns = page.getByRole('group', { name: 'Background patterns' });
+  assert.deepEqual(await patterns.getByRole('heading').allTextContents(), [
+    'Abstract',
+    'Places',
+    'Life',
+    'Custom',
+  ]);
+  const places = patterns.getByRole('region', { name: 'Places', exact: true });
+  await places.getByRole('button', { name: 'Show all (8)' }).click();
+  assert.equal(await places.locator('.wallpaper-collection').getAttribute('data-expanded'), 'true');
+  await places.getByRole('button', { name: 'Show less' }).click();
   const readPatterns = () =>
     patterns
       .locator('[data-host-background]')
@@ -512,7 +520,7 @@ try {
     ["Man O' War", 'man-o-war', 'violet'],
   ];
   assert.deepEqual(
-    (await patterns.getByRole('button').allTextContents()).slice(-landscapes.length),
+    (await patterns.locator('button[aria-pressed]').allTextContents()).slice(-landscapes.length),
     landscapes.map(([name]) => name),
   );
   for (const [name, pattern, accent] of landscapes) {
@@ -643,8 +651,8 @@ try {
     await page.getByRole('combobox', { name: 'UI font', exact: true }).innerText(),
     'Lora',
   );
-  await summary.click();
-  await page.getByRole('button', { name: 'Edit image crop' }).click();
+  await page.getByRole('button', { name: 'background.png', exact: true }).hover();
+  await page.getByRole('button', { name: 'Edit crop for background.png' }).click();
   await move.waitFor();
   assert.equal(await cropRectangle(), savedCrop);
   await crop.getByRole('button', { name: 'Cancel', exact: true }).click();
@@ -661,9 +669,34 @@ try {
     await page.getByRole('combobox', { name: 'UI font', exact: true }).innerText(),
     'Verdana',
   );
-  await page.getByRole('button', { name: 'Edit image crop' }).click();
+  await page.getByRole('button', { name: 'background.png', exact: true }).hover();
+  await page.getByRole('button', { name: 'Edit crop for background.png' }).click();
   assert.equal(await cropRectangle(), savedCrop);
   await crop.getByRole('button', { name: 'Cancel', exact: true }).click();
+  const custom = patterns.getByRole('region', { name: 'Custom', exact: true });
+  await page.getByLabel('Background image file', { exact: true }).setInputFiles({
+    name: 'second.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(image, 'base64'),
+  });
+  await crop.getByRole('button', { name: 'Use background' }).click();
+  await crop.waitFor({ state: 'detached' });
+  const first = custom.getByRole('button', { name: 'background.png', exact: true });
+  const second = custom.getByRole('button', { name: 'second.png', exact: true });
+  assert.equal(await second.getAttribute('aria-pressed'), 'true');
+  await first.hover();
+  await custom.getByRole('button', { name: 'Remove background.png' }).click();
+  await first.waitFor({ state: 'detached' });
+  assert.equal(await second.getAttribute('aria-pressed'), 'true');
+  await second.hover();
+  await custom.getByRole('button', { name: 'Remove second.png' }).click();
+  await second.waitFor({ state: 'detached' });
+  assert.equal(
+    await patterns
+      .getByRole('button', { name: 'Soft wash', exact: true })
+      .getAttribute('aria-pressed'),
+    'true',
+  );
   console.log(
     'Font choices, six gradients, all nine illustrated wallpapers, crop drag, persistent image and appearance reset pass.',
   );

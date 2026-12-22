@@ -7,9 +7,9 @@ import { SanFrancisco } from './SanFrancisco';
 import { TrailCamp } from './TrailCamp';
 import { VaughanLibrary } from './VaughanLibrary';
 import { Zhangjiajie } from './Zhangjiajie';
-import type { HostBackground } from './preferences';
+import type { BackgroundLibrary } from './background-library';
 
-export function LandscapeWallpaper({ pattern }: { pattern: HostBackground['pattern'] }) {
+export function LandscapeWallpaper({ pattern }: { pattern: BackgroundLibrary['pattern'] }) {
   if (pattern === 'alpamayo') return <Alpamayo />;
   if (pattern === 'hong-kong') return <HongKong />;
   if (pattern === 'san-francisco') return <SanFrancisco />;

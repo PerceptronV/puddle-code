@@ -14,3 +14,4 @@ Past releases: see docs/changelogs/.
 #### Added
 
 - Add the Man O' War host wallpaper with a translucent sail riding a swell and tentacles trailing into accent-tinted water. The deep ocean is slightly brighter in light mode.
+- Group the background picker into Abstract, Places, Life and Custom, with scrollable rows, expandable grids and a library for uploaded images and their crops.
