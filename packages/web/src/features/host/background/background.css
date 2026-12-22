@@ -453,6 +453,50 @@
   --pelagic-trench: color-mix(in oklab, var(--pelagic-depth) 30%, var(--host-shade));
   --pelagic-depth: color-mix(in oklab, var(--pelagic-blue) 18%, var(--bg-base));
 }
+[data-host-background='alpine-marmot'] {
+  --alp-sky: color-mix(
+    in oklab,
+    oklch(from var(--ansi-cyan) 0.76 0.077 calc(h + 16)) 59%,
+    var(--wall-main)
+  );
+  --alp-haze: color-mix(in oklab, var(--host-paper) 74%, var(--wall-light));
+  --alp-distance: color-mix(in oklab, var(--alp-sky) 62%, var(--wall-side));
+  --alp-slate: color-mix(in oklab, oklch(from var(--ansi-blue) 0.48 0.052 h) 70%, var(--wall-hue));
+  --alp-grass: color-mix(
+    in oklab,
+    oklch(from var(--ansi-green) 0.6 0.077 calc(h - 31)) 79%,
+    var(--wall-light)
+  );
+  --alp-ochre: color-mix(
+    in oklab,
+    oklch(from var(--ansi-yellow) 0.7 0.084 calc(h - 16)) 91%,
+    var(--wall-hue)
+  );
+  --alp-buff: color-mix(in oklab, var(--alp-ochre) 51%, var(--alp-haze));
+  --alp-umber: color-mix(in oklab, oklch(from var(--alp-ochre) 0.37 0.043 h) 84%, var(--alp-slate));
+  --alp-ink: color-mix(in oklab, var(--alp-umber) 48%, var(--host-shade));
+  --workspace-image: linear-gradient(160deg, var(--alp-sky), var(--alp-haze) 57%, var(--alp-slate));
+}
+[data-theme='dark'] [data-host-background='alpine-marmot'] {
+  --alp-sky: color-mix(in oklab, var(--navy-800) 64%, var(--wall-main));
+  --alp-haze: color-mix(
+    in oklab,
+    var(--wall-side) 56%,
+    oklch(from var(--ansi-yellow) 0.66 0.045 h)
+  );
+  --alp-slate: color-mix(in oklab, var(--wall-main) 58%, var(--bg-base));
+  --alp-grass: color-mix(
+    in oklab,
+    oklch(from var(--ansi-green) 0.39 0.046 h) 61%,
+    var(--wall-light)
+  );
+  --alp-ochre: color-mix(
+    in oklab,
+    oklch(from var(--ansi-yellow) 0.56 0.067 calc(h - 14)) 74%,
+    var(--wall-side)
+  );
+}
+
 [data-workspace-chrome]:has(> .workspace-wallpaper) {
   isolation: isolate;
 }

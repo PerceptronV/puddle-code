@@ -1,4 +1,5 @@
 import { Alpamayo } from './Alpamayo';
+import { AlpineMarmot } from './AlpineMarmot';
 import { ClubRoom } from './ClubRoom';
 import { HalfMoonBay } from './HalfMoonBay';
 import { HongKong } from './HongKong';
@@ -19,5 +20,6 @@ export function LandscapeWallpaper({ pattern }: { pattern: BackgroundLibrary['pa
   if (pattern === 'zhangjiajie') return <Zhangjiajie />;
   if (pattern === 'trail-camp') return <TrailCamp />;
   if (pattern === 'man-o-war') return <ManOWar />;
+  if (pattern === 'alpine-marmot') return <AlpineMarmot />;
   return null;
 }

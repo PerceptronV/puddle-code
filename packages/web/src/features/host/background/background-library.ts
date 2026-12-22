@@ -18,7 +18,10 @@ export const BACKGROUND_GROUPS = {
     ['zhangjiajie', 'Zhangjiajie'],
     ['trail-camp', 'Trail Camp'],
   ],
-  Life: [['man-o-war', "Man O' War"]],
+  Life: [
+    ['man-o-war', "Man O' War"],
+    ['alpine-marmot', 'Alpine Marmot'],
+  ],
 } as const;
 
 export const BACKGROUND_PATTERNS = Object.values(BACKGROUND_GROUPS).flat();
