@@ -20,6 +20,7 @@ export const BACKGROUND_PATTERNS = [
   ['alpamayo', 'Southwest Face'],
   ['zhangjiajie', 'Zhangjiajie'],
   ['trail-camp', 'Trail Camp'],
+  ['man-o-war', "Man O' War"],
 ] as const;
 
 export type BackgroundPattern = (typeof BACKGROUND_PATTERNS)[number][0];

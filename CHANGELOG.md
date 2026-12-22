@@ -8,3 +8,9 @@ Past releases: see docs/changelogs/.
 # Changelog
 
 ## [Unreleased]
+
+### Frontend
+
+#### Added
+
+- Add the Man O' War host wallpaper with a translucent sail and trailing tentacles in an ocean scene that follows the theme and host accent.

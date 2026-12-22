@@ -2,6 +2,7 @@ import { Alpamayo } from './Alpamayo';
 import { ClubRoom } from './ClubRoom';
 import { HalfMoonBay } from './HalfMoonBay';
 import { HongKong } from './HongKong';
+import { ManOWar } from './ManOWar';
 import { SanFrancisco } from './SanFrancisco';
 import { TrailCamp } from './TrailCamp';
 import { VaughanLibrary } from './VaughanLibrary';
@@ -17,5 +18,6 @@ export function LandscapeWallpaper({ pattern }: { pattern: HostBackground['patte
   if (pattern === 'half-moon-bay') return <HalfMoonBay />;
   if (pattern === 'zhangjiajie') return <Zhangjiajie />;
   if (pattern === 'trail-camp') return <TrailCamp />;
+  if (pattern === 'man-o-war') return <ManOWar />;
   return null;
 }

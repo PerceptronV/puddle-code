@@ -412,6 +412,43 @@
   --camp-starlight: 0.8;
   --camp-fly: color-mix(in oklab, var(--wall-hue) 66%, var(--camp-glow));
 }
+[data-host-background='man-o-war'] {
+  --pelagic-blue: color-mix(
+    in oklab,
+    oklch(from var(--ansi-blue) 0.48 0.12 calc(h - 14)) 80%,
+    var(--wall-hue)
+  );
+  --pelagic-aqua: color-mix(
+    in oklab,
+    oklch(from var(--ansi-cyan) 0.78 0.12 h) 77%,
+    var(--wall-light)
+  );
+  --pelagic-sky: color-mix(in oklab, var(--pelagic-blue) 42%, var(--wall-mist));
+  --pelagic-pearl: color-mix(in oklab, var(--host-paper) 86%, var(--wall-side));
+  --pelagic-depth: color-mix(in oklab, var(--pelagic-blue) 48%, var(--navy-800));
+  --pelagic-orchid: color-mix(
+    in oklab,
+    oklch(from var(--ansi-magenta) 0.72 0.17 calc(h + 36)) 72%,
+    var(--wall-neighbour)
+  );
+  --pelagic-violet: color-mix(in oklab, var(--pelagic-depth) 55%, var(--ansi-magenta));
+  --workspace-image: linear-gradient(
+    165deg,
+    var(--pelagic-sky),
+    var(--pelagic-aqua) 44%,
+    var(--pelagic-depth)
+  );
+}
+[data-theme='dark'] [data-host-background='man-o-war'] {
+  --pelagic-sky: color-mix(in oklab, var(--pelagic-blue) 36%, var(--bg-base));
+  --pelagic-pearl: color-mix(in oklab, var(--wall-mist) 55%, var(--host-paper));
+  --pelagic-aqua: color-mix(
+    in oklab,
+    oklch(from var(--ansi-cyan) 0.56 0.1 h) 68%,
+    var(--wall-main)
+  );
+  --pelagic-depth: color-mix(in oklab, var(--pelagic-blue) 18%, var(--bg-base));
+}
 [data-workspace-chrome]:has(> .workspace-wallpaper) {
   isolation: isolate;
 }
