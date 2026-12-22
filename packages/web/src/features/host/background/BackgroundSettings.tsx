@@ -16,12 +16,14 @@ import { useBackgroundUrl, useHostBackground } from './preferences';
 
 function WallpaperTile({
   name,
+  showCaption = true,
   selected,
   disabled,
   onClick,
   children,
 }: {
   name: string;
+  showCaption?: boolean;
   selected: boolean;
   disabled: boolean;
   onClick: () => void;
@@ -44,7 +46,7 @@ function WallpaperTile({
           </span>
         )}
       </span>
-      <span className="block truncate">{name}</span>
+      <span className={showCaption ? 'block truncate' : 'sr-only'}>{name}</span>
     </button>
   );
 }
@@ -67,7 +69,13 @@ function CustomTile({
   const url = useBackgroundUrl(image.cropped);
   return (
     <div className="wallpaper-upload relative min-w-0">
-      <WallpaperTile name={image.name} selected={selected} disabled={disabled} onClick={onChoose}>
+      <WallpaperTile
+        name={image.name}
+        showCaption={false}
+        selected={selected}
+        disabled={disabled}
+        onClick={onChoose}
+      >
         <img className="wallpaper-thumbnail object-cover" src={url} alt="" />
       </WallpaperTile>
       <div className="wallpaper-upload-actions">
