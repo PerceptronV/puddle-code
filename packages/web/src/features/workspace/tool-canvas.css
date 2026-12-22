@@ -183,6 +183,27 @@ html.sidebar-transition .canvas-tool {
   justify-content: safe end;
 }
 
+[data-appearance-preset='puddle-4']
+  :is(
+    .canvas-tools[data-alignment='stretch'] > .canvas-tool-selectors,
+    .canvas-tools[data-alignment='stretch'] > .session-create-actions,
+    .canvas-tool-cluster
+  ) {
+  --wallpaper-ink: var(--text-secondary);
+  background: var(--appearance-island-fill);
+  border-radius: var(--ui-surface-radius);
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+[data-appearance-preset='puddle-4'][data-translucent-panels='true']
+  :is(
+    .canvas-tools[data-alignment='stretch'] > .canvas-tool-selectors,
+    .canvas-tools[data-alignment='stretch'] > .session-create-actions,
+    .canvas-tool-cluster
+  ) {
+  backdrop-filter: blur(4px);
+}
+
 .workspace-status-layout {
   display: grid;
   width: 100%;

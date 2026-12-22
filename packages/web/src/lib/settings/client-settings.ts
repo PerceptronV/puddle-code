@@ -11,6 +11,13 @@ import {
   normaliseCursorPackage,
   type CursorPackageId,
 } from '../appearance/cursor-packages';
+import {
+  APPEARANCE_PRESETS,
+  DEFAULT_APPEARANCE_PRESET,
+  isAppearancePreset,
+  type AppearancePreset,
+} from '../appearance/presets';
+import { notifyThemeChange } from '../appearance/theme';
 
 export const SIDEBAR_POSITIONS = ['left', 'right', 'top', 'bottom'] as const;
 export type SidebarPosition = (typeof SIDEBAR_POSITIONS)[number];
@@ -41,6 +48,7 @@ export function dockTooltipSide(position: SidebarPosition): SidebarPosition {
  * daemon scopes live server-side and have their own settings sections.
  */
 export interface ClientSettings {
+  appearancePreset: AppearancePreset;
   uiFontSize: number;
   uiFont: UiFont;
   translucentPanels: boolean;
@@ -83,17 +91,12 @@ export interface ClientSettings {
 }
 
 export const DEFAULT_CLIENT_SETTINGS: ClientSettings = {
-  // 1.1× the browser default (16px) — the whole rem-based scale follows.
-  uiFontSize: 16,
-  uiFont: 'Ubuntu Sans',
+  appearancePreset: DEFAULT_APPEARANCE_PRESET,
+  ...APPEARANCE_PRESETS[DEFAULT_APPEARANCE_PRESET].fonts,
   translucentPanels: true,
   reduceMotion: false,
   showHostOnFocus: false,
   cursorPackage: DEFAULT_CURSOR_PACKAGE,
-  terminalFontSize: 13,
-  terminalFont: 'Ubuntu Sans Mono',
-  editorFont: 'Ubuntu Sans Mono',
-  editorFontSize: 14,
   density: 'compact',
   sidebarAlignment: 'stretch',
   sessionStatusBar: true,
@@ -160,8 +163,10 @@ function load(): ClientSettings {
   } catch {
     // Corrupt JSON → fall back to defaults.
   }
+  const preset = stored?.appearancePreset;
   const merged = {
     ...DEFAULT_CLIENT_SETTINGS,
+    ...APPEARANCE_PRESETS[isAppearancePreset(preset) ? preset : DEFAULT_APPEARANCE_PRESET].fonts,
     ...reconcileTerminalScrollback(reconcileProjectScopeSettings(stored)),
   };
   cache = normaliseClientAppearance(merged);
@@ -169,8 +174,13 @@ function load(): ClientSettings {
 }
 
 function normaliseClientAppearance(settings: ClientSettings): ClientSettings {
+  const appearancePreset = isAppearancePreset(settings.appearancePreset)
+    ? settings.appearancePreset
+    : DEFAULT_APPEARANCE_PRESET;
+  const { fonts } = APPEARANCE_PRESETS[appearancePreset];
   return {
     ...settings,
+    appearancePreset,
     translucentPanels: settings.translucentPanels !== false,
     sidebarAlignment: isSidebarAlignment(settings.sidebarAlignment)
       ? settings.sidebarAlignment
@@ -179,13 +189,11 @@ function normaliseClientAppearance(settings: ClientSettings): ClientSettings {
     sessionStatusBarPosition: isSidebarPosition(settings.sessionStatusBarPosition)
       ? settings.sessionStatusBarPosition
       : DEFAULT_CLIENT_SETTINGS.sessionStatusBarPosition,
-    uiFont: UI_FONTS.includes(settings.uiFont) ? settings.uiFont : DEFAULT_CLIENT_SETTINGS.uiFont,
+    uiFont: UI_FONTS.includes(settings.uiFont) ? settings.uiFont : fonts.uiFont,
     terminalFont: CODE_FONTS.includes(settings.terminalFont)
       ? settings.terminalFont
-      : DEFAULT_CLIENT_SETTINGS.terminalFont,
-    editorFont: CODE_FONTS.includes(settings.editorFont)
-      ? settings.editorFont
-      : DEFAULT_CLIENT_SETTINGS.editorFont,
+      : fonts.terminalFont,
+    editorFont: CODE_FONTS.includes(settings.editorFont) ? settings.editorFont : fonts.editorFont,
     sidebarPosition: isSidebarPosition(settings.sidebarPosition)
       ? settings.sidebarPosition
       : undefined,
@@ -207,6 +215,7 @@ function applyToDocument(settings: ClientSettings): void {
   );
   // Drives the `compact:` utilities (app.css @custom-variant).
   document.documentElement.dataset['density'] = settings.density;
+  document.documentElement.dataset['appearancePreset'] = settings.appearancePreset;
   document.documentElement.dataset['translucentPanels'] = String(settings.translucentPanels);
   document.documentElement.dataset['reduceMotion'] = String(
     settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -219,10 +228,17 @@ export function clientSettings(): ClientSettings {
 }
 
 export function updateClientSettings(patch: Partial<ClientSettings>): void {
-  const merged = { ...load(), ...patch };
+  const current = load();
+  const fonts =
+    isAppearancePreset(patch.appearancePreset) &&
+    patch.appearancePreset !== current.appearancePreset
+      ? APPEARANCE_PRESETS[patch.appearancePreset].fonts
+      : undefined;
+  const merged = { ...current, ...fonts, ...patch };
   cache = normaliseClientAppearance(merged);
   localStorage.setItem(KEY, JSON.stringify(cache));
   applyToDocument(cache);
+  if (cache.appearancePreset !== current.appearancePreset) notifyThemeChange();
   for (const listener of listeners) listener();
 }
 

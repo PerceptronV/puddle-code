@@ -11,6 +11,10 @@ Past releases: see docs/changelogs/.
 
 ### Frontend
 
+#### Added
+
+- Add Puddle 4 and Puddle 6 appearance presets with independent colour modes and preset font defaults.
+
 #### Fixed
 
 - Remove the background fill from inline file tree edits.

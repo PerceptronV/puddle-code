@@ -20,6 +20,7 @@ import {
   useClientSettings,
 } from '../../../lib/settings/client-settings';
 import { CURSOR_PACKAGES, type CursorPackageId } from '../../../lib/appearance/cursor-packages';
+import { APPEARANCE_PRESETS, isAppearancePreset } from '../../../lib/appearance/presets';
 import { applyTheme, storedPreference, type ThemePreference } from '../../../lib/appearance/theme';
 import { SectionTitle, SettingRow } from '../parts';
 import { FontSettings } from './font-settings';
@@ -38,6 +39,7 @@ export function AppearanceSection() {
     applyTheme('system');
     requestDesktopProjectLayoutMode(defaults.projectBasedLayout);
     updateClientSettings({
+      appearancePreset: defaults.appearancePreset,
       uiFont: defaults.uiFont,
       uiFontSize: defaults.uiFontSize,
       terminalFont: defaults.terminalFont,
@@ -62,23 +64,42 @@ export function AppearanceSection() {
   return (
     <div>
       <SectionTitle>Appearance</SectionTitle>
-      <SettingRow label="Theme">
-        <Select
-          value={themePref}
-          onValueChange={(value) => {
-            setThemePref(value as ThemePreference);
-            applyTheme(value as ThemePreference);
-          }}
-        >
-          <SelectTrigger className="w-32">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="dark">Dark</SelectItem>
-            <SelectItem value="light">Light</SelectItem>
-            <SelectItem value="system">System</SelectItem>
-          </SelectContent>
-        </Select>
+      <SettingRow label="Theme" htmlFor="appearance-preset">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Select
+            value={settings.appearancePreset}
+            onValueChange={(appearancePreset) => {
+              if (isAppearancePreset(appearancePreset)) updateClientSettings({ appearancePreset });
+            }}
+          >
+            <SelectTrigger id="appearance-preset" className="w-28">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(APPEARANCE_PRESETS).map(([id, { label }]) => (
+                <SelectItem key={id} value={id}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={themePref}
+            onValueChange={(value) => {
+              setThemePref(value as ThemePreference);
+              applyTheme(value as ThemePreference);
+            }}
+          >
+            <SelectTrigger aria-label="Colour mode" className="w-28">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="dark">Dark</SelectItem>
+              <SelectItem value="light">Light</SelectItem>
+              <SelectItem value="system">System</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </SettingRow>
       <SettingRow label="Cursor style">
         <Select

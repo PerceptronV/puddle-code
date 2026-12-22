@@ -18,6 +18,49 @@ try {
   const actionTray = page.getByRole('group', { name: 'Workspace controls' });
   await actionTray.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Appearance', exact: true }).click();
+  const preset = page.getByRole('combobox', { name: 'Theme', exact: true });
+  const colourMode = page.getByRole('combobox', { name: 'Colour mode', exact: true });
+  const root = page.locator('html');
+  await expect(preset).toHaveText('Puddle 6');
+  await expect(page.getByRole('combobox', { name: 'UI font', exact: true })).toHaveText('Verdana');
+  await expect(page.getByRole('spinbutton', { name: 'UI font size' })).toHaveValue('15');
+  await expect(page.getByRole('combobox', { name: 'Terminal font', exact: true })).toHaveText(
+    'JetBrains Mono',
+  );
+  await expect(page.getByRole('spinbutton', { name: 'Terminal font size' })).toHaveValue('14');
+  await expect(page.getByRole('combobox', { name: 'Editor font', exact: true })).toHaveText(
+    'JetBrains Mono',
+  );
+  await expect(page.getByRole('spinbutton', { name: 'Editor font size' })).toHaveValue('14');
+  await colourMode.click();
+  await page.getByRole('option', { name: 'Dark', exact: true }).click();
+  await preset.click();
+  await page.getByRole('option', { name: 'Puddle 4', exact: true }).click();
+  await expect(root).toHaveAttribute('data-appearance-preset', 'puddle-4');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('combobox', { name: 'UI font', exact: true })).toHaveText(
+    'Ubuntu Sans',
+  );
+  await expect(page.getByRole('spinbutton', { name: 'UI font size' })).toHaveValue('16');
+  await expect(page.getByRole('combobox', { name: 'Terminal font', exact: true })).toHaveText(
+    'Ubuntu Sans Mono',
+  );
+  await expect(page.getByRole('spinbutton', { name: 'Terminal font size' })).toHaveValue('13');
+  const presetHeader = page.locator('.workspace-header');
+  await expect(presetHeader).toHaveCSS('outline-width', '1px');
+  await expect(presetHeader).toHaveCSS('backdrop-filter', 'blur(4px)');
+  await expect(page.locator('.canvas-tool-selectors')).toHaveCSS('outline-style', 'solid');
+  await expect(page.locator('.session-status-bar')).toBeVisible();
+  const translucency = page.getByRole('switch', { name: 'Translucent panels', exact: true });
+  await translucency.click();
+  await expect(presetHeader).toHaveCSS('backdrop-filter', 'none');
+  await translucency.click();
+  await preset.click();
+  await page.getByRole('option', { name: 'Puddle 6', exact: true }).click();
+  await expect(root).toHaveAttribute('data-appearance-preset', 'puddle-6');
+  await expect(presetHeader).toHaveCSS('outline-style', 'none');
+  await colourMode.click();
+  await page.getByRole('option', { name: 'System', exact: true }).click();
   const statusSwitch = page.getByRole('switch', { name: 'Session status bar', exact: true });
   const projectScope = page.getByRole('switch', { name: 'All projects in the session list' });
   await expect(statusSwitch).toBeChecked();
@@ -537,8 +580,8 @@ try {
       };
     });
   assert.equal(geometry.inset, 1);
-  assert.equal(geometry.tabGap, 2);
-  assert.equal(geometry.stripHeight, 30);
+  assert.equal(geometry.tabGap, 1.875);
+  assert.equal(geometry.stripHeight, 28.125);
   assert.equal(geometry.paneBorder, geometry.sidebarBorder);
   const borderColour = geometry.paneBorder.replace(/^1px solid /, '');
   assert.ok(geometry.divider.includes(borderColour));

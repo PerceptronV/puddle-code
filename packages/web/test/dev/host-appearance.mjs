@@ -658,7 +658,7 @@ try {
   await page.locator('header .lucide-origami').waitFor();
   assert.equal(
     await page.getByRole('combobox', { name: 'UI font', exact: true }).innerText(),
-    'Ubuntu Sans',
+    'Verdana',
   );
   await page.getByRole('button', { name: 'Edit image crop' }).click();
   assert.equal(await cropRectangle(), savedCrop);
@@ -688,7 +688,7 @@ try {
   const checkMacHeaderCentre = async () => {
     const header = await macHeader.boundingBox();
     const workspace = await mac.locator('.workspace-layout').boundingBox();
-    assert.equal(header.height, 36);
+    assert.equal(header.height, 33.75);
     assert.equal(workspace.y, header.y + header.height);
     assert.equal(
       await mac.locator('.workspace-layout').evaluate((el) => getComputedStyle(el).paddingTop),
@@ -705,7 +705,7 @@ try {
     }
   };
   await checkMacHeaderCentre();
-  await mac.waitForFunction(() => window.previewHeaderHeight === 36);
+  await mac.waitForFunction(() => window.previewHeaderHeight === 33.75);
   assert.equal(await macHeader.evaluate((el) => getComputedStyle(el).paddingLeft), '84px');
   assert.ok(await macHeader.locator('.lucide-server').isVisible());
   await mac.getByRole('button', { name: 'Settings', exact: true }).click();
@@ -715,10 +715,10 @@ try {
     .click();
   await mac.getByRole('combobox').filter({ hasText: 'Compact' }).click();
   await mac.getByRole('option', { name: 'Comfortable', exact: true }).click();
-  await mac.waitForFunction(() => window.previewHeaderHeight === 40);
+  await mac.waitForFunction(() => window.previewHeaderHeight === 37.5);
   await mac.getByRole('combobox').filter({ hasText: 'Comfortable' }).click();
   await mac.getByRole('option', { name: 'Compact', exact: true }).click();
-  await mac.waitForFunction(() => window.previewHeaderHeight === 36);
+  await mac.waitForFunction(() => window.previewHeaderHeight === 33.75);
   await mac.getByRole('button', { name: 'Choose a host icon' }).click();
   await mac.getByRole('button', { name: 'origami', exact: true }).click();
   await mac.getByRole('button', { name: 'Close', exact: true }).click();

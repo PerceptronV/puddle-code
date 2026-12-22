@@ -3,6 +3,14 @@
   flex-basis: auto;
   border-radius: var(--ui-surface-radius);
 }
+[data-appearance-preset='puddle-4'] .collapsed-session-list {
+  background: var(--appearance-island-fill);
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+[data-appearance-preset='puddle-4'][data-translucent-panels='true'] .collapsed-session-list {
+  backdrop-filter: blur(4px);
+}
 .collapsed-session-project + .collapsed-session-project::before {
   content: '';
   position: absolute;

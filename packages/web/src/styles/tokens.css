@@ -398,3 +398,17 @@
   --ui-tab-strip-height: 1.875rem;
   --ui-tab-strip-padding-y: 0.125rem;
 }
+
+/* Puddle 4 uses v0.5.13's navy/paper ground, full-strength edges and tab sizes. */
+[data-appearance-preset='puddle-4'] {
+  --bg-workspace: var(--bg-base);
+  --bg-pane: var(--bg-surface);
+  --ui-workspace-header-height: 2.25rem;
+  --ui-tab-strip-padding-y: 0.25rem;
+  --workspace-divider-colour: var(--border);
+  --appearance-island-fill: var(--workspace-panel-fill, var(--bg-pane));
+}
+
+[data-appearance-preset='puddle-4'][data-density='compact'] {
+  --ui-tab-strip-height: 2.5rem;
+}

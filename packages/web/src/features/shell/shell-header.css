@@ -136,3 +136,36 @@
   background: color-mix(in srgb, var(--bg-pane) 72%, transparent);
   backdrop-filter: blur(4px);
 }
+
+[data-appearance-preset='puddle-4'] .workspace-header {
+  border-radius: var(--ui-surface-radius);
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+  background: var(--appearance-island-fill);
+}
+[data-appearance-preset='puddle-4'][data-translucent-panels='true'] .workspace-header {
+  backdrop-filter: blur(4px);
+}
+[data-appearance-preset='puddle-4'] .browser-workspace-header {
+  margin-block-start: var(--ui-surface-gap);
+}
+[data-appearance-preset='puddle-4'] .mac-workspace-header {
+  height: var(--ui-workspace-header-height);
+}
+[data-appearance-preset='puddle-4'] .workspace-header + main .workspace-layout {
+  padding-block-start: var(--ui-surface-gap);
+}
+[data-appearance-preset='puddle-4'] .workspace-header [data-header-section] {
+  gap: 0.5rem;
+}
+[data-appearance-preset='puddle-4']
+  .workspace-header
+  :is(.host-identity, .shell-command, .shell-project, .shell-header-actions) {
+  --wallpaper-ink: var(--text-primary);
+}
+[data-appearance-preset='puddle-4'] .shell-command {
+  height: 100%;
+  border-inline: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--text-muted);
+}

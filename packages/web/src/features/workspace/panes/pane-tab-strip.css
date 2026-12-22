@@ -76,3 +76,16 @@
 [data-pane-tab] {
   animation: overlay-appear 180ms ease-out;
 }
+[data-appearance-preset='puddle-4'] .pane-tab-strip {
+  box-shadow: none;
+}
+[data-appearance-preset='puddle-4'] .pane-tab-strip [data-pane-tab] {
+  border-radius: var(--ui-radius);
+}
+[data-appearance-preset='puddle-4'] .pane-tab-strip [data-pane-tab][aria-current='true'] {
+  background: var(--workspace-action-fill, var(--bg-base));
+}
+[data-appearance-preset='puddle-4'] .pane-tab-strip [aria-current='true'] .pane-tab-label > span {
+  color: var(--text-primary);
+  font-weight: inherit;
+}
