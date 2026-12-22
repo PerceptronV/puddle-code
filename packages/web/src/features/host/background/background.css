@@ -426,7 +426,7 @@
   --pelagic-sky: color-mix(in oklab, var(--pelagic-blue) 42%, var(--wall-mist));
   --pelagic-pearl: color-mix(in oklab, var(--host-paper) 86%, var(--wall-side));
   --pelagic-water: color-mix(in oklab, var(--pelagic-blue) 68%, var(--pelagic-aqua));
-  --pelagic-trench: color-mix(in oklab, var(--navy-800) 85%, var(--pelagic-depth));
+  --pelagic-trench: color-mix(in oklab, var(--navy-800) 65%, var(--pelagic-depth));
   --pelagic-depth: color-mix(in oklab, var(--pelagic-blue) 48%, var(--navy-800));
   --pelagic-orchid: color-mix(
     in oklab,
