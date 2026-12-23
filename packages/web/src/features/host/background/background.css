@@ -498,48 +498,41 @@
 }
 
 [data-host-background='capra-ibex'] {
-  --ibex-sky: color-mix(in oklab, oklch(from var(--ansi-blue) 0.73 0.094 h) 59%, var(--wall-main));
-  --ibex-glow: color-mix(
-    in oklab,
-    oklch(from var(--ansi-yellow) 0.88 0.077 calc(h - 23)) 75%,
-    var(--wall-neighbour)
-  );
-  --ibex-haze: color-mix(in oklab, var(--wall-mist) 62%, var(--ibex-glow));
-  --ibex-snow: color-mix(in oklab, var(--host-paper) 84%, var(--ibex-haze));
-  --ibex-ridge: color-mix(in oklab, var(--ibex-sky) 55%, var(--wall-side));
-  --ibex-slate: color-mix(in oklab, oklch(from var(--ansi-blue) 0.42 0.065 h) 60%, var(--wall-hue));
-  --ibex-pelt: color-mix(
-    in oklab,
-    oklch(from var(--ansi-yellow) 0.57 0.079 calc(h - 24)) 84%,
-    var(--wall-neighbour)
-  );
-  --ibex-umber: color-mix(
-    in oklab,
-    oklch(from var(--ibex-pelt) 0.35 0.045 h) 80%,
-    var(--ibex-slate)
-  );
-  --ibex-ink: color-mix(in oklab, var(--ibex-umber) 50%, var(--navy-800));
-  --ibex-horn: color-mix(in oklab, var(--ibex-glow) 43%, var(--ibex-umber));
-  --ibex-glint: color-mix(in oklab, var(--ibex-glow) 80%, var(--ibex-pelt));
-  --workspace-image: linear-gradient(
-    157deg,
-    var(--ibex-sky),
-    var(--ibex-haze) 65%,
-    var(--ibex-glow)
-  );
+  --ibex-field: color-mix(in oklab, var(--host-paper) 88%, var(--wall-hue));
+  --ibex-field-end: color-mix(in oklab, var(--host-paper) 78%, var(--wall-neighbour));
+  --ibex-ink: oklch(from var(--wall-hue) 0.22 0.033 h);
+  --ibex-deep: oklch(from var(--wall-hue) 0.35 0.078 h);
+  --ibex-mid: oklch(from var(--wall-hue) 0.52 0.105 h);
+  --ibex-light: oklch(from var(--wall-neighbour) 0.66 0.1 h);
+  --ibex-edge: color-mix(in oklab, var(--ibex-light) 56%, var(--ibex-amber));
+  --ibex-amber: oklch(from var(--ansi-yellow) 0.79 0.12 h);
+  --ibex-thread: color-mix(in oklab, var(--ibex-edge) 60%, var(--host-paper));
+  --workspace-image: linear-gradient(135deg, var(--ibex-field), var(--ibex-field-end));
 }
 [data-theme='dark'] [data-host-background='capra-ibex'] {
-  --ibex-sky: color-mix(in oklab, var(--navy-800) 65%, var(--wall-main));
-  --ibex-glow: color-mix(in oklab, var(--wall-side) 53%, oklch(from var(--ansi-red) 0.66 0.098 h));
-  --ibex-haze: color-mix(in oklab, var(--ibex-sky) 59%, var(--ibex-glow));
-  --ibex-snow: color-mix(in oklab, var(--ibex-ridge) 64%, var(--host-paper));
-  --ibex-slate: color-mix(in oklab, var(--wall-main) 44%, var(--bg-base));
-  --ibex-pelt: color-mix(
-    in oklab,
-    oklch(from var(--ansi-yellow) 0.46 0.06 calc(h - 24)) 76%,
-    var(--wall-side)
-  );
-  --ibex-glint: color-mix(in oklab, var(--ibex-glow) 74%, var(--host-paper));
+  --ibex-field: color-mix(in oklab, var(--bg-base) 88%, var(--wall-hue));
+  --ibex-field-end: color-mix(in oklab, var(--bg-base) 79%, var(--wall-neighbour));
+  --ibex-ink: oklch(from var(--wall-hue) 0.19 0.035 h);
+  --ibex-deep: oklch(from var(--wall-hue) 0.36 0.09 h);
+  --ibex-mid: oklch(from var(--wall-hue) 0.53 0.13 h);
+  --ibex-light: oklch(from var(--wall-neighbour) 0.64 0.12 h);
+  --ibex-amber: oklch(from var(--ansi-yellow) 0.72 0.1 h);
+}
+.ibex-lit {
+  --plane-light: var(--ibex-edge);
+  --plane-mid: var(--ibex-light);
+  --plane-deep: var(--ibex-mid);
+  --horn-flank: var(--ibex-mid);
+  --horn-ridge: var(--ibex-light);
+  --horn-light: var(--ibex-thread);
+}
+.ibex-shaded {
+  --plane-light: var(--ibex-light);
+  --plane-mid: var(--ibex-mid);
+  --plane-deep: var(--ibex-deep);
+  --horn-flank: var(--ibex-deep);
+  --horn-ridge: var(--ibex-mid);
+  --horn-light: var(--ibex-edge);
 }
 [data-workspace-chrome]:has(> .workspace-wallpaper) {
   isolation: isolate;

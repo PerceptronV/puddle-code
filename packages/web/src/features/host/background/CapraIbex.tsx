@@ -1,66 +1,52 @@
 import { useId } from 'react';
 
-// Pairs of inner and outer edges follow each horn from its base to its recurved tip.
-type HornSection = readonly [number, number, number, number];
-const nearHorn: HornSection[] = [
-  [603, 209, 633, 200],
-  [598, 193, 628, 181],
-  [592, 175, 622, 162],
-  [586, 158, 615, 145],
-  [578, 142, 607, 127],
-  [568, 126, 596, 111],
-  [557, 112, 581, 96],
-  [545, 99, 565, 83],
-  [533, 88, 548, 72],
-  [520, 80, 530, 65],
-  [508, 76, 513, 62],
-  [499, 77, 500, 65],
-  [492, 82, 491, 72],
-  [487, 88, 487, 87],
-];
-const farHorn: HornSection[] = [
-  [631, 203, 656, 212],
-  [637, 185, 663, 190],
-  [642, 166, 669, 170],
-  [644, 148, 671, 148],
-  [643, 131, 669, 127],
-  [640, 116, 664, 107],
-  [633, 103, 655, 92],
-  [624, 93, 642, 80],
-  [612, 86, 625, 73],
-  [604, 81, 609, 72],
-  [596, 81, 598, 75],
-  [586, 86, 586, 85],
-];
+// Inner and outer edges of the right horn, from the crown to the hooked tip.
+// The sections crowd together where the horn turns away from the viewer.
+const hornSections = [
+  [65, 242, 17, 226],
+  [73, 218, 28, 197],
+  [83, 196, 40, 172],
+  [94, 174, 53, 146],
+  [105, 153, 67, 124],
+  [117, 134, 83, 104],
+  [129, 117, 100, 86],
+  [142, 103, 117, 73],
+  [155, 93, 135, 63],
+  [169, 86, 154, 57],
+  [182, 83, 173, 55],
+  [195, 83, 193, 57],
+  [207, 87, 211, 64],
+  [219, 95, 226, 76],
+  [230, 106, 237, 91],
+  [240, 121, 246, 111],
+  [248, 139, 252, 133],
+  [256, 158, 256, 158],
+] as const;
 
-function Horn({ sections }: { sections: HornSection[] }) {
+function Horn() {
+  const outline = [
+    ...hornSections.map(([x, y]) => [x, y]),
+    ...hornSections.map(([, , x, y]) => [x, y]).reverse(),
+  ];
   return (
     <g>
-      <polygon
-        fill="var(--ibex-umber)"
-        points={[
-          ...sections.map(([x, y]) => [x, y]),
-          ...sections.map(([, , x, y]) => [x, y]).reverse(),
-        ]
-          .map((point) => point.join(','))
-          .join(' ')}
-      />
-      {sections.slice(1).map(([ix, iy, ox, oy], i) => {
-        const [ax, ay, bx, by] = sections[i]!;
-        const facetX = ix + (ox - ix) * 0.38;
-        const facetY = iy + (oy - iy) * 0.38;
-        // A raised transverse lip casts a narrow shadow across the next segment.
-        const lipX = ox + (ox - ix) * 0.09;
-        const lipY = oy + (oy - iy) * 0.09;
+      <polygon points={outline.map((point) => point.join(',')).join(' ')} fill="var(--ibex-ink)" />
+      {hornSections.slice(1).map(([ix, iy, ox, oy], i) => {
+        const [ax, ay, bx, by] = hornSections[i]!;
+        // Break each ring over a longitudinal spine to give the horn a rounded volume.
+        const spine = [ix + (ox - ix) * 0.54, iy + (oy - iy) * 0.54 - 3];
+        const lastSpine = [ax + (bx - ax) * 0.54, ay + (by - ay) * 0.54 - 3];
+        const lip = [ox + (ox - ix) * 0.048, oy + (oy - iy) * 0.048];
         return (
-          <g key={i}>
-            <path
-              fill="var(--ibex-horn)"
-              d={`M${ax + (bx - ax) * 0.38} ${ay + (by - ay) * 0.38} L${bx} ${by} ${lipX} ${lipY} ${facetX} ${facetY}Z`}
+          <g key={ix}>
+            <polygon
+              fill="var(--horn-flank)"
+              points={`${ax},${ay} ${lastSpine} ${spine} ${ix},${iy}`}
             />
+            <polygon fill="var(--horn-ridge)" points={`${lastSpine} ${bx},${by} ${lip} ${spine}`} />
             <path
-              fill="var(--ibex-glint)"
-              d={`M${ix} ${iy} L${facetX} ${facetY} ${lipX} ${lipY} ${ox + (bx - ox) * 0.27} ${oy + (by - oy) * 0.27}Z`}
+              fill="var(--horn-light)"
+              d={`M${ix} ${iy} L${spine} ${lip} ${ox + (bx - ox) * 0.26} ${oy + (by - oy) * 0.26} L${spine[0]! + (ax - ix) * 0.17} ${spine[1]! + (ay - iy) * 0.17}Z`}
             />
           </g>
         );
@@ -69,152 +55,108 @@ function Horn({ sections }: { sections: HornSection[] }) {
   );
 }
 
+function FacePlanes() {
+  return (
+    <g>
+      {/* Long ears sit behind the crown; the folded inner edge turns into the temple. */}
+      <path
+        fill="var(--ibex-edge)"
+        d="M50 264 70 238 96 223 117 203 113 228 100 252 77 274 59 281Z"
+      />
+      <path fill="var(--plane-mid)" d="m62 266 16-24 24-17 10-15-6 23-20 28-17 12Z" />
+      <path fill="var(--ibex-deep)" d="m66 267 22-26 16-12-9 18-17 18Z" />
+      {/* Temple, orbital rim, cheekbone and muzzle follow the long axis of the skull. */}
+      <path
+        fill="var(--plane-mid)"
+        d="M0 222 23 214 49 220 64 236 70 258 79 275 74 298 67 308 65 327 52 350 41 367 37 388 26 404 12 411H0Z"
+      />
+      <path fill="var(--plane-light)" d="M0 224 24 217 46 223 32 240 14 247Z" />
+      <path fill="var(--plane-deep)" d="m46 223 17 14 7 22 9 16-15-9-18-17-14-9Z" />
+      <path fill="var(--plane-mid)" d="m46 228 13 11 5 14-14-8-10-7Z" />
+      <path fill="var(--plane-light)" d="m14 247 18-7 14 9 18 17-17-5-19 9Z" />
+      <path fill="var(--ibex-edge)" d="m28 270 18-10 18 6-17-2-15 10Z" />
+      <path fill="var(--plane-deep)" d="m29 273 15-9 18 3 13 11-5 11-15 8-14-5-6-11Z" />
+      <path fill="var(--ibex-ink)" d="m36 279 11-7 13 1 9 6-8 10-12 1-8-4Z" />
+      <path fill="var(--ibex-amber)" d="m40 280 10-5 9 1 5 4-7 6-8-1Z" />
+      <path fill="var(--ibex-ink)" d="m43 280 9-2 9 1-3 2-12 1Z" />
+      <path fill="var(--plane-light)" d="m69 286-4 12-14 11-9 18 1-19 11-13Z" />
+      <path fill="var(--plane-deep)" d="m74 296-7 25-17 25 2-19 12-19Z" />
+      <path fill="var(--plane-light)" d="m40 291 9 4-9 16-8 23-13 17 9-33Z" />
+      <path fill="var(--plane-mid)" d="m33 331 9-14-2 25-12 17-5-7Z" />
+      <path fill="var(--plane-deep)" d="m49 320-2 24-11 19-9 4 12-24Z" />
+      <path fill="var(--plane-light)" d="m18 349 10-6-2 11 12 10 1 14-12 8-24-14Z" />
+      <g fill="none" stroke="var(--ibex-thread)" strokeWidth="1.1" opacity=".75">
+        <path d="m19 236 7-5 9-3m-13 14 8-6 8-3m21 61-9 7-4 7m18-10-9 8-3 6m8-1-7 8m-23 30 5-6" />
+      </g>
+      <path fill="var(--plane-deep)" d="m23 361 2-2 2 2-2 2Zm8 4 2-1 1 2-2 1Zm-9 4 2-2 2 2-2 1Z" />
+    </g>
+  );
+}
+
 export function CapraIbex() {
   const id = useId();
-  const paint = (name: string) => `url(#${id}-${name})`;
   return (
-    <svg
-      className="workspace-wallpaper"
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 1000 560"
-      preserveAspectRatio="xMidYMid slice"
-    >
+    <svg className="workspace-wallpaper" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id={id + '-sky'} x1=".8" y1="0" x2=".25" y2="1">
-          <stop stopColor="var(--ibex-sky)" />
-          <stop offset=".65" stopColor="var(--ibex-haze)" />
-          <stop offset="1" stopColor="var(--ibex-glow)" />
+        <linearGradient id={id + '-field'} x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="var(--ibex-field)" />
+          <stop offset="1" stopColor="var(--ibex-field-end)" />
         </linearGradient>
-        <linearGradient id={id + '-ridge'} x2=".25" y2="1">
-          <stop stopColor="var(--ibex-snow)" />
-          <stop offset=".45" stopColor="var(--ibex-ridge)" />
-          <stop offset="1" stopColor="var(--ibex-slate)" />
-        </linearGradient>
-        <linearGradient id={id + '-pelt'} x1=".27" y1="0" x2=".62" y2=".93">
-          <stop stopColor="var(--ibex-glint)" />
-          <stop offset=".32" stopColor="var(--ibex-pelt)" />
-          <stop offset=".72" stopColor="var(--ibex-umber)" />
-          <stop offset="1" stopColor="var(--ibex-ink)" />
-        </linearGradient>
-        <linearGradient id={id + '-stone'} x1=".2" x2=".86" y2="1">
-          <stop stopColor="var(--ibex-ridge)" />
-          <stop offset=".52" stopColor="var(--ibex-slate)" />
-          <stop offset="1" stopColor="var(--ibex-ink)" />
+        <linearGradient id={id + '-blaze'} x1=".2" x2=".8" y2="1">
+          <stop stopColor="var(--ibex-thread)" />
+          <stop offset=".46" stopColor="var(--ibex-edge)" />
+          <stop offset="1" stopColor="var(--ibex-mid)" />
         </linearGradient>
       </defs>
-      <rect width="1000" height="560" fill={paint('sky')} />
-      {/* Broken arêtes recede below the horns, leaving open sky between the two arcs. */}
-      <path
-        fill="var(--ibex-haze)"
-        opacity=".55"
-        d="M0 121 143 167 243 179 337 219 461 235 334 226 228 195 116 185 0 149Z"
-      />
-      <path
-        fill="var(--ibex-ridge)"
-        opacity=".4"
-        d="m0 272 90-34 23-2 86-58 29 17 19-4 49 39 26 6 56 37 75 19 50 6 86-11 101-49 37-7 57-41 32 11 44-37 31 8 36-20 73-15v422H0Z"
-      />
-      <path
-        fill={paint('ridge')}
-        d="m0 238 51-26 28-24 21 2 48-40 11 6 15-20 15 12 12 5 33 39 22 11 24 34 22 4 40 30 25 3 43 21 62 20 97 28 82-7 52-25 40-7 38-25 33-8 52-33 31-9 30-25 71-19v375H0Z"
-      />
-      <path
-        fill="var(--ibex-snow)"
-        d="m23 242 56-54 21 2 48-40 11 6 15-20-8 22-16 17 7-18-35 41-23 10 8-11-22 6Zm151-106 15 12 12 5 33 39-23-15-6 2-19-25 5 16-13-15Zm42 55 37 20 27 26 22 4-27 5-22-19 6 1Zm574 92 70-39 25-5 42-31 35-10-31 17-34 33-10-2-26 13Z"
-      />
-      <path
-        fill="var(--ibex-slate)"
-        opacity=".55"
-        d="m0 275 128-84-45 44-21 9-62 51Zm131-46 45-63-13 36-29 28-22 13Zm83-34 27 39 62 32-41-10-35-27Zm483 137 101-45 53-22-27 17-58 22Z"
-      />
-      <path
-        fill="var(--ibex-ridge)"
-        d="m0 301 81-32 79 17 66 6 100 44 88 14 100 35 120-23 79-35 87-24 69-43 131-45v345H0Z"
-      />
-      <path
-        fill="var(--ibex-slate)"
-        opacity=".6"
-        d="m0 347 128-41 61 9 74 28 97 20 114 32-93-11-125-30-82-18-69 4L0 369Zm617 28 103-45 82-19 82-47 116-37v32l-103 24-76 39-84 17Z"
-      />
-
-      {/* Planted far legs, then the continuous back, haunch, brisket and near legs. */}
-      <path
-        fill="var(--ibex-umber)"
-        d="M398 300q-3 28 13 52l14 22-10 36-7 25 12 1 11-24 19-39-4-36-12-33Zm120 16 12 51 10 32 12 36 11-1-5-41-5-34 3-39Z"
-      />
-      <path
-        fill={paint('pelt')}
-        d="M361 287q7-34 48-40 38-6 68-4 41 3 74-17l40-23 38 20-15 44q-15 37-41 59l-16 11-13 37-8 41-4 27-13 2 1-17 1-31 3-36-3-20q-21 6-51 2l-37-8-14 25-25 32-8 33-4 21-15 1 6-34 4-33 18-40-5-30-14-20-2 16-6 7-4-8Z"
-      />
-      <path fill="var(--ibex-pelt)" d="m371 272 37-17 40-6 38 3 37-5-54 17-43-5-30 9-19 24Z" />
-      <path
-        fill="var(--ibex-umber)"
-        opacity=".7"
-        d="M366 292l24-20 28-5-20 15-11 29-3 18-3-14-8-15Z"
-      />
-      <path
-        fill="var(--ibex-horn)"
-        opacity=".57"
-        d="m397 313 17 14 40 13 41 4 21-2-9 6-45-2-38-9-19-10Z"
-      />
-      <path
-        fill="var(--ibex-umber)"
-        d="m490 255 46-16 40-24 8 17-19 41-20 31-16 33-3 33-6-20 1-33-11-21 5-22Z"
-      />
-      <path fill="var(--ibex-pelt)" d="m536 244 44-28-17 24-32 28-10 22 4-28Z" />
-      <path
-        fill="var(--ibex-ink)"
-        d="m368 441 11-1 5 7-1 4-19 1-1-3Zm151-4 13-2 6 6-1 5-20 1Zm-109-8 10-1 5 5-2 4-17 1Zm141 0 10-1 7 6-2 3-16-1Z"
-      />
-      {/* Both ears sit behind the temples. The beard hangs clear of the neck. */}
-      <path
-        fill="var(--ibex-pelt)"
-        d="m606 218-13 5-17-12q-10-12-11-29 19 6 30 18Zm39-8 12-15q10-11 22-13-3 20-15 31l-16 7Z"
-      />
-      <path fill="var(--ibex-umber)" d="m598 217-14-7-13-20 16 11Zm52-4 22-23-11 19Z" />
-      <Horn sections={farHorn} />
-      <path
-        fill={paint('pelt')}
-        d="m584 216 14-18 27-4 23 7 13 16 2 22 9 20 6 9-1 9-10 8-15 1-11-5-3 9-8 8 1-12-7 4 1-11-12-8-13-17-15-14Z"
-      />
-      <path fill="var(--ibex-horn)" d="m594 213 15-13 18-3 17 7-15 18-13 4-10-9Z" />
-      <path
-        fill="var(--ibex-umber)"
-        d="m593 216 18 5 9 9 1 12 15 29-15-10-15-15-10-6Zm47-9 13 3 7 8-1 12-9-5-13 2Z"
-      />
-      <path fill="var(--ibex-pelt)" d="m630 222 11-16-3 19 10 15 11 16-18-8-12-15Z" />
-      <path fill="var(--ibex-glint)" d="m619 229 10-7 6 15 18 21-11-6-12-13Z" />
-      <path fill="var(--ibex-ink)" d="m600 225 9-2 8 5-5 4-7-1Zm49-4 7-4 5 2-2 5-6 1Z" />
-      <path fill="var(--ibex-glint)" d="m603 226 5-1 6 3-6 1Zm50-5 4-2 2 1-5 2Z" />
-      <path fill="var(--ibex-ink)" d="m606 226 5 1-1 1-4-1Zm48-5 3-1-1 1.4-2 .6Z" />
-      <path fill="var(--ibex-umber)" d="m631 252 13 3 14 5 14-1 6 9-5 9-11 4-13-5-8-10Z" />
-      <path
-        fill="var(--ibex-ink)"
-        d="m649 262 10 2 8-3 6 1-3 7-8 5-3-4-6-1Zm-8 11 14 6 10 2 9-4-8 7-12-1Z"
-      />
-      <Horn sections={nearHorn} />
-
-      {/* A chipped schist shelf catches the same grazing light as the horn ridges. */}
-      <path
-        fill={paint('stone')}
-        d="m0 511 84-19 55 1 70-16 36 1 68-26 52-3 33-11 37-3 44 4 33-6 29 8 35-10 25-15 47-5 43-24 50-6 32-27 43-11 40-42 51-13 16-25 35-13 52-41v351H0Z"
-      />
-      <path
-        fill="var(--ibex-horn)"
-        opacity=".6"
-        d="m39 513 100-20 70-16 36 1 68-26 52-3 33-11 37-3 44 4 33-6 29 8-40 3-40 6-61-1-45 15-45 1-54 20-38 1-72 15Zm570-89 43-14 39-23 50-6 32-27 43-11 40-42 51-13-46 22-32 41-48 19-24 24-57 6Z"
-      />
-      <path
-        fill="var(--ibex-ink)"
-        opacity=".65"
-        d="m0 558 171-46 84-14 47-19 71-7-55 15-26 16-99 21-94 36ZM285 560l86-51 67-26 41-32 35-5-41 48-73 32-44 34Zm238 0 52-48 77-25 45-48 74-20-56 33-37 47-80 28-24 33Zm207 0 66-44 68-77 42-20 46-63 48-29v26l-40 29-33 58-47 26-49 74-21 20Z"
-      />
-      <path
-        fill="var(--ibex-ridge)"
-        opacity=".65"
-        d="m116 530 63-17 35-5-46 14Zm325-39 32-19-24 20-25 10Zm368-91 27-24 39-12-32 16Zm61-56 35-37 23-9-23 18Z"
-      />
+      <rect width="100%" height="100%" fill={`url(#${id}-field)`} />
+      <svg width="100%" height="100%" viewBox="-285 19 570 463" preserveAspectRatio="xMidYMid meet">
+        {/* The beard tapers into separate locks below the pale lower lip. */}
+        <path
+          fill="var(--ibex-deep)"
+          d="m-36 351 16 15 40-1 17-14-3 37-11 23-1 13-8-6-9 26-2-9-12 14 1-18-6 5-1-16-9-12-8-18Z"
+        />
+        <path fill="var(--ibex-mid)" d="m-32 370 13 23 8 5 5 17-1 14-7-20-6-2Z" />
+        <path fill="var(--ibex-ink)" d="m26 377-5 26-8 12-7 22 2-28 8-13Z" />
+        <g className="ibex-lit" transform="scale(-1 1)">
+          <Horn />
+          <FacePlanes />
+        </g>
+        <g className="ibex-shaded">
+          <g transform="rotate(2 43 234)">
+            <Horn />
+          </g>
+          <FacePlanes />
+        </g>
+        {/* Interlocking crown facets lead into a narrow blaze and the two nostrils. */}
+        <path fill="var(--ibex-mid)" d="m-25 218 12-6 11 2 9-3 18 7-11 24-14 13-13-16Z" />
+        <path fill="var(--ibex-edge)" d="m-25 218 12-6 10 3-8 7-3 13Z" />
+        <path fill="var(--ibex-light)" d="m-3 215 10-4 15 7-13 5-10 22-5-17Z" />
+        <path
+          fill={`url(#${id}-blaze)`}
+          d="m0 232 11 9 11 19-4 18 6 19-6 25 2 17-10 14-10 5-13-7-8-13 4-23-6-20 6-18-4-18 11-18Z"
+        />
+        <path fill="var(--ibex-light)" d="m-1 238-9 18 4 14-7 19 6 23-2 17 8-10 4-23-5-20 5-18Z" />
+        <path fill="var(--ibex-mid)" d="m11 252 7 11-4 14 6 20-6 21-4 21-7 8 5-28 4-21-3-21Z" />
+        <path
+          fill="none"
+          stroke="var(--ibex-thread)"
+          strokeWidth="1.2"
+          d="m-10 253-5 10 2 10m18 27-4 17-5 9"
+        />
+        <path
+          fill="var(--ibex-light)"
+          d="m-25 348 13-9 15 4 12-4 13 9 7 13-9 21-16 13-17 1-19-13-8-19Z"
+        />
+        <path fill="var(--ibex-deep)" d="m-25 350 14-6 11 4 13-4 13 6-5 13-15 9-6 4-7-6-14-6Z" />
+        <path fill="var(--ibex-mid)" d="m-18 350 10-2 8 3 9-3 11 2-14 5-6 12-5-12Z" />
+        <path fill="var(--ibex-ink)" d="m-25 350 12 3 8 9-12-3-6-4Zm50 0-12 3-8 9 13-3 5-4Z" />
+        <path
+          fill="var(--ibex-edge)"
+          d="m-31 367 11 7 15 2 5-3 5 3 16-3 10-6-8 13-13 7H-9l-15-8Z"
+        />
+        <path fill="var(--ibex-ink)" d="m-29 378 17 3 11 1v-9h2v9l11-1 17-3-13 6-16 2-17-2Z" />
+        <path fill="var(--ibex-light)" d="m-23 389 23 2 23-3-10 10-12 5-15-5Z" />
+      </svg>
     </svg>
   );
 }

@@ -13,7 +13,7 @@ Past releases: see docs/changelogs/.
 
 #### Added
 
-- Add Capra Ibex to Life, with faceted horns and an accent-lit alpine ridge.
+- Add Capra Ibex to Life, as a front-facing geometric portrait with sweeping ridged horns and an accent-tinted palette.
 - Add Alpine Marmot to Life, with a marmot on a granite ledge above an accent-tinted alpine valley.
 - Add the Man O' War host wallpaper with a translucent sail riding a swell and tentacles trailing into accent-tinted water. The deep ocean is slightly brighter in light mode.
 - Group the background picker into Abstract, Places, Life and Custom, with scrollable rows, expandable grids and a library for uploaded images and their crops.
