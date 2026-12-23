@@ -21,6 +21,7 @@ export const BACKGROUND_GROUPS = {
   Life: [
     ['man-o-war', "Man O' War"],
     ['alpine-marmot', 'Alpine Marmot'],
+    ['capra-ibex', 'Capra Ibex'],
   ],
 } as const;
 

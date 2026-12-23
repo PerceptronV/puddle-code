@@ -483,7 +483,7 @@ try {
       .locator('[data-host-background]')
       .evaluateAll((items) => items.map((item) => getComputedStyle(item).backgroundImage));
   const lightPatterns = await readPatterns();
-  assert.equal(new Set(lightPatterns).size, 16);
+  assert.equal(new Set(lightPatterns).size, 17);
   assert.ok(lightPatterns.every((image) => image.includes('gradient(')));
   assert.equal(
     lightPatterns[0],
@@ -519,6 +519,7 @@ try {
     ['Trail Camp', 'trail-camp', 'blue'],
     ["Man O' War", 'man-o-war', 'violet'],
     ['Alpine Marmot', 'alpine-marmot', 'green'],
+    ['Capra Ibex', 'capra-ibex', 'violet'],
   ];
   assert.deepEqual(
     (await patterns.locator('button[aria-pressed]').allTextContents()).slice(-landscapes.length),
@@ -699,7 +700,7 @@ try {
     'true',
   );
   console.log(
-    'Font choices, six gradients, all ten illustrated wallpapers, crop drag, persistent image and appearance reset pass.',
+    'Font choices, six gradients, all eleven illustrated wallpapers, crop drag, persistent image and appearance reset pass.',
   );
   // Exercise the native macOS header branch, including its traffic-light inset.
   const mac = await browser.newPage({ viewport: { width: 1440, height: 900 } });

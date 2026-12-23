@@ -497,6 +497,50 @@
   );
 }
 
+[data-host-background='capra-ibex'] {
+  --ibex-sky: color-mix(in oklab, oklch(from var(--ansi-blue) 0.73 0.094 h) 59%, var(--wall-main));
+  --ibex-glow: color-mix(
+    in oklab,
+    oklch(from var(--ansi-yellow) 0.88 0.077 calc(h - 23)) 75%,
+    var(--wall-neighbour)
+  );
+  --ibex-haze: color-mix(in oklab, var(--wall-mist) 62%, var(--ibex-glow));
+  --ibex-snow: color-mix(in oklab, var(--host-paper) 84%, var(--ibex-haze));
+  --ibex-ridge: color-mix(in oklab, var(--ibex-sky) 55%, var(--wall-side));
+  --ibex-slate: color-mix(in oklab, oklch(from var(--ansi-blue) 0.42 0.065 h) 60%, var(--wall-hue));
+  --ibex-pelt: color-mix(
+    in oklab,
+    oklch(from var(--ansi-yellow) 0.57 0.079 calc(h - 24)) 84%,
+    var(--wall-neighbour)
+  );
+  --ibex-umber: color-mix(
+    in oklab,
+    oklch(from var(--ibex-pelt) 0.35 0.045 h) 80%,
+    var(--ibex-slate)
+  );
+  --ibex-ink: color-mix(in oklab, var(--ibex-umber) 50%, var(--navy-800));
+  --ibex-horn: color-mix(in oklab, var(--ibex-glow) 43%, var(--ibex-umber));
+  --ibex-glint: color-mix(in oklab, var(--ibex-glow) 80%, var(--ibex-pelt));
+  --workspace-image: linear-gradient(
+    157deg,
+    var(--ibex-sky),
+    var(--ibex-haze) 65%,
+    var(--ibex-glow)
+  );
+}
+[data-theme='dark'] [data-host-background='capra-ibex'] {
+  --ibex-sky: color-mix(in oklab, var(--navy-800) 65%, var(--wall-main));
+  --ibex-glow: color-mix(in oklab, var(--wall-side) 53%, oklch(from var(--ansi-red) 0.66 0.098 h));
+  --ibex-haze: color-mix(in oklab, var(--ibex-sky) 59%, var(--ibex-glow));
+  --ibex-snow: color-mix(in oklab, var(--ibex-ridge) 64%, var(--host-paper));
+  --ibex-slate: color-mix(in oklab, var(--wall-main) 44%, var(--bg-base));
+  --ibex-pelt: color-mix(
+    in oklab,
+    oklch(from var(--ansi-yellow) 0.46 0.06 calc(h - 24)) 76%,
+    var(--wall-side)
+  );
+  --ibex-glint: color-mix(in oklab, var(--ibex-glow) 74%, var(--host-paper));
+}
 [data-workspace-chrome]:has(> .workspace-wallpaper) {
   isolation: isolate;
 }
