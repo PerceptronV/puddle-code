@@ -18,6 +18,19 @@ Past releases: see docs/changelogs/.
 - Add the Man O' War host wallpaper with a translucent sail riding a swell and tentacles trailing into accent-tinted water. The deep ocean is slightly brighter in light mode.
 - Group the background picker into Abstract, Places, Life and Custom, with scrollable rows, expandable grids and a library for uploaded images and their crops.
 
+#### Changed
+
+- Place search and selection controls inside the Sessions island.
+- Order and date sessions by their last recorded prompt.
+- Show low-storage warnings as expandable notifications.
+
 #### Fixed
 
 - Hide the raw terminal text beneath rendered maths on mobile web.
+- Clear the recovered draft copy after saving a draft to a worktree.
+
+### Daemon
+
+#### Added
+
+- Record the time of explicit launch prompts and interactive terminal submissions for session ordering.

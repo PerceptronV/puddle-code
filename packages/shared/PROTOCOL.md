@@ -1,5 +1,12 @@
 # The puddle communication protocol
 
+Application **28.38** adds optional `last_prompt_at` to session responses,
+stored by SQLite migration 054. The timestamp records an explicit launch
+prompt or a submission observed at the main interactive terminal. It is
+independent of process output and holds no prompt content. Null means no
+submission was recorded. Older clients ignore the field and older hosts omit
+it. The existing sessions-changed event refreshes the list.
+
 Private interactive provider launches can opt into detached forks with `detached_forks: 1`.
 A supporting owner can attach `forked_agent_session_ref` to a retained lifecycle
 observation for the still-bound parent. The terminal segment and placement stay

@@ -29,6 +29,7 @@ interface Row {
   created_at: string;
   updated_at: string;
   last_activity_at: string | null;
+  last_prompt_at: string | null;
   session_env: string;
   cwd: string | null;
   branch_owned: number;
@@ -499,6 +500,17 @@ export class SessionStore {
   touchActivity(id: string, iso: string): void {
     this.touchStmt ??= this.db.prepare(`UPDATE sessions SET last_activity_at = ? WHERE id = ?`);
     this.touchStmt.run(iso, id);
+  }
+
+  recordPrompt(id: string, at: string): string | undefined {
+    const row = this.db
+      .prepare(
+        `UPDATE sessions SET last_prompt_at = ?
+        WHERE id = ? AND kind != 'huddle' AND (last_prompt_at IS NULL OR last_prompt_at < ?)
+        RETURNING project_id`,
+      )
+      .get(at, id, at) as { project_id: string } | undefined;
+    return row?.project_id;
   }
 
   /** Captured `export`s for re-injection at PTY spawn (SPEC §4); {} when none. */

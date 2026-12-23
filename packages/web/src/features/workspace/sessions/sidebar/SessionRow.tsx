@@ -9,6 +9,7 @@ import { SessionGlyph } from '../../../status/SessionGlyph';
 import { SessionLabel } from './SessionLabel';
 import { SessionSelectionToggle } from './SessionSelectionToggle';
 import { sessionAlerts } from '../session-alerts';
+import { sessionPromptTime } from '../session-order';
 import {
   SessionActionsEllipsis,
   SessionContextMenu,
@@ -42,16 +43,10 @@ export function SessionRow({
   selection?: SidebarSessionSelection;
   /** Whether to mount the hover ellipsis (archived rows omit it). */
   ellipsis: boolean;
-  /**
-   * Show when the session was last active instead of its agent · account line —
-   * for archived rows, where "how long ago did I stop working on this" is the
-   * only thing that orders a long list (nothing is running to have a status).
-   */
-  lastActive?: boolean;
 }) {
   const renderTitle = useSessionTitleRenderer();
   const selected = selection?.ids.has(session.id) ?? false;
-  const activity = session.last_activity_at ?? session.created_at;
+  const activity = sessionPromptTime(session);
   const account = session.account_id === null ? undefined : accountLabel.get(session.account_id);
   return (
     <SessionContextMenu
@@ -143,12 +138,14 @@ export function SessionRow({
                   <TooltipContent>{label}</TooltipContent>
                 </Tooltip>
               ))}
-              <time
-                dateTime={activity}
-                className="shrink-0 whitespace-nowrap text-2xs tabular-nums text-fg-muted"
-              >
-                {relativeTime(activity, undefined, { alwaysRelative: true })}
-              </time>
+              {activity && (
+                <time
+                  dateTime={activity}
+                  className="shrink-0 whitespace-nowrap text-2xs tabular-nums text-fg-muted"
+                >
+                  {relativeTime(activity, undefined, { alwaysRelative: true })}
+                </time>
+              )}
             </span>
             {/* Float over the row without changing title width. Keep the island
               visible while focused or while its menu is open. */}

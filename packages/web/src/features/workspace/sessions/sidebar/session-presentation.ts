@@ -1,4 +1,5 @@
 import type { Session } from '@puddle/shared';
+import { orderSessions } from '../session-order';
 import type { SessionGroup } from './types';
 
 export function sessionSearchTerms(query: string) {
@@ -36,8 +37,11 @@ export function filterSessionGroups(
 
 export function sessionActivitySections(filteredGroups: SessionGroup[], activityGroups: boolean) {
   const waiting = activityGroups
-    ? filteredGroups.flatMap(({ sessions }) =>
-        sessions.filter(({ status }) => status === 'waiting_input'),
+    ? orderSessions(
+        filteredGroups.flatMap(({ sessions }) =>
+          sessions.filter(({ status }) => status === 'waiting_input'),
+        ),
+        [],
       )
     : [];
   const displayedGroups = activityGroups

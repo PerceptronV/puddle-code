@@ -564,8 +564,8 @@ export class SessionService extends EventEmitter {
     // unused launch in saved history. Explicit/onboarding prompts are real work.
     if (launchOpts.prompt === undefined && adapter.conversationDiscovery)
       this.deps.sessions.deferHistory(sessionId);
-    const spawn = () =>
-      this.spawnAgent(
+    const spawn = async () => {
+      await this.spawnAgent(
         sessionId,
         worktree.worktreePath,
         account,
@@ -579,6 +579,8 @@ export class SessionService extends EventEmitter {
         undefined,
         creation,
       );
+      if (input.prompt?.trim()) this.recordPrompt(sessionId);
+    };
     if (agentMode === 'headless' || this.launchBackend.kind === 'independent') await spawn();
     else
       await this.identity.refs.launchAndCapture(
@@ -1482,6 +1484,13 @@ export class SessionService extends EventEmitter {
   }
   expectExit(stream: string, term?: string): void {
     this.legacy.expectExit(stream, term);
+  }
+
+  recordPrompt(id: string, at = new Date().toISOString()): void {
+    this.persistence.observe(() => {
+      const projectId = this.deps.sessions.recordPrompt(id, at);
+      if (projectId) this.emit('sessions-changed', { projectIds: [projectId] });
+    });
   }
 
   private transition(id: string, status: SessionStatus): void {

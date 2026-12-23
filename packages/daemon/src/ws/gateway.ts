@@ -27,6 +27,7 @@ import type {
 import { ApiError } from '../http/errors.js';
 import { HostAdmission } from '../host/lifecycle/admission.js';
 import { stripDeviceReplies } from './device-replies.js';
+import { isTerminalSubmission } from '../pty/submission.js';
 
 export interface WsGatewayDeps {
   admission?: HostAdmission;
@@ -331,11 +332,21 @@ export class WsGateway {
             const data =
               responder === undefined || responder === ws ? msg.data : stripDeviceReplies(msg.data);
             if (data !== '') {
-              if (external)
-                this.externalCommand(admission, ws, msg.session, msg.term, (view) =>
-                  view.input(data),
-                );
-              else this.deps.ptys.write(msg.session, msg.term, data);
+              const promptAt =
+                msg.term === 'agent' && isTerminalSubmission(data)
+                  ? new Date().toISOString()
+                  : null;
+              if (external) {
+                this.externalCommand(admission, ws, msg.session, msg.term, async (view) => {
+                  await view.input(data);
+                  if (promptAt) this.deps.service.recordPrompt(msg.session, promptAt);
+                });
+              } else {
+                const submittedAt =
+                  promptAt && this.deps.ptys.has(msg.session, msg.term) ? promptAt : null;
+                this.deps.ptys.write(msg.session, msg.term, data);
+                if (submittedAt) this.deps.service.recordPrompt(msg.session, submittedAt);
+              }
             }
             break;
           }

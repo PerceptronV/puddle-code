@@ -1336,7 +1336,8 @@ CREATE TABLE sessions (
   cwd TEXT,                             -- terminal-only, worktree-relative last prompt dir
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
-  last_activity_at TEXT
+  last_activity_at TEXT,
+  last_prompt_at TEXT
 );
 
 CREATE UNIQUE INDEX idx_sessions_conversation_placement
@@ -3150,7 +3151,7 @@ completed notebooks continue discovery at five seconds; running ones use 250 ms.
 Unfocused windows use the shared 12× slowdown and focus restores fresh reads.
 Cancellation affects observation only and never submits/replays execution.
 
-The session list uses a glyph, a title and a timestamp on one line. Long titles scroll across the whole row under the glyph and trailing controls. Hover details show the title, branch and agent/account. The optional **Session activity groups** setting defaults on and gathers sessions waiting for input in a separate **Attention** island. The icon and count match the **Archived** disclosure inside the main list. Clicking a glyph replaces the live rows’ glyphs with checkboxes and checks that session. Select all and Select none sit above the list. A single search field filters titles, agent types, accounts, projects and branches. The phone session picker uses the same search and selection controls. Project headings can collapse their rows independently. Context menus show the row’s alerts. A selected group offers bulk archive plus resume and stop for the eligible members. Home project cards use blurred wallpaper behind their content. Exposed workspace toolbar groups choose dark or light ink as a unit, with translucent backing where needed. Profile and project glyphs retain their configured colours.
+The session list uses a glyph, a title and the last recorded prompt time. Default and archived ordering use prompt recency. Explicit drag ordering still applies to live rows. Older hosts can supply their last activity time. On current hosts, rows without a recorded prompt have no timestamp. Long titles scroll across the whole row under the glyph and trailing controls. Hover details show the title, branch and agent/account. The optional **Session activity groups** setting defaults on and gathers sessions waiting for input in a separate **Attention** island. The icon and count match the **Archived** disclosure inside the main list. Clicking a glyph replaces the live rows’ glyphs with checkboxes and checks that session. Select all, Select none and the search field sit at the top of the Sessions island. Search filters titles, agent types, accounts, projects and branches. The phone session picker uses the same search and selection controls. Project headings can collapse their rows independently. Context menus show the row’s alerts. A selected group offers bulk archive plus resume and stop for the eligible members. Home project cards use blurred wallpaper behind their content. Exposed workspace toolbar groups choose dark or light ink as a unit, with translucent backing where needed. Profile and project glyphs retain their configured colours.
 
 When the Sessions list is limited to the current project, its live and archived rows omit the project label. The expanded Archived list separates its groups with spacing. Right-click a project in the project switcher to create a session in that project, change its name or colour, or open it in a new window. The sidebar project headers and Home project cards share the window action. Desktop uses the native project-window handoff, while the browser opens the project in a separate browsing context.
 

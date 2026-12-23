@@ -169,12 +169,16 @@ it('routes the real daemon WebSocket to surviving PTYs and immutable native hist
         const hidden = await request(`/proxy/${liveSession}/${hook.port}/`);
         expect(hidden.status).toBe(403);
         await hidden.arrayBuffer();
-        live.input(`printf 'window-${pass}-%s\\n' "$survivor"; stty size\n`);
+        live.input(`printf 'window-${pass}-%s\\n' "$survivor"; stty size\r`);
         await until(
           () => live.text().includes(`window-${pass}-kept`) && live.text().includes('25 90'),
           'Runtime input/resize was not routed',
         );
         expect(live.messages.filter((m) => m.t === 'error')).toEqual([]);
+        await until(
+          () => !!f.sessions.get(liveSession).last_prompt_at,
+          'The accepted submission did not record a prompt time',
+        );
         expect(
           (
             readRuntimeJson(join(f.directory, 'state.json')) as {
@@ -186,11 +190,13 @@ it('routes the real daemon WebSocket to surviving PTYs and immutable native hist
         expect(await ports(liveSession)).toEqual([]);
         expect(live.text()).toContain('window-1-kept');
         expect(f.sessions.get(liveSession).status).toBe('exited');
-        live.input('must-not-restart\n');
+        const lastPrompt = f.sessions.get(liveSession).last_prompt_at;
+        live.input('must-not-restart\r');
         await until(
           () => live.messages.some((message) => message.t === 'error'),
           'Ended runtime accepted input',
         );
+        expect(f.sessions.get(liveSession).last_prompt_at).toBe(lastPrompt);
       }
       if (pass === 0) {
         const closed = once(live.ws, 'close');

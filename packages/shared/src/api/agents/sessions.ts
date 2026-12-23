@@ -85,6 +85,7 @@ export const sessionSchema = z.object({
   created_at: isoTimestamp,
   updated_at: isoTimestamp,
   last_activity_at: isoTimestamp.nullable(),
+  last_prompt_at: isoTimestamp.nullable().optional(),
   /** Computed on read: the worktree dir is gone; the session can only be archived. */
   worktree_missing: z.boolean().optional(),
   /**
