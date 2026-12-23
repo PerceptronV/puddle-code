@@ -23,6 +23,7 @@ Past releases: see docs/changelogs/.
 - Place search and selection controls inside the Sessions island.
 - Order and date sessions by their last recorded prompt.
 - Show low-storage warnings as expandable notifications.
+- Remind users about a staged desktop update 24 hours after its last offer, or when the app restarts.
 
 #### Fixed
 
