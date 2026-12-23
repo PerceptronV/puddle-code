@@ -17,3 +17,7 @@ Past releases: see docs/changelogs/.
 - Add Alpine Marmot to Life, with a marmot on a granite ledge above an accent-tinted alpine valley.
 - Add the Man O' War host wallpaper with a translucent sail riding a swell and tentacles trailing into accent-tinted water. The deep ocean is slightly brighter in light mode.
 - Group the background picker into Abstract, Places, Life and Custom, with scrollable rows, expandable grids and a library for uploaded images and their crops.
+
+#### Fixed
+
+- Hide the raw terminal text beneath rendered maths on mobile web.
