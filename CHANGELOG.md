@@ -15,3 +15,4 @@ Past releases: see docs/changelogs/.
 
 - Recognise more Unicode and stacked maths in terminal output, and make inline formulas easier to read.
 - Preserve terminal background colours beneath rendered maths.
+- Keep wrapped list items together in Ripple and preserve line breaks in code and spatial equations.
