@@ -11,6 +11,10 @@ Past releases: see docs/changelogs/.
 
 ### Frontend
 
+#### Added
+
+- Set a window-local font size for individual files from the Editor settings menu.
+
 #### Fixed
 
 - Recognise more Unicode and stacked maths in terminal output, and make inline formulas easier to read.

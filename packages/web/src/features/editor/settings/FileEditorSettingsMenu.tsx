@@ -16,10 +16,16 @@ import {
   CommandEmpty,
 } from '../../../components/ui/command';
 import { useClientSettings } from '../../../lib/settings/client-settings';
+import { EDITOR_FONT_SIZE } from '../../../lib/appearance/fonts';
 import type { EditorTab } from '../tabs/editor-tabs';
 import { editorLanguages, languageForPath } from '../monaco/languages';
 import { fileSettingsStore } from './file-settings-store';
 import { useFileOverrides } from './file-editor-settings';
+
+const fontSizes = Array.from(
+  { length: (EDITOR_FONT_SIZE.max - EDITOR_FONT_SIZE.min) / EDITOR_FONT_SIZE.step + 1 },
+  (_, index) => EDITOR_FONT_SIZE.min + index * EDITOR_FONT_SIZE.step,
+);
 
 export function FileEditorSettingsMenu({
   tab,
@@ -63,6 +69,29 @@ export function FileEditorSettingsMenu({
           <p className="mt-1 truncate text-fg-muted" title={tab.path}>
             {tab.path.split('/').pop()}
           </p>
+        </div>
+        <div className="space-y-1">
+          <p>Font size</p>
+          <Select
+            value={overrides.fontSize?.toString() ?? 'default'}
+            onValueChange={(value) =>
+              fileSettingsStore.update(key, {
+                fontSize: value === 'default' ? undefined : Number(value),
+              })
+            }
+          >
+            <SelectTrigger aria-label="Font size">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="default">Default ({defaults.editorFontSize})</SelectItem>
+              {fontSizes.map((size) => (
+                <SelectItem key={size} value={String(size)}>
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div className="space-y-1">
           <p>Tab size</p>

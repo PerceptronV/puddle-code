@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useClientSettings } from '../../../../lib/settings/client-settings';
+import { useFileEditorSettings } from '../../settings/file-editor-settings';
 import { useFindControls } from '../../../find/use-find-controls';
 import {
   applyHtmlPreviewScroll,
@@ -41,7 +41,7 @@ export function HtmlPreview({
   // Resolved path → data-URI promise, per mount: an edit re-inlines the
   // document without re-fetching every asset.
   const assets = useRef(new Map<string, Promise<string | null>>());
-  const fontSize = useClientSettings().editorFontSize;
+  const { editorFontSize: fontSize } = useFileEditorSettings();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [bridgeChannel] = useState(createHtmlPreviewScrollChannel);
   const [findChannel] = useState(createHtmlPreviewScrollChannel);

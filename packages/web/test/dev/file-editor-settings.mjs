@@ -10,6 +10,7 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(process.env.PREVIEW_URL ?? 'http://localhost:5174/');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Show files', exact: true }).click();
   await page.locator('[data-path="README.md"]').click();
   await page.locator('.monaco-editor[role=code]').first().waitFor();
   const edge = page.locator('[data-pane-single-edge]');
@@ -60,11 +61,17 @@ try {
       return {
         language: model?.getLanguageId(),
         tabSize: model?.getOptions().tabSize,
+        fontSize: editor?.getOption(monaco.editor.EditorOption.fontSize),
         wrap: editor?.getOption(monaco.editor.EditorOption.wordWrap),
         content: model?.getValue(),
       };
     });
   const original = await modelState();
+  const fontSize = 18.5;
+  const fontSizeSelect = menu.getByRole('combobox', { name: 'Font size', exact: true });
+  assert.equal(await fontSizeSelect.innerText(), `Default (${original.fontSize})`);
+  await fontSizeSelect.click();
+  await page.getByRole('option', { name: String(fontSize), exact: true }).click();
   await menu.getByRole('combobox', { name: 'Tab size', exact: true }).click();
   await page.getByRole('option', { name: '8', exact: true }).click();
   await menu.getByRole('combobox', { name: 'Word wrap', exact: true }).click();
@@ -73,13 +80,15 @@ try {
   await page.getByRole('combobox', { name: 'Find a language' }).fill('python');
   await page.getByRole('option', { name: 'Python', exact: true }).click();
   await page.getByRole('combobox', { name: 'Find a language' }).waitFor({ state: 'detached' });
-  assert.deepEqual(await modelState(), { ...original, language: 'python', tabSize: 8, wrap: 'on' });
+  const overridden = { ...original, language: 'python', tabSize: 8, wrap: 'on', fontSize };
+  assert.deepEqual(await modelState(), overridden);
   await page.keyboard.press('Escape');
   await menu.waitFor({ state: 'detached' });
   // Remount the source view by opening another file, then return to it.
   await page.locator('[data-path="package.json"]').click();
   await page.locator('[data-pane-tab]').filter({ hasText: 'package.json' }).hover();
   await page.getByRole('button', { name: 'Editor settings', exact: true }).last().click();
+  assert.equal(await fontSizeSelect.innerText(), `Default (${original.fontSize})`);
   assert.match(
     await menu.getByRole('combobox', { name: 'Tab size', exact: true }).innerText(),
     /Default/,
@@ -109,9 +118,11 @@ try {
           editor.getOption(monaco.editor.EditorOption.wordWrap) === 'on',
       );
   });
-  assert.deepEqual(await modelState(), { ...original, language: 'python', tabSize: 8, wrap: 'on' });
+  assert.deepEqual(await modelState(), overridden);
   await page.locator('[data-pane-tab]').filter({ hasText: 'README.md' }).hover();
   await page.getByRole('button', { name: 'Editor settings', exact: true }).first().click();
+  await fontSizeSelect.click();
+  await page.getByRole('option', { name: /^Default/ }).click();
   await menu.getByRole('combobox', { name: 'Tab size', exact: true }).click();
   await page.getByRole('option', { name: /^Default/ }).click();
   await menu.getByRole('combobox', { name: 'Word wrap', exact: true }).click();
