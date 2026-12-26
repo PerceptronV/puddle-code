@@ -87,10 +87,10 @@ export function TerminalRichBlock({
   const rendered = ready && !sourceVisible;
   const coversSource = rendered || (inline && sourceVisible);
   useLayoutEffect(() => {
-    if (!clipSource || !coversSource) return;
+    if (!coversSource) return;
     onSourceCovered(blockKey, true);
     return () => onSourceCovered(blockKey, false);
-  }, [blockKey, clipSource, coversSource, onSourceCovered]);
+  }, [blockKey, coversSource, onSourceCovered]);
   const label = rendered
     ? 'Show terminal source'
     : `Render ${kind === 'math' ? 'LaTeX' : 'Mermaid'}`;
@@ -98,7 +98,7 @@ export function TerminalRichBlock({
     <div
       ref={frameRef}
       className={cn(
-        'absolute overflow-hidden',
+        'absolute overflow-hidden bg-no-repeat',
         coversSource && !clipSource && 'bg-ground',
         inline && ready && 'inline-math-toggle pointer-events-auto',
       )}
@@ -109,11 +109,15 @@ export function TerminalRichBlock({
     >
       <div
         ref={bodyRef}
-        className={cn('absolute w-max origin-top-left text-fg', !rendered && 'invisible')}
+        className={cn(
+          'absolute w-max origin-top-left text-[var(--terminal-rich-ink,var(--text-primary))]',
+          inline && 'leading-none',
+          !rendered && 'invisible',
+        )}
         aria-hidden={!rendered}
       />
       {inline && sourceVisible && (
-        <span className="absolute inset-0 flex items-center whitespace-pre font-mono text-fg">
+        <span className="absolute inset-0 flex items-center whitespace-pre font-mono text-[var(--terminal-rich-ink,var(--text-primary))]">
           {rawSource}
         </span>
       )}

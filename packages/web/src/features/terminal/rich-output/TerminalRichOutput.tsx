@@ -1,10 +1,19 @@
-import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
 import type { IBuffer, Terminal } from '@xterm/xterm';
 import { currentTheme, onThemeChange } from '../../../lib/appearance/theme';
 import { terminalRichBlocks, type TerminalRichBlock as RichBlock } from './rich-output-buffer';
 import { TerminalRichBlock } from './TerminalRichBlock';
 import { clipSourceCells, sameProjection, type Projection } from './projection';
+import { paintSourceCellBackgrounds } from './source-cell-backgrounds';
 
 /** Cheap redraw validation of already-rendered regions, including their delimiters. */
 function sourceSignature(buffer: IBuffer, blocks: RichBlock[]): string {
@@ -22,6 +31,7 @@ function sourceSignature(buffer: IBuffer, blocks: RichBlock[]): string {
 export function TerminalRichOutput({ terminal }: { terminal: Terminal }) {
   const [projection, setProjection] = useState<Projection | null>(null);
   const [obscured, setObscured] = useState(false);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const [coveredSources, setCoveredSources] = useState<ReadonlySet<string>>(() => new Set());
   const onSourceCovered = useCallback((key: string, covered: boolean) => {
     setCoveredSources((previous) => {
@@ -116,21 +126,24 @@ export function TerminalRichOutput({ terminal }: { terminal: Terminal }) {
     };
   }, [terminal, screen]);
 
-  const blocks =
-    projection?.blocks.map((block) => {
-      const { cellWidth, cellHeight, viewportY, width } = projection;
-      const multipleRows = block.start.row !== block.end.row;
-      return {
-        block,
-        key: `${projection.buffer}:${block.start.row}:${block.start.col}:${block.source}`,
-        box: {
-          left: multipleRows ? 0 : block.start.col * cellWidth,
-          top: (block.start.row - viewportY) * cellHeight,
-          width: multipleRows ? width : (block.end.col - block.start.col + 1) * cellWidth,
-          height: (block.end.row - block.start.row + 1) * cellHeight,
-        },
-      };
-    }) ?? [];
+  const blocks = useMemo(
+    () =>
+      projection?.blocks.map((block) => {
+        const { cellWidth, cellHeight, viewportY, width } = projection;
+        const multipleRows = block.start.row !== block.end.row;
+        return {
+          block,
+          key: `${projection.buffer}:${block.start.row}:${block.start.col}:${block.source}`,
+          box: {
+            left: multipleRows ? 0 : block.start.col * cellWidth,
+            top: (block.start.row - viewportY) * cellHeight,
+            width: multipleRows ? width : (block.end.col - block.start.col + 1) * cellWidth,
+            height: (block.end.row - block.start.row + 1) * cellHeight,
+          },
+        };
+      }) ?? [],
+    [projection],
+  );
   // Clip the actual DOM cells, without an SVG fragment reference or an opaque
   // patch over the wallpaper. The terminal keeps the original text for input,
   // selection and copy.
@@ -151,10 +164,37 @@ export function TerminalRichOutput({ terminal }: { terminal: Terminal }) {
       rows.style.removeProperty('clip-path');
     };
   }, [rows, clip]);
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!rows || !projection || !overlay || obscured || !blocks.length) return;
+    const frames = blocks.map(({ key, box }, index) => ({
+      box,
+      element: overlay.children[index] as HTMLElement,
+      coversSource: coveredSources.has(key),
+    }));
+    const { width, cellHeight } = projection;
+    const paint = () => paintSourceCellBackgrounds(rows, width, cellHeight, frames);
+    paint();
+    if (!frames.some(({ coversSource }) => coversSource)) return;
+    // Attributes can change during a redraw even when all source text is identical.
+    const onRender = terminal.onRender(({ start, end }) => {
+      if (
+        frames.some(
+          ({ box, coversSource }) =>
+            coversSource &&
+            box.top < (end + 1) * cellHeight &&
+            box.top + box.height > start * cellHeight,
+        )
+      )
+        paint();
+    });
+    return () => onRender.dispose();
+  }, [blocks, coveredSources, obscured, projection, rows, terminal]);
 
   if (!screen || !projection) return null;
   return createPortal(
     <div
+      ref={overlayRef}
       className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
       style={{ visibility: obscured ? 'hidden' : undefined }}
     >

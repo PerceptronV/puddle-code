@@ -8,3 +8,10 @@ Past releases: see docs/changelogs/.
 # Changelog
 
 ## [Unreleased]
+
+### Frontend
+
+#### Fixed
+
+- Recognise more Unicode and stacked maths in terminal output, and make inline formulas easier to read.
+- Preserve terminal background colours beneath rendered maths.

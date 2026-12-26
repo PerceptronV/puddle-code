@@ -156,6 +156,56 @@ test('source toggles and local selection expose the original terminal text', asy
   await expect(page.getByRole('math')).toBeVisible();
 });
 
+test('inline maths fits the cells at a readable size next to terminal prose', async ({ page }) => {
+  await page.evaluate(() => window.richTerminal.write('Fix xᵢ in the programme.'));
+  const block = page.locator('[data-terminal-rich-block="math"]');
+  await expect(block).toHaveAttribute('data-rendered', 'true');
+  await page.evaluate(() => document.fonts.ready);
+  const metrics = await block.evaluate((frame) => {
+    const body = frame.firstElementChild!;
+    const katex = body.querySelector('.katex')!;
+    return {
+      mathFont:
+        parseFloat(getComputedStyle(katex).fontSize) *
+        new DOMMatrix(getComputedStyle(body).transform).a,
+      terminalFont: parseFloat(getComputedStyle(frame).fontSize),
+      frameHeight: frame.getBoundingClientRect().height,
+      bodyHeight: body.getBoundingClientRect().height,
+    };
+  });
+  expect(metrics.mathFont).toBeGreaterThan(metrics.terminalFont * 1.05);
+  expect(metrics.bodyHeight).toBeLessThanOrEqual(metrics.frameHeight + 1);
+});
+
+test('maths retains ANSI backgrounds and their ink through attribute-only redraws', async ({
+  page,
+}) => {
+  const block = page.locator('[data-terminal-rich-block="math"]');
+  const fill = page.locator('.xterm-rows span').filter({ hasText: '$' }).first();
+  await page.evaluate(() => window.richTerminal.write('Before \x1b[30;42m$x^2$\x1b[0m after'));
+  await expect(block).toHaveAttribute('data-rendered', 'true');
+  const green = await fill.evaluate((span) => getComputedStyle(span).backgroundColor);
+  await expect(block).toHaveCSS('background-image', new RegExp(green.replace(/[()]/g, '\\$&')));
+  await expect(block.getByRole('math')).toHaveCSS(
+    'color',
+    await fill.evaluate((span) => getComputedStyle(span).color),
+  );
+
+  await page.evaluate(() =>
+    window.richTerminal.write('\rBefore \x1b[30;42m$x\x1b[97;44m^2$\x1b[0m after'),
+  );
+  await expect(block).toHaveCSS('background-image', /linear-gradient.*linear-gradient/);
+
+  await page.evaluate(() =>
+    window.richTerminal.write('\rBefore \x1b[97;48;2;40;50;60m$x^2$\x1b[0m after'),
+  );
+  await expect(block).toHaveCSS('background-image', /rgb\(40, 50, 60\)/);
+  await expect(block).toHaveAttribute('data-rendered', 'true');
+  await block.click();
+  await expect(block).toHaveText(/\$x\^2\$/);
+  await expect(block).toHaveCSS('background-image', /rgb\(40, 50, 60\)/);
+});
+
 test('incomplete output stays literal and overwritten output loses its overlay', async ({
   page,
 }) => {
