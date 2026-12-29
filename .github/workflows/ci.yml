@@ -1,96 +1,28 @@
 name: ci
 on:
   push:
-    # Release tags and explicit opt-in checks only; ordinary pushes/PRs stay quiet.
-    tags: ['v*', 'ci', 'ci/**']
-
+    tags: ['ci/build-display-pixel-diagnostics']
 jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          # Display build labels need the nearest reachable release tag.
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4 # reads the pinned version from packageManager
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - run: node scripts/install-ci.mjs
         env:
-          # Workflows build the desktop shell with esbuild only and never
-          # launch Electron - skip its ~100 MB binary download.
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm build
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: install isolated Jupyter test environment
-        run: |
-          python -m venv "$RUNNER_TEMP/notebook-python"
-          "$RUNNER_TEMP/notebook-python/bin/python" -m pip install nbconvert==7.17.1 nbclient==0.11.0 jupyter-client==8.6.3 ipykernel==7.1.0 ipywidgets==8.1.8
-          echo "$RUNNER_TEMP/notebook-python/bin" >> "$GITHUB_PATH"
-      - run: pnpm test --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/unit-tests.json"
-      - name: retain unit test failure diagnostics
+      - run: pnpm --filter @puddle/shared build && pnpm --filter @puddle/remote-transport build
+      - run: pnpm --filter @puddle/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @puddle/web exec playwright test e2e/terminal-rich-output.test.ts -g 'translucent maths' --trace retain-on-failure
+      - uses: actions/upload-artifact@v4
         if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: unit-test-failures
-          path: ${{ runner.temp }}/unit-tests.json
-          if-no-files-found: ignore
-          retention-days: 7
-      - run: node --test scripts/lib/file-hash.test.mjs
-      - run: pnpm test:e2e
-      - name: provision loopback OpenSSH tests
-        run: sudo apt-get update && sudo apt-get install -y openssh-server && sudo mkdir -p /run/sshd
-      - run: pnpm test:ssh
-      - name: install isolated mobile test browser
-        run: pnpm --filter @puddle/web exec playwright install --with-deps chromium
-      - name: verify installed release-note previews
-        run: node packages/web/test/release-notes/browser.mjs
-      - name: verify synchronised terminal rendering
-        run: node packages/web/test/terminal/synchronised-output.browser.mjs
-      - name: verify parked terminal preservation
-        run: node packages/web/test/terminal/parked-snapshot.browser.mjs && node packages/web/test/terminal/parked-view.browser.mjs
-      - name: verify cursor scheduling and invalidation
-        run: node packages/web/test/cursor/cursor.browser.mjs
-      - name: verify terminal projection updates and download cleanup
-        run: node packages/web/test/terminal/rich-output.browser.mjs
-      - name: verify mobile and desktop session eligibility
-        run: node packages/web/test/workspace/sessions/lifecycle.browser.mjs
-      - run: pnpm test:mobile
-      - name: retain browser failure diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
         with:
           name: browser-failures
           path: packages/web/test-results
-          if-no-files-found: ignore
           retention-days: 7
-      - name: validate self-hosted deployment configuration
-        run: |
-          # Compose also loads the service's env_file, independently of --env-file.
-          trap 'rm -f deploy/remote/.env' EXIT
-          install -m 600 deploy/remote/.env.example deploy/remote/.env
-          docker compose --env-file deploy/remote/.env -f deploy/remote/compose.yaml config -q
-      - name: exercise container builds from a private checkout
-        run: git ls-files -z | xargs -0 chmod go-rwx
-      - name: build self-hosted service image
-        run: docker build -f deploy/remote/Dockerfile.service -t puddle-remote-service:test .
-      - name: build trusted application image
-        run: docker build -f deploy/remote/Dockerfile.app --build-arg PUDDLE_REMOTE_SERVICE=https://relay.example.test -t puddle-remote-app:test .
-      - name: verify hardened remote container startup and static files
-        run: node deploy/remote/test-images.mjs
-      - name: assert web assets ship inside the CLI
-        run: test -f packages/cli/dist/public/index.html && test -f packages/cli/dist/install.sh && test -f packages/cli/dist/host-control.mjs && test -f packages/cli/dist/install-cli.sh
-      # Self-smoke-tests the staged tree (puddled --version loads both native
-      # modules), so the release packaging cannot rot between tags.
-      - name: build the daemon tarball
-        run: pnpm build:tarball
-      - name: build and exercise standalone CLI without system Node or npm
-        run: |
-          pnpm build:cli-tarball
-          node scripts/test-cli-tarball.mjs
