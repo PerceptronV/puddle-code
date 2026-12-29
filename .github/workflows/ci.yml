@@ -1,7 +1,7 @@
 name: ci
 on:
   push:
-    tags: ['ci/build-display-pixel-diagnostics']
+    tags: ['ci/build-display-pixel-*']
 jobs:
   ci:
     runs-on: ubuntu-latest
